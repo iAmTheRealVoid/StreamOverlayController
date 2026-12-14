@@ -41,6 +41,6 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 1. Klónozd a repót:
    ```bash
-   git clone [https://github.com/iAmTheRealVoid/StreamOverlayController.git](https://github.com/iAmTheRealVoid/StreamOverlayController.git)
+   git clone https://github.com/iAmTheRealVoid/StreamOverlayController.git
    cd StreamOverlayController/StreamOverlayController
    ```
