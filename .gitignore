@@ -1,0 +1,15 @@
+# Visual Studio & .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+publish/
+
+# Node.js
+node_modules/
+node.exe
+npm-debug.log*
+
+# Telepítő kimenet
+InstallerOutput/

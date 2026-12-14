@@ -1,0 +1,331 @@
+const https = require('https');
+
+const connector = require('tiktok-live-connector');
+
+const TikTokClient = connector.TikTokLiveConnection || connector.WebcastPushConnection;
+const SignConfig = connector.SignConfig;
+const RouteConfig = connector.RouteConfig;
+const WebcastEvent = connector.WebcastEvent || {
+    CHAT: 'chat',
+    GIFT: 'gift',
+    FOLLOW: 'follow',
+    LIKE: 'like'
+};
+const ControlEvent = connector.ControlEvent || {
+    DISCONNECTED: 'disconnected',
+    ERROR: 'error'
+};
+
+const rawChannel = (process.argv[2] || '').trim().replace(/^@+/, '');
+const signApiKey = (process.env.EULERSTREAM_API_KEY || process.argv[3] || '').trim();
+
+if (SignConfig && signApiKey) {
+    SignConfig.apiKey = signApiKey;
+}
+
+if (RouteConfig) {
+  RouteConfig.fetchRoomGifts = async () => ({});
+  RouteConfig.fetchRoomGiftsFromProvider = async () => ({});
+}
+
+function debugDump(label, data) {
+  try {
+    const text = JSON.stringify(data, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
+    process.stderr.write(`[debug:${label}] ${text.slice(0, 3000)}\n`);
+  } catch {}
+}
+
+function emit(payload) {
+  process.stdout.write(JSON.stringify(payload) + '\n');
+}
+
+function emitStatus(state, message = '') {
+    emit({ type: 'status', state, message });
+}
+
+if (!rawChannel) {
+    emit({ type: 'error', message: 'Hiányzó TikTok felhasználónév.' });
+    emitStatus('offline', '');
+    process.exit(1);
+}
+
+if (!signApiKey) {
+    emit({ type: 'error', message: 'Hiányzó EULERSTREAM_API_KEY! Add meg a Beállítások fülön.' });
+    emitStatus('offline', '');
+    process.exit(1);
+}
+
+if (typeof TikTokClient !== 'function') {
+    emit({ type: 'error', message: 'A tiktok-live-connector nem tölthető be.' });
+    emitStatus('offline', '');
+    process.exit(1);
+}
+
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function fetchHtml(url, redirects = 0) {
+    return new Promise((resolve, reject) => {
+        if (redirects > 5) return reject(new Error('Túl sok átirányítás a TikTok oldalon.'));
+
+        const req = https.get(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9'
+            }
+        }, (res) => {
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                const nextUrl = new URL(res.headers.location, url).toString();
+                res.resume();
+                return resolve(fetchHtml(nextUrl, redirects + 1));
+            }
+
+            let body = '';
+            res.setEncoding('utf8');
+            res.on('data', (chunk) => { body += chunk; });
+            res.on('end', () => resolve(body));
+        });
+
+        req.on('error', reject);
+        req.setTimeout(12000, () => {
+            req.destroy(new Error('Időtúllépés a TikTok oldal lekérésekor.'));
+        });
+    });
+}
+
+async function resolveRoomIdFromWeb(username) {
+    const html = await fetchHtml(`https://www.tiktok.com/@${encodeURIComponent(username)}/live`);
+
+    // A TikTok HTML-ben a status: 2 jelenti az aktív élő adást (a 4 a már befejezett stream)
+    const statusMatch =
+        html.match(/"liveRoomUserInfo"\s*:\s*\{[\s\S]*?"status"\s*:\s*(\d+)/) ||
+        html.match(/"roomInfo"\s*:\s*\{[\s\S]*?"status"\s*:\s*(\d+)/);
+
+    if (statusMatch && Number(statusMatch[1]) !== 2) {
+        return null;
+    }
+
+    // Ha nem található status: 2 a liveRoomUserInfo blokkban, ellenőrizzük, van-e aktív stream adat
+    const hasActiveLiveStatus = /"status"\s*:\s*2\b/.test(html);
+    if (!hasActiveLiveStatus) {
+        return null;
+    }
+
+    const patterns = [
+        /"liveRoomUserInfo"\s*:\s*\{[\s\S]*?"roomId"\s*:\s*"(\d+)"/,
+        /"roomId"\s*:\s*"(\d+)"/,
+        /"room_id"\s*:\s*"(\d+)"/,
+        /room_id=(\d+)/
+    ];
+
+    for (const pattern of patterns) {
+        const match = html.match(pattern);
+        if (match && match[1] && match[1] !== '0') {
+            return match[1];
+        }
+    }
+
+    return null;
+}
+
+function extractUser(data) {
+    const u = data?.user || data || {};
+    const uniqueId = u.displayId || u.uniqueId || data?.uniqueId || 'Néző';
+    const nickname = u.nickname || data?.nickname || uniqueId;
+    const avatarUrl =
+        u.profilePictureUrl ||
+        u.avatarThumb?.urlList?.[0] ||
+        u.avatarMedium?.urlList?.[0] ||
+        data?.profilePictureUrl ||
+        '';
+
+    return { user: nickname, uniqueId, avatarUrl };
+}
+
+function extractGiftImage(data) {
+    return (
+        data?.giftDetails?.giftImage?.urlList?.[0] ||
+        data?.gift?.icon?.urlList?.[0] ||
+        data?.gift?.image?.urlList?.[0] ||
+        data?.giftPictureUrl ||
+        ''
+    );
+}
+
+let activeConnection = null;
+let isShuttingDown = false;
+
+const GIFT_STREAK_IDLE_MS = 4000;
+const pendingStreaks = new Map();
+
+function emitGift(data) {
+    const { user, uniqueId } = extractUser(data);
+    const giftId = Number(data?.giftId ?? data?.gift?.id ?? 0);
+    const giftName =
+        data?.giftDetails?.giftName ||
+        data?.gift?.name ||
+        data?.giftName ||
+        (giftId > 0 ? `Gift #${giftId}` : 'Ajándék');
+    const coins = Math.max(1, Number(
+        data?.giftDetails?.diamondCount ??
+        data?.gift?.diamondCount ??
+        data?.diamondCount ??
+        1
+    ));
+    const count = Math.max(1, Number(data?.repeatCount ?? 1));
+
+    emit({
+        type: 'gift',
+        user,
+        userId: uniqueId,
+        giftId,
+        giftName,
+        giftImageUrl: extractGiftImage(data),
+        count,
+        coins
+    });
+}
+
+function handleGift(data) {
+    if (process.env.BRIDGE_DEBUG) debugDump('gift', data);
+
+    const giftType = data?.giftDetails?.giftType ?? data?.gift?.giftType ?? data?.giftType;
+    const { uniqueId } = extractUser(data);
+    const giftId = Number(data?.giftId ?? data?.gift?.id ?? 0);
+    const key = `${uniqueId}:${giftId}:${data?.groupId ?? ''}`;
+
+    const pending = pendingStreaks.get(key);
+    if (pending) {
+        clearTimeout(pending);
+        pendingStreaks.delete(key);
+    }
+
+    if (data?.repeatEnd) { emitGift(data); return; }       // streak vége / egyszeri ajándék
+    if (giftType === 1)  { return; }                       // ismert streakelhető: várunk a repeatEnd-re
+    if (giftType === 0)  { emitGift(data); return; }       // ismert, nem streakelhető
+
+    // ismeretlen típus: a legutolsó állapotot küldjük, ha 4 mp-ig nem jön újabb esemény
+    const timer = setTimeout(() => { pendingStreaks.delete(key); emitGift(data); }, GIFT_STREAK_IDLE_MS);
+    pendingStreaks.set(key, timer);
+}
+
+function createClient() {
+    const conn = new TikTokClient(rawChannel, {
+        signApiKey,
+        fetchRoomInfoOnConnect: false,
+        enableExtendedGiftInfo: false,
+        processInitialData: false,
+        requestPollingIntervalMs: 1500,
+        wsClientParams: { timeout: 30000 },
+        webClientParams: { timeout: 30000 }
+    });
+
+    conn.on(WebcastEvent.CHAT, (data) => {
+      const { user, uniqueId } = extractUser(data);
+      const text = (data?.content ?? data?.comment ?? '').toString().trim();
+      if (!text) return;
+
+      emit({
+        type: 'chat',
+        user,
+        userId: uniqueId,
+        text
+      });
+    });
+
+    conn.on(WebcastEvent.GIFT, handleGift);
+
+    conn.on(WebcastEvent.FOLLOW, (data) => {
+        const { user, avatarUrl } = extractUser(data);
+        emit({
+            type: 'follow',
+            user,
+            avatarUrl
+        });
+    });
+
+    conn.on(WebcastEvent.LIKE, (data) => {
+      const { user, uniqueId } = extractUser(data);
+      const count = Math.max(1, Number(data?.likeCount ?? 1));
+      const totalLikes = Number(data?.totalLikeCount ?? 0);
+
+      emit({
+        type: 'like',
+        user,
+        userId: uniqueId,
+        count,
+        totalLikes
+      });
+    });
+
+    conn.on(ControlEvent.DISCONNECTED, () => {
+        if (!isShuttingDown) {
+            emitStatus('waiting', 'Az élő adás megszakadt, újracsatlakozás...');
+        }
+    });
+
+    conn.on(ControlEvent.ERROR, (err) => {
+        const msg = err?.exception?.message || err?.info || err?.message || String(err);
+        if (!msg.includes('Timed out')) {
+            emit({ type: 'error', message: msg });
+        }
+    });
+
+    return conn;
+}
+
+(async () => {
+    while (!isShuttingDown) {
+        try {
+            const roomId = await resolveRoomIdFromWeb(rawChannel);
+            if (!roomId) {
+                emitStatus('waiting', '');
+                await sleep(8000);
+                continue;
+            }
+
+            if (activeConnection) {
+                try { await activeConnection.disconnect(); } catch {}
+                activeConnection = null;
+            }
+
+            const conn = createClient();
+            activeConnection = conn;
+
+            const state = await conn.connect(roomId);
+            const resolvedId = state?.roomId ? String(state.roomId) : String(roomId);
+            emitStatus('online', `Sikeresen csatlakozva: @${rawChannel} (Room ID: ${resolvedId})`);
+
+            await new Promise((resolve) => {
+                conn.once(ControlEvent.DISCONNECTED, resolve);
+            });
+        } catch (err) {
+            const msg = err?.message || String(err);
+            emit({ type: 'error', message: msg });
+            emitStatus('waiting', '');
+        }
+
+        if (!isShuttingDown) {
+            await sleep(5000);
+        }
+    }
+})();
+
+async function shutdown() {
+    isShuttingDown = true;
+    emitStatus('offline', '');
+    if (activeConnection) {
+        try { await activeConnection.disconnect(); } catch {}
+    }
+    process.exit(0);
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+// Ha a szülő (az app) meghal, a stdin lezárul → mi is kilépünk
+process.stdin.resume();
+process.stdin.on('end', shutdown);
+process.stdin.on('close', shutdown);

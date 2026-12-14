@@ -1,0 +1,1449 @@
+﻿namespace StreamOverlayController;
+
+public partial class MainWindow
+{
+    private string _canvasDragMode = "";
+    private string _canvasDragKey = "";
+    private string _canvasResizeCorner = "";
+    private WpfPoint _canvasDragStartPt;
+    private double _canvasDragStartLeft;
+    private double _canvasDragStartTop;
+    private double _canvasDragStartScale = 1.0;
+    private double _canvasDragStartWidth;
+    private double _canvasDragStartHeight;
+    private readonly ObservableCollection<SourceLayerViewModel> _sourceLayers = [];
+    private string? _draggingSourceKey;
+    private WpfPoint _sourceDragStartPoint;
+    private bool _isDraggingSourceRow;
+    private bool _canvasTestActive;
+    private readonly Dictionary<string, long> _canvasTestCoins = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, long> _canvasTestLikes = new(StringComparer.OrdinalIgnoreCase);
+    private long _canvasTestTotalLikes;
+    private string _canvasTestAlertMode = "gift"; // "gift" | "follow" | "like"
+    private string _canvasTestAlertUser = "TesztNéző";
+    private string _canvasTestGiftName = "Rózsa";
+    private int _canvasTestGiftStreak;
+    private BitmapImage? _canvasTestGiftImage;
+    private BitmapImage? _canvasFollowIconBitmap;
+
+    private void InitializeEnhancedFeatures()
+    {
+        if (SourcesItemsControl is not null)
+            SourcesItemsControl.ItemsSource = _sourceLayers;
+
+        SetupCanvasPreviewAnimations();
+        RefreshSourcesList();
+    }
+
+    private void SetupCanvasPreviewAnimations()
+    {
+        try
+        {
+            string? coinPath = UiHelpers.ResolveAssetFilePath("coin.png");
+            BitmapImage? coinBmp = null;
+            if (!string.IsNullOrEmpty(coinPath) && File.Exists(coinPath))
+            {
+                coinBmp = new BitmapImage();
+                coinBmp.BeginInit();
+                coinBmp.CacheOption = BitmapCacheOption.OnLoad;
+                coinBmp.UriSource = new Uri(coinPath, UriKind.Absolute);
+                coinBmp.EndInit();
+                coinBmp.Freeze();
+            }
+
+            var spinAnim = new DoubleAnimation
+            {
+                From = 1.0,
+                To = -1.0,
+                Duration = TimeSpan.FromMilliseconds(950),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            if (DesignerCoinsBox is not null)
+            {
+                foreach (var img in UiHelpers.FindVisualChildren<WpfImage>(DesignerCoinsBox))
+                {
+                    if (coinBmp is not null)
+                        img.Source = coinBmp;
+                    img.RenderTransformOrigin = new WpfPoint(0.5, 0.5);
+                    var st = new ScaleTransform(1, 1);
+                    img.RenderTransform = st;
+                    st.BeginAnimation(ScaleTransform.ScaleXProperty, spinAnim);
+                }
+            }
+
+            var pulseAnim = new DoubleAnimation
+            {
+                From = 1.0,
+                To = 1.28,
+                Duration = TimeSpan.FromMilliseconds(520),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            if (DesignerLikesBox is not null)
+            {
+                foreach (var tb in UiHelpers.FindVisualChildren<TextBlock>(DesignerLikesBox))
+                {
+                    if (tb.Text.Contains('❤'))
+                    {
+                        tb.RenderTransformOrigin = new WpfPoint(0.5, 0.5);
+                        var st = new ScaleTransform(1, 1);
+                        tb.RenderTransform = st;
+                        st.BeginAnimation(ScaleTransform.ScaleXProperty, pulseAnim);
+                        st.BeginAnimation(ScaleTransform.ScaleYProperty, pulseAnim);
+                    }
+                }
+            }
+            if (DesignerGiftBoxImage is not null)
+            {
+                string? giftBoxPath = UiHelpers.ResolveAssetFilePath("gift-box.png");
+                if (!string.IsNullOrEmpty(giftBoxPath) && File.Exists(giftBoxPath))
+                {
+                    var boxBmp = new BitmapImage();
+                    boxBmp.BeginInit();
+                    boxBmp.CacheOption = BitmapCacheOption.OnLoad;
+                    boxBmp.UriSource = new Uri(giftBoxPath, UriKind.Absolute);
+                    boxBmp.EndInit();
+                    boxBmp.Freeze();
+                    DesignerGiftBoxImage.Source = boxBmp;
+                }
+            }
+
+            if (DesignerGiftItemImage is not null)
+            {
+                var roseEntry = _giftCatalog.FirstOrDefault(g =>
+                                    g.Name.Equals("Rózsa", StringComparison.OrdinalIgnoreCase) ||
+                                    g.Name.Equals("Rose", StringComparison.OrdinalIgnoreCase))
+                                ?? _giftCatalog.FirstOrDefault(g => g.PreviewImage is not null);
+
+                if (roseEntry?.PreviewImage is not null)
+                    DesignerGiftItemImage.Source = roseEntry.PreviewImage;
+                string? followPath = UiHelpers.ResolveAssetFilePath("follow.png");
+                if (!string.IsNullOrEmpty(followPath) && File.Exists(followPath))
+                {
+                    var fBmp = new BitmapImage();
+                    fBmp.BeginInit();
+                    fBmp.CacheOption = BitmapCacheOption.OnLoad;
+                    fBmp.UriSource = new Uri(followPath, UriKind.Absolute);
+                    fBmp.EndInit();
+                    fBmp.Freeze();
+                    _canvasFollowIconBitmap = fBmp;
+                }
+            }
+        }
+        catch
+        {
+        }
+    }
+    private void InitializeDefaultBoxLayouts()
+    {
+        _landscapeBoxes.Clear();
+        _portraitBoxes.Clear();
+        _activeBoxes.Clear();
+
+        _landscapeBoxes["coins"] = new BoxLayoutItem
+        {
+            Left = 24,
+            Top = 18,
+            Scale = 0.90,
+            Rotation = 0,
+            ZIndex = 12,
+            Visible = false,
+            Locked = false,
+            HeaderText = "Ajándékozók",
+            FontFamily = "Montserrat",
+            ColorHex = "#F59E0B",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#F59E0B",
+            CardTheme = "transparent",
+            UsePodiumColors = true,
+            TextAlign = "left",
+            ValueAlign = "right"
+        };
+        _landscapeBoxes["likes"] = new BoxLayoutItem
+        {
+            Left = 420,
+            Top = 18,
+            Scale = 0.90,
+            Rotation = 0,
+            ZIndex = 11,
+            Visible = false,
+            Locked = false,
+            HeaderText = "Kedvelők",
+            FontFamily = "Montserrat",
+            ColorHex = "#EF4444",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#EF4444",
+            CardTheme = "transparent",
+            UsePodiumColors = true,
+            TextAlign = "left",
+            ValueAlign = "right"
+        };
+        _landscapeBoxes["alert"] = new BoxLayoutItem
+        {
+            Left = 175,
+            Top = 260,
+            Scale = 0.90,
+            Rotation = 0,
+            ZIndex = 20,
+            Visible = false,
+            Locked = false,
+            FontFamily = "Montserrat",
+            ColorHex = "#38BDF8",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#F59E0B",
+            CardTheme = "transparent",
+            TextAlign = "center",
+            ValueAlign = "center"
+        };
+        _landscapeBoxes["frame"] = new BoxLayoutItem
+        {
+            Left = 0,
+            Top = 0,
+            Scale = 1.0,
+            Rotation = 0,
+            ZIndex = 5,
+            Visible = false,
+            Locked = false,
+            FontFamily = "Montserrat",
+            ColorHex = "#A855F7",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#A855F7",
+            CardTheme = "transparent"
+        };
+
+        _portraitBoxes["coins"] = new BoxLayoutItem
+        {
+            Left = 14,
+            Top = 16,
+            Scale = 0.85,
+            Rotation = 0,
+            ZIndex = 12,
+            Visible = false,
+            Locked = false,
+            HeaderText = "Ajándékozók",
+            FontFamily = "Montserrat",
+            ColorHex = "#F59E0B",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#F59E0B",
+            CardTheme = "transparent",
+            UsePodiumColors = true,
+            TextAlign = "left",
+            ValueAlign = "right"
+        };
+        _portraitBoxes["likes"] = new BoxLayoutItem
+        {
+            Left = 186,
+            Top = 16,
+            Scale = 0.85,
+            Rotation = 0,
+            ZIndex = 11,
+            Visible = false,
+            Locked = false,
+            HeaderText = "Kedvelők",
+            FontFamily = "Montserrat",
+            ColorHex = "#EF4444",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#EF4444",
+            CardTheme = "transparent",
+            UsePodiumColors = true,
+            TextAlign = "left",
+            ValueAlign = "right"
+        };
+        _portraitBoxes["alert"] = new BoxLayoutItem
+        {
+            Left = 24,
+            Top = 260,
+            Scale = 0.82,
+            Rotation = 0,
+            ZIndex = 20,
+            Visible = false,
+            Locked = false,
+            FontFamily = "Montserrat",
+            ColorHex = "#38BDF8",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#F59E0B",
+            CardTheme = "transparent",
+            TextAlign = "center",
+            ValueAlign = "center"
+        };
+        _portraitBoxes["frame"] = new BoxLayoutItem
+        {
+            Left = 0,
+            Top = 0,
+            Scale = 1.0,
+            Rotation = 0,
+            ZIndex = 5,
+            Visible = false,
+            Locked = false,
+            FontFamily = "Montserrat",
+            ColorHex = "#A855F7",
+            UserColorHex = "#F8FAFC",
+            ValueColorHex = "#A855F7",
+            CardTheme = "transparent"
+        };
+
+        foreach (var kv in _portraitBoxes)
+            _activeBoxes[kv.Key] = kv.Value.Clone();
+    }
+
+    private static BoxLayoutItem GetBoxOrDefault(Dictionary<string, BoxLayoutItem> dict, string key)
+    {
+        if (dict.TryGetValue(key, out var item) && item is not null)
+            return item;
+        return new BoxLayoutItem();
+    }
+
+    private void SaveCurrentActiveIntoCurrentProfile()
+    {
+        var target = _isPortraitMode ? _portraitBoxes : _landscapeBoxes;
+        foreach (var kv in _activeBoxes)
+            target[kv.Key] = kv.Value.Clone();
+    }
+
+    private void ActivateLayoutProfile(bool portrait)
+    {
+        _isPortraitMode = portrait;
+        var source = portrait ? _portraitBoxes : _landscapeBoxes;
+
+        foreach (var key in new[] { "coins", "likes", "alert", "frame" })
+            _activeBoxes[key] = GetBoxOrDefault(source, key).Clone();
+
+        double w = portrait ? 360 : 640;
+        double h = portrait ? 640 : 360;
+
+        if (OverlayDesignerCanvas is not null)
+        {
+            OverlayDesignerCanvas.Width = w;
+            OverlayDesignerCanvas.Height = h;
+        }
+        if (DesignerCanvasFrame is not null)
+        {
+            DesignerCanvasFrame.Width = w + 2;
+            DesignerCanvasFrame.Height = h + 2;
+        }
+        if (DesignerFrameImage is not null)
+        {
+            DesignerFrameImage.Width = w;
+            DesignerFrameImage.Height = h;
+        }
+
+        if (PortraitAspectBtn is not null && LandscapeAspectBtn is not null)
+        {
+            PortraitAspectBtn.Background = portrait
+                ? new SolidColorBrush(WpfColor.FromRgb(30, 64, 175))
+                : new SolidColorBrush(WpfColor.FromRgb(30, 41, 59));
+            LandscapeAspectBtn.Background = !portrait
+                ? new SolidColorBrush(WpfColor.FromRgb(30, 64, 175))
+                : new SolidColorBrush(WpfColor.FromRgb(30, 41, 59));
+        }
+
+        UpdateCanvasZoom();
+        ApplyAllBoxLayoutsToCanvas();
+        RefreshSourcesList();
+        UpdateFloatingInspectorBar();
+        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+    }
+
+    private void CanvasViewportGrid_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateCanvasZoom();
+
+    private void UpdateCanvasZoom()
+    {
+        if (CanvasViewportGrid is null || OverlayDesignerCanvas is null || DesignerCanvasFrame is null || CanvasZoomTransform is null)
+            return;
+
+        double availW = Math.Max(140, CanvasViewportGrid.ActualWidth - 32);
+        double availH = Math.Max(140, CanvasViewportGrid.ActualHeight - 32);
+        double cw = Math.Max(100, OverlayDesignerCanvas.Width);
+        double ch = Math.Max(100, OverlayDesignerCanvas.Height);
+
+        double zoom = Math.Min(availW / cw, availH / ch);
+        zoom = Math.Clamp(zoom, 0.35, 2.0);
+
+        CanvasZoomTransform.ScaleX = zoom;
+        CanvasZoomTransform.ScaleY = zoom;
+        DesignerCanvasFrame.Width = cw * zoom + 2;
+        DesignerCanvasFrame.Height = ch * zoom + 2;
+    }
+
+    private Border? GetDesignerBorder(string key) => key.ToLowerInvariant() switch
+    {
+        "coins" => DesignerCoinsBox,
+        "likes" => DesignerLikesBox,
+        "alert" => DesignerAlertBox,
+        "frame" => DesignerFrameBox,
+        _ => null
+    };
+
+    private Grid? GetHandlesGrid(string key) => key.ToLowerInvariant() switch
+    {
+        "coins" => CoinsHandles,
+        "likes" => LikesHandles,
+        "alert" => AlertHandles,
+        "frame" => FrameHandles,
+        _ => null
+    };
+
+    private void ApplyAllBoxLayoutsToCanvas()
+    {
+        foreach (var key in new[] { "coins", "likes", "alert", "frame" })
+            ApplyBoxLayoutToCanvas(key);
+    }
+
+    private void ApplyBoxLayoutToCanvas(string key)
+    {
+        if (!_activeBoxes.TryGetValue(key, out var item))
+            return;
+
+        var border = GetDesignerBorder(key);
+        if (border is null)
+            return;
+
+        Canvas.SetLeft(border, item.Left);
+        Canvas.SetTop(border, item.Top);
+        WpfPanel.SetZIndex(border, item.ZIndex);
+        border.Visibility = item.Visible ? Visibility.Visible : Visibility.Collapsed;
+
+        double s = Math.Clamp(item.Scale, 0.25, 3.0);
+        if (key == "coins" && CoinsScaleTransform is not null && CoinsRotateTransform is not null)
+        {
+            CoinsScaleTransform.ScaleX = s;
+            CoinsScaleTransform.ScaleY = s;
+            CoinsRotateTransform.Angle = item.Rotation;
+        }
+        else if (key == "likes" && LikesScaleTransform is not null && LikesRotateTransform is not null)
+        {
+            LikesScaleTransform.ScaleX = s;
+            LikesScaleTransform.ScaleY = s;
+            LikesRotateTransform.Angle = item.Rotation;
+        }
+        else if (key == "alert" && AlertScaleTransform is not null && AlertRotateTransform is not null)
+        {
+            AlertScaleTransform.ScaleX = s;
+            AlertScaleTransform.ScaleY = s;
+            AlertRotateTransform.Angle = item.Rotation;
+        }
+        else if (key == "frame" && FrameScaleTransform is not null && FrameRotateTransform is not null)
+        {
+            FrameScaleTransform.ScaleX = s;
+            FrameScaleTransform.ScaleY = s;
+            FrameRotateTransform.Angle = item.Rotation;
+        }
+
+        if (key != "frame")
+            OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
+
+        bool isSelected = key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase);
+        if (isSelected)
+        {
+            border.BorderBrush = new SolidColorBrush(WpfColor.FromRgb(56, 189, 248));
+            border.BorderThickness = new Thickness(1.5);
+        }
+
+        var handles = GetHandlesGrid(key);
+        if (handles is not null)
+            handles.Visibility = isSelected && !item.Locked ? Visibility.Visible : Visibility.Collapsed;
+
+        if (key == "coins")
+        {
+            var accent = UiHelpers.ParseBrushOrDefault(item.ColorHex, WpfColor.FromRgb(245, 158, 11));
+            var userBrush = UiHelpers.ParseBrushOrDefault(item.UserColorHex, WpfColor.FromRgb(248, 250, 252));
+            var valBrush = UiHelpers.ParseBrushOrDefault(item.ValueColorHex, WpfColor.FromRgb(245, 158, 11));
+
+            if (DesignerCoinsHeaderText is not null)
+            {
+                DesignerCoinsHeaderText.Text = string.IsNullOrWhiteSpace(item.HeaderText) ? "Ajándékozók" : item.HeaderText;
+                DesignerCoinsHeaderText.Foreground = accent;
+            }
+            if (DesignerCoinsUser1Text is not null) DesignerCoinsUser1Text.Foreground = userBrush;
+            if (DesignerCoinsUser2Text is not null) DesignerCoinsUser2Text.Foreground = userBrush;
+            if (DesignerCoinsUser3Text is not null) DesignerCoinsUser3Text.Foreground = userBrush;
+
+            if (DesignerCoinsVal1Text is not null) DesignerCoinsVal1Text.Foreground = valBrush;
+            if (DesignerCoinsVal2Text is not null) DesignerCoinsVal2Text.Foreground = valBrush;
+            if (DesignerCoinsVal3Text is not null) DesignerCoinsVal3Text.Foreground = valBrush;
+
+            ApplyFontFamilyToDesignerBox(border, item.FontFamily);
+        }
+        else if (key == "likes")
+        {
+            var accent = UiHelpers.ParseBrushOrDefault(item.ColorHex, WpfColor.FromRgb(239, 68, 68));
+            var userBrush = UiHelpers.ParseBrushOrDefault(item.UserColorHex, WpfColor.FromRgb(248, 250, 252));
+            var valBrush = UiHelpers.ParseBrushOrDefault(item.ValueColorHex, WpfColor.FromRgb(239, 68, 68));
+
+            if (DesignerLikesHeaderText is not null)
+            {
+                DesignerLikesHeaderText.Text = string.IsNullOrWhiteSpace(item.HeaderText) ? "Kedvelők" : item.HeaderText;
+                DesignerLikesHeaderText.Foreground = accent;
+            }
+            if (DesignerLikesUser1Text is not null) DesignerLikesUser1Text.Foreground = userBrush;
+            if (DesignerLikesUser2Text is not null) DesignerLikesUser2Text.Foreground = userBrush;
+            if (DesignerLikesUser3Text is not null) DesignerLikesUser3Text.Foreground = userBrush;
+
+            if (DesignerLikesVal1Text is not null) DesignerLikesVal1Text.Foreground = valBrush;
+            if (DesignerLikesVal2Text is not null) DesignerLikesVal2Text.Foreground = valBrush;
+            if (DesignerLikesVal3Text is not null) DesignerLikesVal3Text.Foreground = valBrush;
+
+            ApplyFontFamilyToDesignerBox(border, item.FontFamily);
+        }
+        else if (key == "alert")
+        {
+            var userBrush = UiHelpers.ParseBrushOrDefault(item.ColorHex, WpfColor.FromRgb(56, 189, 248));
+            var bodyBrush = UiHelpers.ParseBrushOrDefault(item.UserColorHex, WpfColor.FromRgb(248, 250, 252));
+            var valBrush = UiHelpers.ParseBrushOrDefault(item.ValueColorHex, WpfColor.FromRgb(245, 158, 11));
+
+            if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Foreground = userBrush;
+            if (DesignerAlertSuffixText is not null) DesignerAlertSuffixText.Foreground = bodyBrush;
+
+            ApplyFontFamilyToDesignerBox(border, item.FontFamily);
+        }
+    }
+
+    private static void ApplyFontFamilyToDesignerBox(DependencyObject root, string? fontName)
+    {
+        if (string.IsNullOrWhiteSpace(fontName))
+            return;
+
+        try
+        {
+            var ff = new System.Windows.Media.FontFamily(fontName);
+            foreach (var tb in UiHelpers.FindVisualChildren<TextBlock>(root))
+            {
+                if (tb.Text != "👑" && tb.Text != "❤")
+                    tb.FontFamily = ff;
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    private void SelectDesignerBox(string key)
+    {
+        if (!_activeBoxes.ContainsKey(key))
+            return;
+
+        _selectedBoxKey = key;
+        ApplyAllBoxLayoutsToCanvas();
+        RefreshSourcesList();
+        UpdateFloatingInspectorBar();
+    }
+
+    private void UpdateFloatingInspectorBar()
+    {
+        if (FloatingInspectorBar is null)
+            return;
+
+        if (!_activeBoxes.TryGetValue(_selectedBoxKey, out var box) || !box.Visible)
+        {
+            FloatingInspectorBar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        FloatingInspectorBar.Visibility = Visibility.Visible;
+        if (InspectorSelectedNameText is not null)
+            InspectorSelectedNameText.Text = GetLayerTitle(_selectedBoxKey);
+        if (InspectorLockBtn is not null)
+            InspectorLockBtn.Content = box.Locked ? "🔒" : "🔓";
+    }
+
+    private void DesignerBackground_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (FloatingInspectorBar is not null)
+            FloatingInspectorBar.Visibility = Visibility.Collapsed;
+
+        foreach (var key in new[] { "coins", "likes", "alert", "frame" })
+        {
+            if (_activeBoxes.TryGetValue(key, out var item) && key != "frame")
+            {
+                var border = GetDesignerBorder(key);
+                if (border is not null)
+                    OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
+            }
+            var handles = GetHandlesGrid(key);
+            if (handles is not null) handles.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void DesignerBox_MouseEnter(object sender, WpfMouseEventArgs e)
+    {
+        if (sender is Border border && border.Tag is string key && !key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase))
+            border.BorderBrush = new SolidColorBrush(WpfColor.FromArgb(140, 56, 189, 248));
+    }
+
+    private void DesignerBox_MouseLeave(object sender, WpfMouseEventArgs e)
+    {
+        if (sender is Border border && border.Tag is string key && !key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase))
+        {
+            if (_activeBoxes.TryGetValue(key, out var item) && key != "frame")
+                OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
+            else
+                border.BorderBrush = WpfBrushes.Transparent;
+        }
+    }
+
+    private void DesignerBox_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (OverlayDesignerCanvas is null || sender is not Border border || border.Tag is not string key)
+            return;
+
+        SelectDesignerBox(key);
+        e.Handled = true;
+
+        if (!_activeBoxes.TryGetValue(key, out var item) || item.Locked)
+            return;
+
+        _canvasDragMode = "move";
+        _canvasDragKey = key;
+        _canvasDragStartPt = e.GetPosition(OverlayDesignerCanvas);
+        _canvasDragStartLeft = item.Left;
+        _canvasDragStartTop = item.Top;
+
+        border.CaptureMouse();
+    }
+
+    private void ResizeHandle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (OverlayDesignerCanvas is null || sender is not Border handle || handle.Tag is not string key)
+            return;
+
+        var border = GetDesignerBorder(key);
+        if (border is null || !_activeBoxes.TryGetValue(key, out var item) || item.Locked)
+            return;
+
+        SelectDesignerBox(key);
+        e.Handled = true;
+
+        _canvasDragMode = "resize";
+        _canvasDragKey = key;
+        _canvasResizeCorner = handle.Uid ?? "se";
+        _canvasDragStartPt = e.GetPosition(OverlayDesignerCanvas);
+        _canvasDragStartScale = item.Scale;
+        _canvasDragStartLeft = item.Left;
+        _canvasDragStartTop = item.Top;
+        _canvasDragStartWidth = border.ActualWidth;
+        _canvasDragStartHeight = border.ActualHeight;
+
+        border.CaptureMouse();
+    }
+    private void DesignerBox_MouseMove(object sender, WpfMouseEventArgs e)
+    {
+        if (OverlayDesignerCanvas is null || string.IsNullOrEmpty(_canvasDragMode) || string.IsNullOrEmpty(_canvasDragKey))
+            return;
+        if (!_activeBoxes.TryGetValue(_canvasDragKey, out var item))
+            return;
+
+        var border = GetDesignerBorder(_canvasDragKey);
+        if (border is null)
+            return;
+
+        var cur = e.GetPosition(OverlayDesignerCanvas);
+        double dx = cur.X - _canvasDragStartPt.X;
+        double dy = cur.Y - _canvasDragStartPt.Y;
+
+        double cw = OverlayDesignerCanvas.Width;
+        double ch = OverlayDesignerCanvas.Height;
+        const double snapThreshold = 5.0;
+
+        if (_canvasDragMode == "move")
+        {
+            double nextLeft = Math.Round(_canvasDragStartLeft + dx, 1);
+            double nextTop = Math.Round(_canvasDragStartTop + dy, 1);
+
+            double bw = Math.Max(20, border.ActualWidth) * item.Scale;
+            double bh = Math.Max(20, border.ActualHeight) * item.Scale;
+
+            var vTargets = new List<(double TargetX, double LineX)>
+            {
+                (cw / 2.0 - bw / 2.0, cw / 2.0) // Vászon vízszintes közepe
+            };
+
+            var hTargets = new List<(double TargetY, double LineY)>
+            {
+                (ch / 2.0 - bh / 2.0, ch / 2.0) // Vászon függőleges közepe
+            };
+
+            foreach (var kv in _activeBoxes)
+            {
+                if (kv.Key.Equals(_canvasDragKey, StringComparison.OrdinalIgnoreCase) || !kv.Value.Visible)
+                    continue;
+
+                var otherBorder = GetDesignerBorder(kv.Key);
+                if (otherBorder is null) continue;
+
+                double ow = Math.Max(20, otherBorder.ActualWidth) * kv.Value.Scale;
+                double oh = Math.Max(20, otherBorder.ActualHeight) * kv.Value.Scale;
+                double oLeft = kv.Value.Left;
+                double oRight = oLeft + ow;
+                double oCenterX = oLeft + ow / 2.0;
+                double oTop = kv.Value.Top;
+                double oBottom = oTop + oh;
+                double oCenterY = oTop + oh / 2.0;
+
+                // X igazítás más elemhez (bal-bal, jobb-jobb, közép-közép)
+                vTargets.Add((oLeft, oLeft));
+                vTargets.Add((oRight - bw, oRight));
+                vTargets.Add((oCenterX - bw / 2.0, oCenterX));
+
+                // Y igazítás más elemhez (felső-felső, alsó-alsó, közép-közép)
+                hTargets.Add((oTop, oTop));
+                hTargets.Add((oBottom - bh, oBottom));
+                hTargets.Add((oCenterY - bh / 2.0, oCenterY));
+            }
+
+            // Legközelebbi X mágnes keresése
+            double bestDistX = snapThreshold;
+            double? snappedLineX = null;
+            foreach (var t in vTargets)
+            {
+                double d = Math.Abs(nextLeft - t.TargetX);
+                if (d < bestDistX)
+                {
+                    bestDistX = d;
+                    nextLeft = Math.Round(t.TargetX, 1);
+                    snappedLineX = t.LineX;
+                }
+            }
+
+            // Legközelebbi Y mágnes keresése
+            double bestDistY = snapThreshold;
+            double? snappedLineY = null;
+            foreach (var t in hTargets)
+            {
+                double d = Math.Abs(nextTop - t.TargetY);
+                if (d < bestDistY)
+                {
+                    bestDistY = d;
+                    nextTop = Math.Round(t.TargetY, 1);
+                    snappedLineY = t.LineY;
+                }
+            }
+
+            if (SnapVerticalGuide is not null)
+            {
+                if (snappedLineX.HasValue)
+                {
+                    SnapVerticalGuide.X1 = snappedLineX.Value;
+                    SnapVerticalGuide.X2 = snappedLineX.Value;
+                    SnapVerticalGuide.Y1 = 0;
+                    SnapVerticalGuide.Y2 = ch;
+                    SnapVerticalGuide.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    SnapVerticalGuide.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            if (SnapHorizontalGuide is not null)
+            {
+                if (snappedLineY.HasValue)
+                {
+                    SnapHorizontalGuide.X1 = 0;
+                    SnapHorizontalGuide.X2 = cw;
+                    SnapHorizontalGuide.Y1 = snappedLineY.Value;
+                    SnapHorizontalGuide.Y2 = snappedLineY.Value;
+                    SnapHorizontalGuide.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    SnapHorizontalGuide.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            item.Left = nextLeft;
+            item.Top = nextTop;
+            ApplyBoxLayoutToCanvas(_canvasDragKey);
+        }
+        else if (_canvasDragMode == "resize")
+        {
+            if (SnapVerticalGuide is not null) SnapVerticalGuide.Visibility = Visibility.Collapsed;
+            if (SnapHorizontalGuide is not null) SnapHorizontalGuide.Visibility = Visibility.Collapsed;
+
+            double signX = _canvasResizeCorner.Contains('w') ? -1 : 1;
+            double signY = _canvasResizeCorner.Contains('n') ? -1 : 1;
+            double delta = (dx * signX + dy * signY) / 220.0;
+            double nextScale = Math.Round(Math.Clamp(_canvasDragStartScale + delta, 0.25, 3.0), 2);
+            double scaleDiff = nextScale - _canvasDragStartScale;
+
+            double nextLeft = _canvasDragStartLeft;
+            double nextTop = _canvasDragStartTop;
+
+            if (_canvasResizeCorner.Contains('w'))
+                nextLeft = Math.Round(_canvasDragStartLeft - (_canvasDragStartWidth * scaleDiff), 1);
+
+            if (_canvasResizeCorner.Contains('n'))
+                nextTop = Math.Round(_canvasDragStartTop - (_canvasDragStartHeight * scaleDiff), 1);
+
+            item.Scale = nextScale;
+            item.Left = nextLeft;
+            item.Top = nextTop;
+            ApplyBoxLayoutToCanvas(_canvasDragKey);
+        }
+    }
+
+    private void DesignerBox_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_canvasDragMode))
+            return;
+
+        if (sender is Border border)
+            border.ReleaseMouseCapture();
+
+        if (SnapVerticalGuide is not null) SnapVerticalGuide.Visibility = Visibility.Collapsed;
+        if (SnapHorizontalGuide is not null) SnapHorizontalGuide.Visibility = Visibility.Collapsed;
+
+        _canvasDragMode = "";
+        _canvasDragKey = "";
+
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void SetPortraitAspect_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isPortraitMode) return;
+        SaveCurrentActiveIntoCurrentProfile();
+        ActivateLayoutProfile(true);
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void SetLandscapeAspect_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isPortraitMode) return;
+        SaveCurrentActiveIntoCurrentProfile();
+        ActivateLayoutProfile(false);
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void InspectorRotateLeft_Click(object sender, RoutedEventArgs e) => RotateSelectedBox(-15);
+    private void InspectorRotateRight_Click(object sender, RoutedEventArgs e) => RotateSelectedBox(15);
+    private void InspectorRotateReset_Click(object sender, RoutedEventArgs e) => SetSelectedBoxRotation(0);
+
+    private void RotateSelectedBox(double delta)
+    {
+        if (!_activeBoxes.TryGetValue(_selectedBoxKey, out var box) || box.Locked)
+            return;
+        SetSelectedBoxRotation(box.Rotation + delta);
+    }
+
+    private void SetSelectedBoxRotation(double angle)
+    {
+        if (!_activeBoxes.TryGetValue(_selectedBoxKey, out var box) || box.Locked)
+            return;
+
+        while (angle > 180) angle -= 360;
+        while (angle < -180) angle += 360;
+        box.Rotation = Math.Round(angle, 1);
+
+        ApplyBoxLayoutToCanvas(_selectedBoxKey);
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void InspectorToggleLock_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_activeBoxes.TryGetValue(_selectedBoxKey, out var box))
+            return;
+
+        box.Locked = !box.Locked;
+        ApplyBoxLayoutToCanvas(_selectedBoxKey);
+        RefreshSourcesList();
+        UpdateFloatingInspectorBar();
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void InspectorHideSelected_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_activeBoxes.TryGetValue(_selectedBoxKey, out var box))
+            return;
+
+        box.Visible = false;
+        ApplyBoxLayoutToCanvas(_selectedBoxKey);
+        RefreshSourcesList();
+        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+        UpdateFloatingInspectorBar();
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void OpenSelectedInGallery_Click(object sender, RoutedEventArgs e)
+    {
+        SetActiveMainPanel("overlays");
+        OverlaysViewControl.OpenDrawerForModule(_selectedBoxKey);
+    }
+
+    private void ResetDesignerLayout_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var box in _activeBoxes.Values)
+            box.Visible = false;
+        foreach (var box in _landscapeBoxes.Values)
+            box.Visible = false;
+        foreach (var box in _portraitBoxes.Values)
+            box.Visible = false;
+
+        ApplyAllBoxLayoutsToCanvas();
+        RefreshSourcesList();
+        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+        UpdateFloatingInspectorBar();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+        AppendLog(AppLocalization.Get("log_canvas_cleared"));
+    }
+
+    private void SaveDesignerLayout_Click(object sender, RoutedEventArgs e)
+    {
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+        AppendLog(AppLocalization.Get("log_canvas_saved"));
+    }
+
+    private void UploadCustomFrame_Click(object sender, RoutedEventArgs e) => UploadCustomFrame();
+
+    private void UploadCustomFrame()
+    {
+        string? pickedFile = CustomFilePickerDialog.ShowPicker(
+            this,
+            "Egyedi keret / grafika kiválasztása",
+            [".png", ".jpg", ".jpeg", ".gif", ".webp"]);
+
+        if (string.IsNullOrWhiteSpace(pickedFile))
+            return;
+
+        try
+        {
+            string destDir = Path.Combine(_appDataDir, "assets");
+            Directory.CreateDirectory(destDir);
+            string destFile = Path.Combine(destDir, Path.GetFileName(pickedFile));
+            File.Copy(pickedFile, destFile, overwrite: true);
+
+            _customFrameUrl = "/assets/" + Path.GetFileName(destFile);
+            if (_activeBoxes.TryGetValue("frame", out var frameBox))
+                frameBox.Visible = true;
+
+            ApplyFrameImageFromPath(destFile);
+            ApplyBoxLayoutToCanvas("frame");
+            RefreshSourcesList();
+            OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+            PushLayoutAndAssetsToEngine();
+            SaveLayout();
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[Keret hiba] {ex.Message}");
+        }
+    }
+
+    private void RemoveCustomFrame()
+    {
+        _customFrameUrl = "";
+        if (DesignerFrameImage is not null)
+            DesignerFrameImage.Source = null;
+        if (_activeBoxes.TryGetValue("frame", out var frameBox))
+            frameBox.Visible = false;
+
+        ApplyBoxLayoutToCanvas("frame");
+        RefreshSourcesList();
+        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void RestoreFrameImageIfExists()
+    {
+        if (string.IsNullOrWhiteSpace(_customFrameUrl))
+            return;
+
+        string fileName = Path.GetFileName(_customFrameUrl.Trim('/'));
+        string path = Path.Combine(_appDataDir, "assets", fileName);
+        if (File.Exists(path))
+            ApplyFrameImageFromPath(path);
+    }
+
+    private void ApplyFrameImageFromPath(string filePath)
+    {
+        if (DesignerFrameImage is null || !File.Exists(filePath))
+            return;
+
+        try
+        {
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.UriSource = new Uri(filePath, UriKind.Absolute);
+            bmp.EndInit();
+            bmp.Freeze();
+            DesignerFrameImage.Source = bmp;
+        }
+        catch
+        {
+        }
+    }
+
+    // --- BAL OLDALI FORRÁSOK LISTA & DRAG-AND-DROP ---
+
+    private void RefreshSourcesList()
+    {
+        if (SourcesItemsControl is null)
+            return;
+
+        var ordered = _activeBoxes
+            .Where(kv => kv.Value.Visible)
+            .Select(kv => new SourceLayerViewModel
+            {
+                Key = kv.Key,
+                Title = GetLayerTitle(kv.Key),
+                ZIndex = kv.Value.ZIndex,
+                IsVisible = kv.Value.Visible,
+                IsLocked = kv.Value.Locked,
+                IsSelected = kv.Key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase),
+                IsDragPlaceholder = false
+            })
+            .OrderByDescending(x => x.ZIndex)
+            .ToList();
+
+        _sourceLayers.Clear();
+        foreach (var item in ordered)
+            _sourceLayers.Add(item);
+    }
+
+    private static string GetLayerTitle(string key) => key.ToLowerInvariant() switch
+    {
+        "coins" => AppLocalization.Get("mod_coins_title"),
+        "likes" => AppLocalization.Get("mod_likes_title"),
+        "alert" => AppLocalization.Get("mod_alert_title"),
+        "frame" => AppLocalization.Get("mod_frame_title"),
+        _ => key
+    };
+
+    private void SourcesSplitter_DragDelta(object sender, DragDeltaEventArgs e) => UpdateCanvasZoom();
+    private void SourcesSplitter_DragCompleted(object sender, DragCompletedEventArgs e) => UpdateCanvasZoom();
+
+    private void AddSourceMenuBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (AddSourceContextMenu is not null)
+        {
+            AddSourceContextMenu.PlacementTarget = AddSourceMenuBtn;
+            AddSourceContextMenu.IsOpen = true;
+        }
+    }
+
+    private void AddSourceFromMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.Tag is not string key)
+            return;
+        if (!_activeBoxes.TryGetValue(key, out var box))
+            return;
+
+        box.Visible = true;
+        SelectDesignerBox(key);
+        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void SourceRow_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (SourcesListHostGrid is null || sender is not Border border || border.Tag is not string key)
+            return;
+
+        SelectDesignerBox(key);
+        _draggingSourceKey = key;
+        _sourceDragStartPoint = e.GetPosition(SourcesListHostGrid);
+        _isDraggingSourceRow = false;
+    }
+
+    private void SourceRow_PreviewMouseMove(object sender, WpfMouseEventArgs e)
+    {
+        if (SourcesListHostGrid is null || e.LeftButton != MouseButtonState.Pressed || string.IsNullOrWhiteSpace(_draggingSourceKey))
+            return;
+
+        var pos = e.GetPosition(SourcesListHostGrid);
+        if (!_isDraggingSourceRow)
+        {
+            if (Math.Abs(pos.Y - _sourceDragStartPoint.Y) < 6)
+                return;
+
+            _isDraggingSourceRow = true;
+
+            var draggedItem = _sourceLayers.FirstOrDefault(x => x.Key.Equals(_draggingSourceKey, StringComparison.OrdinalIgnoreCase));
+            if (draggedItem is not null)
+            {
+                int idx = _sourceLayers.IndexOf(draggedItem);
+                _sourceLayers[idx] = new SourceLayerViewModel
+                {
+                    Key = draggedItem.Key,
+                    Title = draggedItem.Title,
+                    ZIndex = draggedItem.ZIndex,
+                    IsVisible = draggedItem.IsVisible,
+                    IsLocked = draggedItem.IsLocked,
+                    IsSelected = true,
+                    IsDragPlaceholder = true
+                };
+            }
+
+            if (FloatingSourceGhost is not null && FloatingSourceGhostTitle is not null)
+            {
+                FloatingSourceGhostTitle.Text = GetLayerTitle(_draggingSourceKey);
+                FloatingSourceGhost.Width = Math.Max(160, SourcesListHostGrid.ActualWidth - 4);
+                FloatingSourceGhost.Visibility = Visibility.Visible;
+            }
+            if (sender is UIElement uie)
+                uie.CaptureMouse();
+        }
+
+        if (FloatingSourceGhost is not null)
+        {
+            Canvas.SetLeft(FloatingSourceGhost, 2);
+            Canvas.SetTop(FloatingSourceGhost, Math.Clamp(pos.Y - 16, 0, Math.Max(0, SourcesListHostGrid.ActualHeight - 34)));
+        }
+
+        int currentIdx = _sourceLayers.ToList().FindIndex(x => x.Key.Equals(_draggingSourceKey, StringComparison.OrdinalIgnoreCase));
+        int targetIdx = Math.Clamp((int)(pos.Y / 38.0), 0, Math.Max(0, _sourceLayers.Count - 1));
+
+        if (currentIdx >= 0 && targetIdx != currentIdx)
+        {
+            var placeholder = _sourceLayers[currentIdx];
+            _sourceLayers.RemoveAt(currentIdx);
+            _sourceLayers.Insert(targetIdx, placeholder);
+        }
+    }
+
+    private void SourceRow_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is UIElement uie && uie.IsMouseCaptured)
+            uie.ReleaseMouseCapture();
+
+        if (FloatingSourceGhost is not null)
+            FloatingSourceGhost.Visibility = Visibility.Collapsed;
+
+        if (_isDraggingSourceRow && !string.IsNullOrWhiteSpace(_draggingSourceKey))
+        {
+            int z = 25;
+            foreach (var vm in _sourceLayers)
+            {
+                if (_activeBoxes.TryGetValue(vm.Key, out var b))
+                {
+                    b.ZIndex = z;
+                    z -= 3;
+                }
+            }
+
+            ApplyAllBoxLayoutsToCanvas();
+            RefreshSourcesList();
+            SaveCurrentActiveIntoCurrentProfile();
+            PushLayoutAndAssetsToEngine();
+            SaveLayout();
+        }
+
+        _draggingSourceKey = null;
+        _isDraggingSourceRow = false;
+    }
+
+    private void SourceRowSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.Tag is string key)
+        {
+            e.Handled = true;
+            SetActiveMainPanel("overlays");
+            OverlaysViewControl.OpenDrawerForModule(key);
+        }
+    }
+
+    private void ToggleLayerVisibility_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.Tag is not string key || !_activeBoxes.TryGetValue(key, out var box))
+            return;
+
+        e.Handled = true;
+        box.Visible = !box.Visible;
+        ApplyBoxLayoutToCanvas(key);
+        RefreshSourcesList();
+        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
+        UpdateFloatingInspectorBar();
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+
+    private void ToggleLayerLock_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.Tag is not string key || !_activeBoxes.TryGetValue(key, out var box))
+            return;
+
+        e.Handled = true;
+        box.Locked = !box.Locked;
+        ApplyBoxLayoutToCanvas(key);
+        RefreshSourcesList();
+        UpdateFloatingInspectorBar();
+        SaveCurrentActiveIntoCurrentProfile();
+        PushLayoutAndAssetsToEngine();
+        SaveLayout();
+    }
+    // --- VÁSZON FÖLÖTTI TARTÓS TESZT SÁV ---
+
+    private void CanvasTestGift_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_canvasTestActive)
+        {
+            _canvasTestActive = true;
+            _canvasTestCoins.Clear();
+            _canvasTestLikes.Clear();
+            _canvasTestTotalLikes = 0;
+            _canvasTestGiftStreak = 0;
+        }
+
+        GiftCatalogEntry sample;
+        if (_giftCatalog.Count > 0)
+        {
+            sample = _giftCatalog[Random.Shared.Next(_giftCatalog.Count)];
+        }
+        else
+        {
+            sample = new GiftCatalogEntry { Name = "Rózsa", Coins = 1 };
+        }
+
+        string[] testNames = ["TesztNéző", "Bence", "Kitti"];
+        string viewer = _canvasTestGiftStreak > 0 && _canvasTestAlertMode == "gift"
+            ? _canvasTestAlertUser
+            : testNames[Random.Shared.Next(testNames.Length)];
+
+        if (_canvasTestAlertMode == "gift" && viewer == _canvasTestAlertUser && sample.Name == _canvasTestGiftName)
+            _canvasTestGiftStreak++;
+        else
+            _canvasTestGiftStreak = 1;
+
+        _canvasTestAlertMode = "gift";
+        _canvasTestAlertUser = viewer;
+        _canvasTestGiftName = sample.Name;
+        _canvasTestGiftImage = sample.PreviewImage;
+
+        int coins = Math.Max(1, sample.Coins);
+        _canvasTestCoins[viewer] = _canvasTestCoins.GetValueOrDefault(viewer, 0) + coins;
+
+        RefreshCanvasTestDisplay();
+        _engine.RegisterGift(viewer, sample.Name, _canvasTestGiftStreak, coins, sample.WebImageUrl);
+    }
+
+    private void CanvasTestFollow_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_canvasTestActive)
+        {
+            _canvasTestActive = true;
+            _canvasTestCoins.Clear();
+            _canvasTestLikes.Clear();
+            _canvasTestTotalLikes = 0;
+        }
+
+        string[] followers = ["ÚjKövető", "Dóra", "Máté"];
+        string follower = followers[Random.Shared.Next(followers.Length)];
+
+        _canvasTestAlertMode = "follow";
+        _canvasTestAlertUser = follower;
+        _canvasTestGiftStreak = 0;
+
+        RefreshCanvasTestDisplay();
+        _engine.RegisterFollow(follower, "", isTest: true);
+    }
+
+    private void CanvasTestLike_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_canvasTestActive)
+        {
+            _canvasTestActive = true;
+            _canvasTestCoins.Clear();
+            _canvasTestLikes.Clear();
+            _canvasTestTotalLikes = 0;
+        }
+
+        string[] likers = ["TesztNéző", "Anna", "Péter"];
+        string liker = likers[Random.Shared.Next(likers.Length)];
+
+        _canvasTestLikes[liker] = _canvasTestLikes.GetValueOrDefault(liker, 0) + 100;
+        _canvasTestTotalLikes += 500;
+        _canvasTestAlertMode = "like";
+        _canvasTestAlertUser = liker;
+        _canvasTestGiftStreak = 0;
+
+        RefreshCanvasTestDisplay();
+        _engine.TriggerTestLikeMilestone();
+    }
+
+    private void CanvasResetTest_Click(object sender, RoutedEventArgs e) => ResetCanvasTestState();
+
+    internal void ResetCanvasTestState()
+    {
+        _canvasTestActive = false;
+        _canvasTestCoins.Clear();
+        _canvasTestLikes.Clear();
+        _canvasTestTotalLikes = 0;
+        _canvasTestGiftStreak = 0;
+        _canvasTestAlertMode = "gift";
+
+        if (CanvasResetTestBtn is not null)
+            CanvasResetTestBtn.Visibility = Visibility.Collapsed;
+
+        // Mintaadatok visszaállítása
+        if (DesignerCoinsRow1 is not null) DesignerCoinsRow1.Visibility = Visibility.Visible;
+        if (DesignerCoinsRow2 is not null) DesignerCoinsRow2.Visibility = Visibility.Visible;
+        if (DesignerCoinsRow3 is not null) DesignerCoinsRow3.Visibility = Visibility.Visible;
+        if (DesignerCoinsUser1Text is not null) DesignerCoinsUser1Text.Text = "Bence";
+        if (DesignerCoinsVal1Text is not null) DesignerCoinsVal1Text.Text = "250";
+        if (DesignerCoinsUser2Text is not null) DesignerCoinsUser2Text.Text = "Anna";
+        if (DesignerCoinsVal2Text is not null) DesignerCoinsVal2Text.Text = "120";
+        if (DesignerCoinsUser3Text is not null) DesignerCoinsUser3Text.Text = "Máté";
+        if (DesignerCoinsVal3Text is not null) DesignerCoinsVal3Text.Text = "50";
+
+        if (DesignerLikesRow1 is not null) DesignerLikesRow1.Visibility = Visibility.Visible;
+        if (DesignerLikesRow2 is not null) DesignerLikesRow2.Visibility = Visibility.Visible;
+        if (DesignerLikesRow3 is not null) DesignerLikesRow3.Visibility = Visibility.Visible;
+        if (DesignerLikesUser1Text is not null) DesignerLikesUser1Text.Text = "Dóra";
+        if (DesignerLikesVal1Text is not null) DesignerLikesVal1Text.Text = "1.2k";
+        if (DesignerLikesUser2Text is not null) DesignerLikesUser2Text.Text = "Péter";
+        if (DesignerLikesVal2Text is not null) DesignerLikesVal2Text.Text = "640";
+        if (DesignerLikesUser3Text is not null) DesignerLikesUser3Text.Text = "Eszter";
+        if (DesignerLikesVal3Text is not null) DesignerLikesVal3Text.Text = "310";
+
+        if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Visible;
+        if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
+        if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+        if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = "TesztNéző 1 db Rózsa ";
+        if (DesignerGiftItemImage is not null)
+        {
+            var roseEntry = _giftCatalog.FirstOrDefault(g =>
+                g.Name.Equals("Rózsa", StringComparison.OrdinalIgnoreCase) ||
+                g.Name.Equals("Rose", StringComparison.OrdinalIgnoreCase));
+            if (roseEntry?.PreviewImage is not null)
+                DesignerGiftItemImage.Source = roseEntry.PreviewImage;
+            DesignerGiftItemImage.Visibility = Visibility.Visible;
+        }
+        if (DesignerAlertSuffixText is not null)
+        {
+            DesignerAlertSuffixText.Text = "küldött!";
+            DesignerAlertSuffixText.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void RefreshCanvasTestDisplay()
+    {
+        if (CanvasResetTestBtn is not null)
+            CanvasResetTestBtn.Visibility = Visibility.Visible;
+
+        // 1. Ajándékozók ranglista frissítése
+        var topCoins = _canvasTestCoins.OrderByDescending(kv => kv.Value).Take(3).ToList();
+        UpdateLeaderboardRow(DesignerCoinsRow1, DesignerCoinsUser1Text, DesignerCoinsVal1Text, topCoins.ElementAtOrDefault(0), topCoins.Count >= 1);
+        UpdateLeaderboardRow(DesignerCoinsRow2, DesignerCoinsUser2Text, DesignerCoinsVal2Text, topCoins.ElementAtOrDefault(1), topCoins.Count >= 2);
+        UpdateLeaderboardRow(DesignerCoinsRow3, DesignerCoinsUser3Text, DesignerCoinsVal3Text, topCoins.ElementAtOrDefault(2), topCoins.Count >= 3);
+
+        // 2. Kedvelők ranglista frissítése
+        var topLikes = _canvasTestLikes.OrderByDescending(kv => kv.Value).Take(3).ToList();
+        UpdateLeaderboardRow(DesignerLikesRow1, DesignerLikesUser1Text, DesignerLikesVal1Text, topLikes.ElementAtOrDefault(0), topLikes.Count >= 1);
+        UpdateLeaderboardRow(DesignerLikesRow2, DesignerLikesUser2Text, DesignerLikesVal2Text, topLikes.ElementAtOrDefault(1), topLikes.Count >= 2);
+        UpdateLeaderboardRow(DesignerLikesRow3, DesignerLikesUser3Text, DesignerLikesVal3Text, topLikes.ElementAtOrDefault(2), topLikes.Count >= 3);
+
+        // 3. Alert Box frissítése a beállított szövegsablonnal
+        if (_canvasTestAlertMode == "follow")
+        {
+            if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Collapsed;
+            if (_canvasFollowIconBitmap is not null && DesignerCustomFollowImage is not null)
+            {
+                DesignerCustomFollowImage.Source = _canvasFollowIconBitmap;
+                DesignerCustomFollowImage.Visibility = Visibility.Visible;
+                if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
+                if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Visible;
+            }
+
+            if (DesignerGiftItemImage is not null) DesignerGiftItemImage.Visibility = Visibility.Collapsed;
+            if (DesignerAlertSuffixText is not null) DesignerAlertSuffixText.Visibility = Visibility.Collapsed;
+
+            string text = _followAlertTemplate
+                .Replace("{username}", _canvasTestAlertUser, StringComparison.OrdinalIgnoreCase)
+                .Replace("{nickname}", _canvasTestAlertUser, StringComparison.OrdinalIgnoreCase);
+
+            if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = text;
+        }
+        else if (_canvasTestAlertMode == "like")
+        {
+            if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Visible;
+            if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
+            if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+            if (DesignerGiftItemImage is not null) DesignerGiftItemImage.Visibility = Visibility.Collapsed;
+            if (DesignerAlertSuffixText is not null) DesignerAlertSuffixText.Visibility = Visibility.Collapsed;
+
+            string text = _likeAlertTemplate
+                .Replace("{username}", _canvasTestAlertUser, StringComparison.OrdinalIgnoreCase)
+                .Replace("{totallikecount}", _canvasTestTotalLikes.ToString("N0"), StringComparison.OrdinalIgnoreCase)
+                .Replace("{likecount}", "100", StringComparison.OrdinalIgnoreCase);
+
+            if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = text;
+        }
+        else
+        {
+            if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Visible;
+            if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
+            if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+
+            string raw = _giftAlertTemplate
+                .Replace("{username}", _canvasTestAlertUser, StringComparison.OrdinalIgnoreCase)
+                .Replace("{nickname}", _canvasTestAlertUser, StringComparison.OrdinalIgnoreCase)
+                .Replace("{repeatcount}", Math.Max(1, _canvasTestGiftStreak).ToString(), StringComparison.OrdinalIgnoreCase)
+                .Replace("{coins}", Math.Max(1, _canvasTestGiftStreak).ToString(), StringComparison.OrdinalIgnoreCase)
+                .Replace("{giftname}", _canvasTestGiftName, StringComparison.OrdinalIgnoreCase);
+
+            int iconIdx = raw.IndexOf("{gift}", StringComparison.OrdinalIgnoreCase);
+            if (iconIdx >= 0)
+            {
+                string before = raw[..iconIdx];
+                string after = raw[(iconIdx + "{gift}".Length)..];
+
+                if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = before;
+                if (DesignerAlertSuffixText is not null)
+                {
+                    DesignerAlertSuffixText.Text = after;
+                    DesignerAlertSuffixText.Visibility = string.IsNullOrEmpty(after) ? Visibility.Collapsed : Visibility.Visible;
+                }
+                if (DesignerGiftItemImage is not null)
+                {
+                    DesignerGiftItemImage.Source = _canvasTestGiftImage;
+                    DesignerGiftItemImage.Visibility = _canvasTestGiftImage is not null ? Visibility.Visible : Visibility.Collapsed;
+                }
+            }
+            else
+            {
+                if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = raw;
+                if (DesignerAlertSuffixText is not null) DesignerAlertSuffixText.Visibility = Visibility.Collapsed;
+                if (DesignerGiftItemImage is not null) DesignerGiftItemImage.Visibility = Visibility.Collapsed;
+            }
+        }
+    }
+
+    private static void UpdateLeaderboardRow(
+        DockPanel? row,
+        TextBlock? userTb,
+        TextBlock? valTb,
+        KeyValuePair<string, long> entry,
+        bool hasData)
+    {
+        if (row is null) return;
+        row.Visibility = hasData ? Visibility.Visible : Visibility.Collapsed;
+        if (!hasData) return;
+
+        if (userTb is not null) userTb.Text = entry.Key;
+        if (valTb is not null) valTb.Text = entry.Value.ToString("N0");
+    }
+}

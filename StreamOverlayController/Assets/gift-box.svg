@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="boxFront" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FF5268"/>
+    <stop offset="0.34" stop-color="#F22448"/>
+    <stop offset="1" stop-color="#C91637"/>
+  </linearGradient>
+  <linearGradient id="lidFront" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FF6476"/>
+    <stop offset="1" stop-color="#F22448"/>
+  </linearGradient>
+  <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#07989E"/>
+    <stop offset="0.42" stop-color="#13C8C7"/>
+    <stop offset="0.72" stop-color="#73F2E8"/>
+    <stop offset="1" stop-color="#08AEB4"/>
+  </linearGradient>
+  <linearGradient id="bowGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#73F2E8"/>
+    <stop offset="0.5" stop-color="#13C8C7"/>
+    <stop offset="1" stop-color="#07989E"/>
+  </linearGradient>
+  <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFE783"/>
+    <stop offset="0.55" stop-color="#FFC72C"/>
+    <stop offset="1" stop-color="#F39D12"/>
+  </linearGradient>
+  <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+</defs>
+<!-- soft grounding shadow -->
+<ellipse cx="256" cy="446" rx="142" ry="17" fill="#09141D" opacity="0.16" filter="url(#softShadow)"/>
+<!-- box body -->
+<rect x="126" y="231" width="260" height="205" rx="27" fill="url(#boxFront)"/>
+<path d="M126 258 Q126 231 153 231 H359 Q386 231 386 258 V278 H126Z" fill="#FF6375" opacity="0.25"/>
+<path d="M126 393 H386 V409 Q386 436 359 436 H153 Q126 436 126 409Z" fill="#A90F31" opacity="0.22"/>
+<path d="M145 253 V400" stroke="#FF9AA5" stroke-width="6" stroke-linecap="round" opacity="0.16"/>
+<path d="M368 251 V414" stroke="#8F0928" stroke-width="7" stroke-linecap="round" opacity="0.22"/>
+<!-- body ribbon -->
+<rect x="232" y="231" width="48" height="205" fill="url(#tealGrad)"/>
+<rect x="232" y="231" width="8" height="205" fill="#007F88" opacity="0.38"/>
+<rect x="272" y="231" width="8" height="205" fill="#006F79" opacity="0.26"/>
+<rect x="247" y="235" width="5" height="194" rx="2.5" fill="#C0FFF6" opacity="0.22"/>
+<!-- lid -->
+<rect x="108" y="180" width="296" height="78" rx="22" fill="url(#lidFront)"/>
+<path d="M130 184 H380 Q399 184 404 203 V220 H108 V203 Q113 184 130 184Z" fill="#FF8490" opacity="0.22"/>
+<path d="M108 236 H404 V258 H108Z" fill="#C91637" opacity="0.26"/>
+<!-- lid ribbon -->
+<rect x="232" y="180" width="48" height="78" fill="url(#tealGrad)"/>
+<rect x="232" y="180" width="8" height="78" fill="#007F88" opacity="0.36"/>
+<rect x="272" y="180" width="8" height="78" fill="#006F79" opacity="0.24"/>
+<rect x="247" y="183" width="5" height="69" rx="2.5" fill="#C0FFF6" opacity="0.25"/>
+<!-- bow loops -->
+<path d="M251 166 C224 128 183 109 160 126 C139 142 154 173 182 181 C205 188 230 179 251 166Z" fill="url(#bowGrad)" stroke="#067F8A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M250 166 C220 145 185 128 168 139 C164 143 167 153 178 161 C198 176 225 176 250 166Z" fill="#8BFFF1" opacity="0.42"/>
+<path d="M261 166 C288 128 329 109 352 126 C373 142 358 173 330 181 C307 188 282 179 261 166Z" fill="url(#bowGrad)" stroke="#067F8A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M262 166 C292 145 327 128 344 139 C348 143 345 153 334 161 C314 176 287 176 262 166Z" fill="#8BFFF1" opacity="0.42"/>
+<!-- bow knot -->
+<path d="M238 161 Q256 145 274 161 Q282 180 265 190 Q256 195 247 190 Q230 180 238 161Z" fill="#0AAFB6" stroke="#057F8A" stroke-width="3"/>
+<path d="M244 163 Q256 154 268 163 Q271 174 260 180 Q249 179 244 163Z" fill="#8BFFF1" opacity="0.6"/>
+<!-- gold star and tiny glints -->
+<path d="M125 95 L136 119 L162 122 L142 138 L148 164 L125 150 L102 164 L108 138 L88 122 L114 119Z" fill="url(#goldGrad)" stroke="#E89B14" stroke-width="2" stroke-linejoin="round"/>
+<path d="M382 119 L388 132 L402 135 L391 144 L394 158 L382 150 L370 158 L373 144 L362 135 L376 132Z" fill="#FFE27B" opacity="0.94"/>
+<circle cx="91" cy="178" r="4" fill="#FFE27B"/>
+<circle cx="406" cy="182" r="3" fill="#FFD34B"/>
+</svg>

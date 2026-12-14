@@ -1,0 +1,7439 @@
+{
+  "sourceArchive": "overtok-gifts.zip",
+  "language": "hu",
+  "totalGifts": 929,
+  "gifts": [
+    {
+      "id": 5655,
+      "slug": "rose",
+      "name": "Rózsa",
+      "enName": "Rose",
+      "file": "rose-5655.png",
+      "coins": 1
+    },
+    {
+      "id": 5269,
+      "slug": "tiktok",
+      "name": "TikTok",
+      "enName": "Tiktok",
+      "file": "tiktok-5269.png",
+      "coins": 1
+    },
+    {
+      "id": 7934,
+      "slug": "heart-me",
+      "name": "Szívezz be",
+      "enName": "Heart Me",
+      "file": "heart-me-7934.png",
+      "coins": 1
+    },
+    {
+      "id": 6064,
+      "slug": "gg",
+      "name": "GG",
+      "enName": "Gg",
+      "file": "gg-6064.png",
+      "coins": 1
+    },
+    {
+      "id": 5827,
+      "slug": "ice-cream-cone",
+      "name": "Tölcséres fagyi",
+      "enName": "Ice Cream Cone",
+      "file": "ice-cream-cone-5827.png",
+      "coins": 1
+    },
+    {
+      "id": 6247,
+      "slug": "heart",
+      "name": "Szív",
+      "enName": "Heart",
+      "file": "heart-6247.png",
+      "coins": 1
+    },
+    {
+      "id": 6246,
+      "slug": "thumbs-up",
+      "name": "Hüvelykujj fel",
+      "enName": "Thumbs Up",
+      "file": "thumbs-up-6246.png",
+      "coins": 1
+    },
+    {
+      "id": 13298,
+      "slug": "wink-charm",
+      "name": "Kacsintó bűbáj",
+      "enName": "Wink Charm",
+      "file": "wink-charm-13298.png",
+      "coins": 1
+    },
+    {
+      "id": 1444192,
+      "slug": "live-fest-26",
+      "name": "Live Fest 26",
+      "enName": "Live Fest 26",
+      "file": "live-fest-26-1444192.png",
+      "coins": 1
+    },
+    {
+      "id": 9087,
+      "slug": "flame-heart",
+      "name": "Lángszív",
+      "enName": "Flame Heart",
+      "file": "flame-heart-9087.png",
+      "coins": 1
+    },
+    {
+      "id": 15578,
+      "slug": "guardian-wings",
+      "name": "Őrző szárnyak",
+      "enName": "Guardian Wings",
+      "file": "guardian-wings-15578.png",
+      "coins": 1
+    },
+    {
+      "id": 15724,
+      "slug": "white-dove",
+      "name": "Fehér galamb",
+      "enName": "White Dove",
+      "file": "white-dove-15724.png",
+      "coins": 1
+    },
+    {
+      "id": 17803,
+      "slug": "cool-love",
+      "name": "Menő szerelem",
+      "enName": "Cool Love",
+      "file": "cool-love-17803.png",
+      "coins": 1
+    },
+    {
+      "id": 1480259,
+      "slug": "tulip",
+      "name": "Tulipán",
+      "enName": "Tulip",
+      "file": "tulip-1480259.png",
+      "coins": 1
+    },
+    {
+      "id": 19446,
+      "slug": "wink-wink",
+      "name": "Kacs-kacs",
+      "enName": "Wink Wink",
+      "file": "wink-wink-19446.png",
+      "coins": 1
+    },
+    {
+      "id": 1479744,
+      "slug": "metal-tulip",
+      "name": "Fém tulipán",
+      "enName": "Metal Tulip",
+      "file": "metal-tulip-1479744.png",
+      "coins": 1
+    },
+    {
+      "id": 1479743,
+      "slug": "frozen-tulip",
+      "name": "Fagyott tulipán",
+      "enName": "Frozen Tulip",
+      "file": "frozen-tulip-1479743.png",
+      "coins": 1
+    },
+    {
+      "id": 1479742,
+      "slug": "rainbow-tulip",
+      "name": "Szivárvány tulipán",
+      "enName": "Rainbow Tulip",
+      "file": "rainbow-tulip-1479742.png",
+      "coins": 1
+    },
+    {
+      "id": 482723,
+      "slug": "coconut",
+      "name": "Kókusz",
+      "enName": "Coconut",
+      "file": "coconut-482723.png",
+      "coins": 1
+    },
+    {
+      "id": 1167779,
+      "slug": "mantap",
+      "name": "Szuper",
+      "enName": "Mantap",
+      "file": "mantap-1167779.png",
+      "coins": 1
+    },
+    {
+      "id": 1167769,
+      "slug": "mate-melody",
+      "name": "Cimbora dallam",
+      "enName": "Mate Melody",
+      "file": "mate-melody-1167769.png",
+      "coins": 1
+    },
+    {
+      "id": 1347121,
+      "slug": "mirwas-beat",
+      "name": "Mirwas ütem",
+      "enName": "Mirwas Beat",
+      "file": "mirwas-beat-1347121.png",
+      "coins": 1
+    },
+    {
+      "id": 973040,
+      "slug": "starfish",
+      "name": "Tengericsillag",
+      "enName": "Starfish",
+      "file": "starfish-973040.png",
+      "coins": 1
+    },
+    {
+      "id": 919346,
+      "slug": "welcome-dallah",
+      "name": "Üdvözlő dallah",
+      "enName": "Welcome Dallah",
+      "file": "welcome-dallah-919346.png",
+      "coins": 1
+    },
+    {
+      "id": 165819,
+      "slug": "orange-juice",
+      "name": "Narancslé",
+      "enName": "Orange Juice",
+      "file": "orange-juice-165819.png",
+      "coins": 1
+    },
+    {
+      "id": 19441,
+      "slug": "freestyle",
+      "name": "Freestyle",
+      "enName": "Freestyle",
+      "file": "freestyle-19441.png",
+      "coins": 1
+    },
+    {
+      "id": 19439,
+      "slug": "oldies",
+      "name": "Régi slágerek",
+      "enName": "Oldies",
+      "file": "oldies-19439.png",
+      "coins": 1
+    },
+    {
+      "id": 19438,
+      "slug": "pop",
+      "name": "Pop",
+      "enName": "Pop",
+      "file": "pop-19438.png",
+      "coins": 1
+    },
+    {
+      "id": 16381,
+      "slug": "dolce-vita",
+      "name": "Édes élet",
+      "enName": "Dolce Vita",
+      "file": "dolce-vita-16381.png",
+      "coins": 1
+    },
+    {
+      "id": 17480,
+      "slug": "coffee",
+      "name": "Kávé",
+      "enName": "Coffee",
+      "file": "coffee-17480.png",
+      "coins": 1
+    },
+    {
+      "id": 16379,
+      "slug": "tom-the-tomato",
+      "name": "Tom, a paradicsom",
+      "enName": "Tom The Tomato",
+      "file": "tom-the-tomato-16379.png",
+      "coins": 1
+    },
+    {
+      "id": 16212,
+      "slug": "cool",
+      "name": "Menő",
+      "enName": "Cool",
+      "file": "cool-16212.png",
+      "coins": 1
+    },
+    {
+      "id": 16111,
+      "slug": "mamma-mia",
+      "name": "Mamma Mia",
+      "enName": "Mamma Mia",
+      "file": "mamma-mia-16111.png",
+      "coins": 1
+    },
+    {
+      "id": 16102,
+      "slug": "steven-wingman",
+      "name": "Steven, a szárnysegéd",
+      "enName": "Steven Wingman",
+      "file": "steven-wingman-16102.png",
+      "coins": 1
+    },
+    {
+      "id": 15579,
+      "slug": "alien-pet",
+      "name": "Űrlény kedvenc",
+      "enName": "Alien Pet",
+      "file": "alien-pet-15579.png",
+      "coins": 1
+    },
+    {
+      "id": 15231,
+      "slug": "love-you-so-much",
+      "name": "Nagyon szeretlek",
+      "enName": "Love You So Much",
+      "file": "love-you-so-much-15231.png",
+      "coins": 1
+    },
+    {
+      "id": 15232,
+      "slug": "you-re-awesome",
+      "name": "Szuper vagy",
+      "enName": "You're Awesome",
+      "file": "you-re-awesome-15232.png",
+      "coins": 1
+    },
+    {
+      "id": 14785,
+      "slug": "morning-bloom",
+      "name": "Hajnali virág",
+      "enName": "Morning Bloom",
+      "file": "morning-bloom-14785.png",
+      "coins": 1
+    },
+    {
+      "id": 13282,
+      "slug": "slay",
+      "name": "Odaver",
+      "enName": "Slay",
+      "file": "slay-13282.png",
+      "coins": 1
+    },
+    {
+      "id": 10602,
+      "slug": "white-rose",
+      "name": "Fehér rózsa",
+      "enName": "White Rose",
+      "file": "white-rose-10602.png",
+      "coins": 1
+    },
+    {
+      "id": 10448,
+      "slug": "heart-puff",
+      "name": "Szív pufi",
+      "enName": "Heart Puff",
+      "file": "heart-puff-10448.png",
+      "coins": 1
+    },
+    {
+      "id": 9383,
+      "slug": "chili",
+      "name": "Chili",
+      "enName": "Chili",
+      "file": "chili-9383.png",
+      "coins": 1
+    },
+    {
+      "id": 8723,
+      "slug": "rainbow",
+      "name": "Szivárvány",
+      "enName": "Rainbow",
+      "file": "rainbow-8723.png",
+      "coins": 1
+    },
+    {
+      "id": 7832,
+      "slug": "blow-a-kiss",
+      "name": "Dobott csók",
+      "enName": "Blow A Kiss",
+      "file": "blow-a-kiss-7832.png",
+      "coins": 1
+    },
+    {
+      "id": 6926,
+      "slug": "basketball",
+      "name": "Kosárlabda",
+      "enName": "Basketball",
+      "file": "basketball-6926.png",
+      "coins": 1
+    },
+    {
+      "id": 6788,
+      "slug": "glow-stick",
+      "name": "Világítórúd",
+      "enName": "Glow Stick",
+      "file": "glow-stick-6788.png",
+      "coins": 1
+    },
+    {
+      "id": 6784,
+      "slug": "cake-slice",
+      "name": "Tortaszelet",
+      "enName": "Cake Slice",
+      "file": "cake-slice-6784.png",
+      "coins": 1
+    },
+    {
+      "id": 6652,
+      "slug": "lightning-bolt",
+      "name": "Villámcsapás",
+      "enName": "Lightning Bolt",
+      "file": "lightning-bolt-6652.png",
+      "coins": 1
+    },
+    {
+      "id": 6277,
+      "slug": "clapperboard",
+      "name": "Filmcsapó",
+      "enName": "Clapperboard",
+      "file": "clapperboard-6277.png",
+      "coins": 1
+    },
+    {
+      "id": 6649,
+      "slug": "give-it-all",
+      "name": "Adj bele mindent",
+      "enName": "Give It All",
+      "file": "give-it-all-6649.png",
+      "coins": 1
+    },
+    {
+      "id": 1462838,
+      "slug": "little-acorn",
+      "name": "Kismakk",
+      "enName": "Little Acorn",
+      "file": "little-acorn-1462838.png",
+      "coins": 1
+    },
+    {
+      "id": 946640,
+      "slug": "luvx-cheer",
+      "name": "Luvx biztatás",
+      "enName": "Luvx Cheer",
+      "file": "luvx-cheer-946640.png",
+      "coins": 1
+    },
+    {
+      "id": 10716,
+      "slug": "blow-a-kiss",
+      "name": "Dobott csók",
+      "enName": "Blow A Kiss",
+      "file": "blow-a-kiss-10716.png",
+      "coins": 1
+    },
+    {
+      "id": 5593,
+      "slug": "gingerbread-heart",
+      "name": "Mézeskalács szív",
+      "enName": "Gingerbread Heart",
+      "file": "gingerbread-heart-5593.png",
+      "coins": 1
+    },
+    {
+      "id": 13059,
+      "slug": "love-ksa",
+      "name": "Szaúdi szerelem",
+      "enName": "Love Ksa",
+      "file": "love-ksa-13059.png",
+      "coins": 1
+    },
+    {
+      "id": 1190496,
+      "slug": "luve-cheer",
+      "name": "Luve biztatás",
+      "enName": "Luve Cheer",
+      "file": "luve-cheer-1190496.png",
+      "coins": 1
+    },
+    {
+      "id": 1374221,
+      "slug": "eye-for-an-eye",
+      "name": "Szemet szemért",
+      "enName": "Eye For An Eye",
+      "file": "eye-for-an-eye-1374221.png",
+      "coins": 1
+    },
+    {
+      "id": 17712,
+      "slug": "community-heart",
+      "name": "Közösségi szív",
+      "enName": "Community Heart",
+      "file": "community-heart-17712.png",
+      "coins": 1
+    },
+    {
+      "id": 133119,
+      "slug": "music-on-stage",
+      "name": "Zene a színpadon",
+      "enName": "Music On Stage",
+      "file": "music-on-stage-133119.png",
+      "coins": 1
+    },
+    {
+      "id": 1347195,
+      "slug": "sea-shell",
+      "name": "Tengeri kagyló",
+      "enName": "Sea Shell",
+      "file": "sea-shell-1347195.png",
+      "coins": 1
+    },
+    {
+      "id": 1296800,
+      "slug": "halloween-mood",
+      "name": "Halloween hangulat",
+      "enName": "Halloween Mood",
+      "file": "halloween-mood-1296800.png",
+      "coins": 1
+    },
+    {
+      "id": 59881,
+      "slug": "a-shard-of-hope",
+      "name": "A remény szilánkja",
+      "enName": "A Shard Of Hope",
+      "file": "a-shard-of-hope-59881.png",
+      "coins": 1
+    },
+    {
+      "id": 6890,
+      "slug": "love-you",
+      "name": "Szeretlek",
+      "enName": "Love You",
+      "file": "love-you-6890.png",
+      "coins": 1
+    },
+    {
+      "id": 9097,
+      "slug": "birthday-cake",
+      "name": "Születésnapi torta",
+      "enName": "Birthday Cake",
+      "file": "birthday-cake-9097.png",
+      "coins": 1
+    },
+    {
+      "id": 17085,
+      "slug": "music-album",
+      "name": "Zenei album",
+      "enName": "Music Album",
+      "file": "music-album-17085.png",
+      "coins": 1
+    },
+    {
+      "id": 56560,
+      "slug": "my-first-rose",
+      "name": "Az első rózsám",
+      "enName": "My First Rose",
+      "file": "my-first-rose-56560.png",
+      "coins": 1
+    },
+    {
+      "id": 59313,
+      "slug": "red-lightning",
+      "name": "Piros villám",
+      "enName": "Red Lightning",
+      "file": "red-lightning-59313.png",
+      "coins": 1
+    },
+    {
+      "id": 58213,
+      "slug": "coldy",
+      "name": "Hűvöske",
+      "enName": "Coldy",
+      "file": "coldy-58213.png",
+      "coins": 1
+    },
+    {
+      "id": 59511,
+      "slug": "blue-lightning",
+      "name": "Kék villám",
+      "enName": "Blue Lightning",
+      "file": "blue-lightning-59511.png",
+      "coins": 1
+    },
+    {
+      "id": 59512,
+      "slug": "yellow-lightning",
+      "name": "Sárga villám",
+      "enName": "Yellow Lightning",
+      "file": "yellow-lightning-59512.png",
+      "coins": 1
+    },
+    {
+      "id": 637990,
+      "slug": "treasure-clover",
+      "name": "Kincs lóhere",
+      "enName": "Treasure Clover",
+      "file": "treasure-clover-637990.png",
+      "coins": 1
+    },
+    {
+      "id": 1429010,
+      "slug": "palm-of-protection",
+      "name": "Védelmező tenyér",
+      "enName": "Palm Of Protection",
+      "file": "palm-of-protection-1429010.png",
+      "coins": 1
+    },
+    {
+      "id": 1447275,
+      "slug": "music-album",
+      "name": "Zenei album",
+      "enName": "Music Album",
+      "file": "music-album-1447275.png",
+      "coins": 1
+    },
+    {
+      "id": 1499230,
+      "slug": "happy-twinkle",
+      "name": "Vidám csillogás",
+      "enName": "Happy Twinkle",
+      "file": "happy-twinkle-1499230.png",
+      "coins": 1
+    },
+    {
+      "id": 13651,
+      "slug": "go-popular",
+      "name": "Legyél népszerű",
+      "enName": "Go Popular",
+      "file": "go-popular-13651.png",
+      "coins": 1
+    },
+    {
+      "id": 12355,
+      "slug": "club-cheers",
+      "name": "Klub köszöntő",
+      "enName": "Club Cheers",
+      "file": "club-cheers-12355.png",
+      "coins": 1
+    },
+    {
+      "id": 153750,
+      "slug": "club-cheers",
+      "name": "Klub köszöntő",
+      "enName": "Club Cheers",
+      "file": "club-cheers-153750.png",
+      "coins": 1
+    },
+    {
+      "id": 16709,
+      "slug": "thumbs-up",
+      "name": "Hüvelykujj fel",
+      "enName": "Thumbs Up",
+      "file": "thumbs-up-16709.png",
+      "coins": 1
+    },
+    {
+      "id": 9139,
+      "slug": "team-bracelet",
+      "name": "Csapat karkötő",
+      "enName": "Team Bracelet",
+      "file": "team-bracelet-9139.png",
+      "coins": 1
+    },
+    {
+      "id": 5487,
+      "slug": "finger-heart",
+      "name": "Ujj szív",
+      "enName": "Finger Heart",
+      "file": "finger-heart-5487.png",
+      "coins": 5
+    },
+    {
+      "id": 1544499,
+      "slug": "south-coast-vibes",
+      "name": "Déli parti hangulat",
+      "enName": "South Coast Vibes",
+      "file": "south-coast-vibes-1544499.png",
+      "coins": 1
+    },
+    {
+      "id": 1137702,
+      "slug": "encore-ticket",
+      "name": "Ráadás jegy",
+      "enName": "Encore Ticket",
+      "file": "encore-ticket-1137702.png",
+      "coins": 1
+    },
+    {
+      "id": 1035742,
+      "slug": "rocket",
+      "name": "Rakéta",
+      "enName": "Rocket",
+      "file": "rocket-1035742.png",
+      "coins": 1
+    },
+    {
+      "id": 919386,
+      "slug": "love-in-scent",
+      "name": "Illatos szerelem",
+      "enName": "Love In Scent",
+      "file": "love-in-scent-919386.png",
+      "coins": 1
+    },
+    {
+      "id": 167001,
+      "slug": "wave-firework",
+      "name": "Hullám tűzijáték",
+      "enName": "Wave Firework",
+      "file": "wave-firework-167001.png",
+      "coins": 1
+    },
+    {
+      "id": 105781,
+      "slug": "spinning-soccer",
+      "name": "Pörgő focilabda",
+      "enName": "Spinning Soccer",
+      "file": "spinning-soccer-105781.png",
+      "coins": 1
+    },
+    {
+      "id": 19447,
+      "slug": "overreact",
+      "name": "Túlreagálás",
+      "enName": "Overreact",
+      "file": "overreact-19447.png",
+      "coins": 1
+    },
+    {
+      "id": 14786,
+      "slug": "peach",
+      "name": "Őszibarack",
+      "enName": "Peach",
+      "file": "peach-14786.png",
+      "coins": 1
+    },
+    {
+      "id": 19445,
+      "slug": "name-shoutout",
+      "name": "Névbemondás",
+      "enName": "Name Shoutout",
+      "file": "name-shoutout-19445.png",
+      "coins": 1
+    },
+    {
+      "id": 10604,
+      "slug": "tofu",
+      "name": "Tofu",
+      "enName": "Tofu",
+      "file": "tofu-10604.png",
+      "coins": 1
+    },
+    {
+      "id": 7707,
+      "slug": "i-m-blue",
+      "name": "Kék vagyok",
+      "enName": "I'm Blue",
+      "file": "i-m-blue-7707.png",
+      "coins": 1
+    },
+    {
+      "id": 7501,
+      "slug": "hello-traveler",
+      "name": "Szia utazó",
+      "enName": "Hello Traveler",
+      "file": "hello-traveler-7501.png",
+      "coins": 1
+    },
+    {
+      "id": 7136,
+      "slug": "golden-player",
+      "name": "Arany játékos",
+      "enName": "Golden Player",
+      "file": "golden-player-7136.png",
+      "coins": 1
+    },
+    {
+      "id": 6416,
+      "slug": "choc-chip-cookie",
+      "name": "Csokis keksz",
+      "enName": "Choc Chip Cookie",
+      "file": "choc-chip-cookie-6416.png",
+      "coins": 1
+    },
+    {
+      "id": 440713,
+      "slug": "brown-paw",
+      "name": "Barna mancs",
+      "enName": "Brown Paw",
+      "file": "brown-paw-440713.png",
+      "coins": 1
+    },
+    {
+      "id": 12843,
+      "slug": "pumpkin-pie",
+      "name": "Tökpite",
+      "enName": "Pumpkin Pie",
+      "file": "pumpkin-pie-12843.png",
+      "coins": 1
+    },
+    {
+      "id": 8243,
+      "slug": "cheer-you-up",
+      "name": "Feldoblak",
+      "enName": "Cheer You Up",
+      "file": "cheer-you-up-8243.png",
+      "coins": 1
+    },
+    {
+      "id": 118812,
+      "slug": "divine-fingers",
+      "name": "Isteni ujjak",
+      "enName": "Divine Fingers",
+      "file": "divine-fingers-118812.png",
+      "coins": 1
+    },
+    {
+      "id": 9622,
+      "slug": "applause",
+      "name": "Tapsvihar",
+      "enName": "Applause",
+      "file": "applause-9622.png",
+      "coins": 1
+    },
+    {
+      "id": 16690,
+      "slug": "super-popular",
+      "name": "Szuper népszerű",
+      "enName": "Super Popular",
+      "file": "super-popular-16690.png",
+      "coins": 1
+    },
+    {
+      "id": 12356,
+      "slug": "club-power",
+      "name": "Klub erő",
+      "enName": "Club Power",
+      "file": "club-power-12356.png",
+      "coins": 1
+    },
+    {
+      "id": 153751,
+      "slug": "club-power",
+      "name": "Klub erő",
+      "enName": "Club Power",
+      "file": "club-power-153751.png",
+      "coins": 1
+    },
+    {
+      "id": 8913,
+      "slug": "rosa",
+      "name": "Rosa",
+      "enName": "Rosa",
+      "file": "rosa-8913.png",
+      "coins": 10
+    },
+    {
+      "id": 9947,
+      "slug": "friendship-necklace",
+      "name": "Barátság nyaklánc",
+      "enName": "Friendship Necklace",
+      "file": "friendship-necklace-9947.png",
+      "coins": 1
+    },
+    {
+      "id": 7816,
+      "slug": "golden-palm-tree",
+      "name": "Arany pálmafa",
+      "enName": "Golden Palm Tree",
+      "file": "golden-palm-tree-7816.png",
+      "coins": 1
+    },
+    {
+      "id": 1488383,
+      "slug": "black-panther",
+      "name": "Fekete párduc",
+      "enName": "Black Panther",
+      "file": "black-panther-1488383.png",
+      "coins": 1
+    },
+    {
+      "id": 544253,
+      "slug": "i-like-what-i-see",
+      "name": "Tetszik, amit látok",
+      "enName": "I Like What I See",
+      "file": "i-like-what-i-see-544253.png",
+      "coins": 1
+    },
+    {
+      "id": 166996,
+      "slug": "i-love-you",
+      "name": "Szeretlek",
+      "enName": "I Love You",
+      "file": "i-love-you-166996.png",
+      "coins": 1
+    },
+    {
+      "id": 15063,
+      "slug": "journey-pass",
+      "name": "Utazási bérlet",
+      "enName": "Journey Pass",
+      "file": "journey-pass-15063.png",
+      "coins": 1
+    },
+    {
+      "id": 19448,
+      "slug": "slow-motion",
+      "name": "Lassítás",
+      "enName": "Slow Motion",
+      "file": "slow-motion-19448.png",
+      "coins": 1
+    },
+    {
+      "id": 6560,
+      "slug": "tiny-diny",
+      "name": "Apró Diny",
+      "enName": "Tiny Diny",
+      "file": "tiny-diny-6560.png",
+      "coins": 1000
+    },
+    {
+      "id": 6777,
+      "slug": "whistle",
+      "name": "Síp",
+      "enName": "Whistle",
+      "file": "whistle-6777.png",
+      "coins": 1
+    },
+    {
+      "id": 10990,
+      "slug": "potato-with-ice-cream",
+      "name": "Fagyis krumpli",
+      "enName": "Potato With Ice Cream",
+      "file": "potato-with-ice-cream-10990.png",
+      "coins": 1
+    },
+    {
+      "id": 6544,
+      "slug": "ice-lolly",
+      "name": "Jégkrém",
+      "enName": "Ice Lolly",
+      "file": "ice-lolly-6544.png",
+      "coins": 1
+    },
+    {
+      "id": 5853,
+      "slug": "gold-boxing-gloves",
+      "name": "Arany bokszkesztyű",
+      "enName": "Gold Boxing Gloves",
+      "file": "gold-boxing-gloves-5853.png",
+      "coins": 1
+    },
+    {
+      "id": 1321068,
+      "slug": "live-ranking-ticket",
+      "name": "Ranglistás belépő",
+      "enName": "Live Ranking Ticket",
+      "file": "live-ranking-ticket-1321068.png",
+      "coins": 1
+    },
+    {
+      "id": 1213439,
+      "slug": "squirrel",
+      "name": "Mókus",
+      "enName": "Squirrel",
+      "file": "squirrel-1213439.png",
+      "coins": 1
+    },
+    {
+      "id": 440717,
+      "slug": "black-paw",
+      "name": "Fekete mancs",
+      "enName": "Black Paw",
+      "file": "black-paw-440717.png",
+      "coins": 1
+    },
+    {
+      "id": 1143818,
+      "slug": "courage-potion",
+      "name": "Bátorság főzet",
+      "enName": "Courage Potion",
+      "file": "courage-potion-1143818.png",
+      "coins": 1
+    },
+    {
+      "id": 51281,
+      "slug": "dj-vinyl",
+      "name": "DJ bakelit",
+      "enName": "Dj Vinyl",
+      "file": "dj-vinyl-51281.png",
+      "coins": 1
+    },
+    {
+      "id": 10521,
+      "slug": "cherry-blossom-bunny",
+      "name": "Cseresznyevirág nyuszi",
+      "enName": "Cherry Blossom Bunny",
+      "file": "cherry-blossom-bunny-10521.png",
+      "coins": 1
+    },
+    {
+      "id": 9458,
+      "slug": "asmr-time",
+      "name": "ASMR idő",
+      "enName": "Asmr Time",
+      "file": "asmr-time-9458.png",
+      "coins": 1
+    },
+    {
+      "id": 11108,
+      "slug": "ewc",
+      "name": "EWC",
+      "enName": "Ewc",
+      "file": "ewc-11108.png",
+      "coins": 1
+    },
+    {
+      "id": 18107,
+      "slug": "style-me-up",
+      "name": "Stílus tuning",
+      "enName": "Style Me Up",
+      "file": "style-me-up-18107.png",
+      "coins": 1
+    },
+    {
+      "id": 59314,
+      "slug": "banana-peel",
+      "name": "Banánhéj",
+      "enName": "Banana Peel",
+      "file": "banana-peel-59314.png",
+      "coins": 1
+    },
+    {
+      "id": 231882,
+      "slug": "songs-of-live",
+      "name": "Élő dalok",
+      "enName": "Songs Of Live",
+      "file": "songs-of-live-231882.png",
+      "coins": 1
+    },
+    {
+      "id": 638002,
+      "slug": "treasure-s-key",
+      "name": "A kincs kulcsa",
+      "enName": "Treasure's Key",
+      "file": "treasure-s-key-638002.png",
+      "coins": 1
+    },
+    {
+      "id": 1354579,
+      "slug": "magic-feather",
+      "name": "Varázstoll",
+      "enName": "Magic Feather",
+      "file": "magic-feather-1354579.png",
+      "coins": 1
+    },
+    {
+      "id": 1499231,
+      "slug": "curious-twinkle",
+      "name": "Kíváncsi csillogás",
+      "enName": "Curious Twinkle",
+      "file": "curious-twinkle-1499231.png",
+      "coins": 1
+    },
+    {
+      "id": 13300,
+      "slug": "heart-gaze",
+      "name": "Szerelmes pillantás",
+      "enName": "Heart Gaze",
+      "file": "heart-gaze-13300.png",
+      "coins": 1
+    },
+    {
+      "id": 1329117,
+      "slug": "lyric-mail",
+      "name": "Dalszöveg levél",
+      "enName": "Lyric Mail",
+      "file": "lyric-mail-1329117.png",
+      "coins": 1
+    },
+    {
+      "id": 626056,
+      "slug": "kudos-for-my-star",
+      "name": "Elismerés a csillagomnak",
+      "enName": "Kudos For My Star",
+      "file": "kudos-for-my-star-626056.png",
+      "coins": 1
+    },
+    {
+      "id": 1462721,
+      "slug": "live-up-earth",
+      "name": "Éld meg a Földet",
+      "enName": "Live Up Earth",
+      "file": "live-up-earth-1462721.png",
+      "coins": 1
+    },
+    {
+      "id": 19443,
+      "slug": "bravo",
+      "name": "Bravó",
+      "enName": "Bravo",
+      "file": "bravo-19443.png",
+      "coins": 1
+    },
+    {
+      "id": 5658,
+      "slug": "perfume",
+      "name": "Parfüm",
+      "enName": "Perfume",
+      "file": "perfume-5658.png",
+      "coins": 20
+    },
+    {
+      "id": 1473096,
+      "slug": "tiny-blush",
+      "name": "Apró pír",
+      "enName": "Tiny Blush",
+      "file": "tiny-blush-1473096.png",
+      "coins": 1
+    },
+    {
+      "id": 1473095,
+      "slug": "rage-mode",
+      "name": "Düh üzemmód",
+      "enName": "Rage Mode",
+      "file": "rage-mode-1473095.png",
+      "coins": 1
+    },
+    {
+      "id": 1473098,
+      "slug": "lol",
+      "name": "LOL",
+      "enName": "Lol",
+      "file": "lol-1473098.png",
+      "coins": 1
+    },
+    {
+      "id": 1473093,
+      "slug": "huh",
+      "name": "Huh",
+      "enName": "Huh",
+      "file": "huh-1473093.png",
+      "coins": 1
+    },
+    {
+      "id": 1473091,
+      "slug": "no-comment",
+      "name": "Nincs kommentár",
+      "enName": "No Comment",
+      "file": "no-comment-1473091.png",
+      "coins": 1
+    },
+    {
+      "id": 626064,
+      "slug": "g-o-a-t-busker",
+      "name": "G.O.A.T. utcazenész",
+      "enName": "G O A T Busker",
+      "file": "g-o-a-t-busker-626064.png",
+      "coins": 1
+    },
+    {
+      "id": 15509,
+      "slug": "summer-sun",
+      "name": "Nyári nap",
+      "enName": "Summer Sun",
+      "file": "summer-sun-15509.png",
+      "coins": 1
+    },
+    {
+      "id": 14115,
+      "slug": "s-flowers",
+      "name": "S virágok",
+      "enName": "S Flowers",
+      "file": "s-flowers-14115.png",
+      "coins": 1
+    },
+    {
+      "id": 17987,
+      "slug": "silver-champopo",
+      "name": "Ezüst pezsgő",
+      "enName": "Silver Champopo",
+      "file": "silver-champopo-17987.png",
+      "coins": 1
+    },
+    {
+      "id": 59315,
+      "slug": "traffic-cone",
+      "name": "Forgalmi bóják",
+      "enName": "Traffic Cone",
+      "file": "traffic-cone-59315.png",
+      "coins": 1
+    },
+    {
+      "id": 1354581,
+      "slug": "mushroom",
+      "name": "Gomba",
+      "enName": "Mushroom",
+      "file": "mushroom-1354581.png",
+      "coins": 1
+    },
+    {
+      "id": 5879,
+      "slug": "doughnut",
+      "name": "Fánk",
+      "enName": "Doughnut",
+      "file": "doughnut-5879.png",
+      "coins": 30
+    },
+    {
+      "id": 17490,
+      "slug": "capybara",
+      "name": "Kapibara",
+      "enName": "Capybara",
+      "file": "capybara-17490.png",
+      "coins": 1
+    },
+    {
+      "id": 16791,
+      "slug": "u-make-miso-happy",
+      "name": "Boldoggá teszel",
+      "enName": "U Make Miso Happy",
+      "file": "u-make-miso-happy-16791.png",
+      "coins": 1
+    },
+    {
+      "id": 16737,
+      "slug": "you-are-my-jam",
+      "name": "Te vagy a kedvencem",
+      "enName": "You Are My Jam",
+      "file": "you-are-my-jam-16737.png",
+      "coins": 1
+    },
+    {
+      "id": 14488,
+      "slug": "capybara",
+      "name": "Kapibara",
+      "enName": "Capybara",
+      "file": "capybara-14488.png",
+      "coins": 1
+    },
+    {
+      "id": 16736,
+      "slug": "you-are-on-a-roll",
+      "name": "Nagyon beindultál",
+      "enName": "You Are On A Roll",
+      "file": "you-are-on-a-roll-16736.png",
+      "coins": 1
+    },
+    {
+      "id": 5780,
+      "slug": "bouquet-flower",
+      "name": "Virágcsokor",
+      "enName": "Bouquet Flower",
+      "file": "bouquet-flower-5780.png",
+      "coins": 30
+    },
+    {
+      "id": 1213441,
+      "slug": "warm-cocoa",
+      "name": "Meleg kakaó",
+      "enName": "Warm Cocoa",
+      "file": "warm-cocoa-1213441.png",
+      "coins": 1
+    },
+    {
+      "id": 59316,
+      "slug": "energy-capsule",
+      "name": "Energia kapszula",
+      "enName": "Energy Capsule",
+      "file": "energy-capsule-59316.png",
+      "coins": 1
+    },
+    {
+      "id": 1354583,
+      "slug": "energy-drop",
+      "name": "Energia csepp",
+      "enName": "Energy Drop",
+      "file": "energy-drop-1354583.png",
+      "coins": 1
+    },
+    {
+      "id": 1429000,
+      "slug": "ghostfire",
+      "name": "Szellemláng",
+      "enName": "Ghostfire",
+      "file": "ghostfire-1429000.png",
+      "coins": 1
+    },
+    {
+      "id": 17826,
+      "slug": "bagel",
+      "name": "Bagel",
+      "enName": "Bagel",
+      "file": "bagel-17826.png",
+      "coins": 1
+    },
+    {
+      "id": 8259,
+      "slug": "sign-language-love",
+      "name": "Jelnyelvi szerelem",
+      "enName": "Sign Language Love",
+      "file": "sign-language-love-8259.png",
+      "coins": 1
+    },
+    {
+      "id": 127088,
+      "slug": "single-strike",
+      "name": "Egyetlen csapás",
+      "enName": "Single Strike",
+      "file": "single-strike-127088.png",
+      "coins": 1
+    },
+    {
+      "id": 10300,
+      "slug": "butterfly",
+      "name": "Pillangó",
+      "enName": "Butterfly",
+      "file": "butterfly-10300.png",
+      "coins": 169
+    },
+    {
+      "id": 9575,
+      "slug": "family",
+      "name": "Család",
+      "enName": "Family",
+      "file": "family-9575.png",
+      "coins": 1
+    },
+    {
+      "id": 5659,
+      "slug": "paper-crane",
+      "name": "Papírdaru",
+      "enName": "Paper Crane",
+      "file": "paper-crane-5659.png",
+      "coins": 99
+    },
+    {
+      "id": 6097,
+      "slug": "little-crown",
+      "name": "Kiskorona",
+      "enName": "Little Crown",
+      "file": "little-crown-6097.png",
+      "coins": 99
+    },
+    {
+      "id": 6104,
+      "slug": "cap",
+      "name": "Sapka",
+      "enName": "Cap",
+      "file": "cap-6104.png",
+      "coins": 99
+    },
+    {
+      "id": 6427,
+      "slug": "hat-and-mustache",
+      "name": "Kalap és bajusz",
+      "enName": "Hat And Mustache",
+      "file": "hat-and-mustache-6427.png",
+      "coins": 99
+    },
+    {
+      "id": 1444195,
+      "slug": "fest-explorer",
+      "name": "Feszt felfedező",
+      "enName": "Fest Explorer",
+      "file": "fest-explorer-1444195.png",
+      "coins": 1
+    },
+    {
+      "id": 1484295,
+      "slug": "rock-paper-scissor",
+      "name": "Kő, papír, olló",
+      "enName": "Rock Paper Scissor",
+      "file": "rock-paper-scissor-1484295.png",
+      "coins": 1
+    },
+    {
+      "id": 1329196,
+      "slug": "palace-qanun",
+      "name": "Palota qanun",
+      "enName": "Palace Qanun",
+      "file": "palace-qanun-1329196.png",
+      "coins": 1
+    },
+    {
+      "id": 1343004,
+      "slug": "beach-crab",
+      "name": "Tengerparti rák",
+      "enName": "Beach Crab",
+      "file": "beach-crab-1343004.png",
+      "coins": 1
+    },
+    {
+      "id": 1167772,
+      "slug": "healing-sape",
+      "name": "Gyógyító sape",
+      "enName": "Healing Sape",
+      "file": "healing-sape-1167772.png",
+      "coins": 1
+    },
+    {
+      "id": 1328548,
+      "slug": "pad-master",
+      "name": "Pad mester",
+      "enName": "Pad Master",
+      "file": "pad-master-1328548.png",
+      "coins": 1
+    },
+    {
+      "id": 1167765,
+      "slug": "breeze-quena",
+      "name": "Szellő kéna",
+      "enName": "Breeze Quena",
+      "file": "breeze-quena-1167765.png",
+      "coins": 1
+    },
+    {
+      "id": 985644,
+      "slug": "candy-blast",
+      "name": "Cukorka robbanás",
+      "enName": "Candy Blast",
+      "file": "candy-blast-985644.png",
+      "coins": 1
+    },
+    {
+      "id": 842718,
+      "slug": "cow-napping",
+      "name": "Szundikáló tehén",
+      "enName": "Cow Napping",
+      "file": "cow-napping-842718.png",
+      "coins": 1
+    },
+    {
+      "id": 437561,
+      "slug": "pearl-chime",
+      "name": "Gyöngy csengő",
+      "enName": "Pearl Chime",
+      "file": "pearl-chime-437561.png",
+      "coins": 1
+    },
+    {
+      "id": 282739,
+      "slug": "fiesta-accordion",
+      "name": "Fiesta harmonika",
+      "enName": "Fiesta Accordion",
+      "file": "fiesta-accordion-282739.png",
+      "coins": 1
+    },
+    {
+      "id": 232593,
+      "slug": "groove-guitar",
+      "name": "Groove gitár",
+      "enName": "Groove Guitar",
+      "file": "groove-guitar-232593.png",
+      "coins": 1
+    },
+    {
+      "id": 170507,
+      "slug": "bloom-melody",
+      "name": "Virágzó dallam",
+      "enName": "Bloom Melody",
+      "file": "bloom-melody-170507.png",
+      "coins": 1
+    },
+    {
+      "id": 170506,
+      "slug": "singing-mushroom",
+      "name": "Éneklő gomba",
+      "enName": "Singing Mushroom",
+      "file": "singing-mushroom-170506.png",
+      "coins": 1
+    },
+    {
+      "id": 56382,
+      "slug": "birthday-hat",
+      "name": "Születésnapi sapka",
+      "enName": "Birthday Hat",
+      "file": "birthday-hat-56382.png",
+      "coins": 1
+    },
+    {
+      "id": 17922,
+      "slug": "charmer-bow",
+      "name": "Bűbájos íj",
+      "enName": "Charmer Bow",
+      "file": "charmer-bow-17922.png",
+      "coins": 1
+    },
+    {
+      "id": 17105,
+      "slug": "sundae-bowl",
+      "name": "Kehely fagyi",
+      "enName": "Sundae Bowl",
+      "file": "sundae-bowl-17105.png",
+      "coins": 1
+    },
+    {
+      "id": 14453,
+      "slug": "breakthrough-star",
+      "name": "Áttörő csillag",
+      "enName": "Breakthrough Star",
+      "file": "breakthrough-star-14453.png",
+      "coins": 1
+    },
+    {
+      "id": 14109,
+      "slug": "mark-of-love",
+      "name": "A szerelem jele",
+      "enName": "Mark Of Love",
+      "file": "mark-of-love-14109.png",
+      "coins": 1
+    },
+    {
+      "id": 13087,
+      "slug": "bubble-gum",
+      "name": "Rágógumi",
+      "enName": "Bubble Gum",
+      "file": "bubble-gum-13087.png",
+      "coins": 1
+    },
+    {
+      "id": 11180,
+      "slug": "love-painting",
+      "name": "Szerelmes festmény",
+      "enName": "Love Painting",
+      "file": "love-painting-11180.png",
+      "coins": 1
+    },
+    {
+      "id": 8130,
+      "slug": "like-pop",
+      "name": "Like pukkanás",
+      "enName": "Like Pop",
+      "file": "like-pop-8130.png",
+      "coins": 1
+    },
+    {
+      "id": 6661,
+      "slug": "kiss-your-heart",
+      "name": "Csók a szívednek",
+      "enName": "Kiss Your Heart",
+      "file": "kiss-your-heart-6661.png",
+      "coins": 99
+    },
+    {
+      "id": 7883,
+      "slug": "guitar",
+      "name": "Gitár",
+      "enName": "Guitar",
+      "file": "guitar-7883.png",
+      "coins": 299
+    },
+    {
+      "id": 13058,
+      "slug": "heart-ksa",
+      "name": "Szaúdi szív",
+      "enName": "Heart Ksa",
+      "file": "heart-ksa-13058.png",
+      "coins": 1
+    },
+    {
+      "id": 127090,
+      "slug": "cursed-kick",
+      "name": "Elátkozott rúgás",
+      "enName": "Cursed Kick",
+      "file": "cursed-kick-127090.png",
+      "coins": 1
+    },
+    {
+      "id": 127094,
+      "slug": "wobbler",
+      "name": "Billegő",
+      "enName": "Wobbler",
+      "file": "wobbler-127094.png",
+      "coins": 1
+    },
+    {
+      "id": 127098,
+      "slug": "stabilizer",
+      "name": "Stabilizátor",
+      "enName": "Stabilizer",
+      "file": "stabilizer-127098.png",
+      "coins": 1
+    },
+    {
+      "id": 12678,
+      "slug": "level-up-sparks",
+      "name": "Szintlépő szikrák",
+      "enName": "Level Up Sparks",
+      "file": "level-up-sparks-12678.png",
+      "coins": 1
+    },
+    {
+      "id": 14656,
+      "slug": "greeting-heart",
+      "name": "Köszöntő szív",
+      "enName": "Greeting Heart",
+      "file": "greeting-heart-14656.png",
+      "coins": 1
+    },
+    {
+      "id": 12357,
+      "slug": "club-victory",
+      "name": "Klub győzelem",
+      "enName": "Club Victory",
+      "file": "club-victory-12357.png",
+      "coins": 1
+    },
+    {
+      "id": 153753,
+      "slug": "club-victory",
+      "name": "Klub győzelem",
+      "enName": "Club Victory",
+      "file": "club-victory-153753.png",
+      "coins": 1
+    },
+    {
+      "id": 5660,
+      "slug": "hand-heart",
+      "name": "Kéz szív",
+      "enName": "Hand Heart",
+      "file": "hand-heart-5660.png",
+      "coins": 100
+    },
+    {
+      "id": 5585,
+      "slug": "confetti",
+      "name": "Konfetti",
+      "enName": "Confetti",
+      "file": "confetti-5585.png",
+      "coins": 100
+    },
+    {
+      "id": 1544497,
+      "slug": "wanted-stars",
+      "name": "Kívánt csillagok",
+      "enName": "Wanted Stars",
+      "file": "wanted-stars-1544497.png",
+      "coins": 1
+    },
+    {
+      "id": 973050,
+      "slug": "wooden-rod",
+      "name": "Fabot",
+      "enName": "Wooden Rod",
+      "file": "wooden-rod-973050.png",
+      "coins": 1
+    },
+    {
+      "id": 544015,
+      "slug": "heart-my-earthling",
+      "name": "Szívem, földlakóm",
+      "enName": "Heart My Earthling",
+      "file": "heart-my-earthling-544015.png",
+      "coins": 1
+    },
+    {
+      "id": 7264,
+      "slug": "mishka-bear",
+      "name": "Miska maci",
+      "enName": "Mishka Bear",
+      "file": "mishka-bear-7264.png",
+      "coins": 1
+    },
+    {
+      "id": 6968,
+      "slug": "hand-heart",
+      "name": "Kéz szív",
+      "enName": "Hand Heart",
+      "file": "hand-heart-6968.png",
+      "coins": 1
+    },
+    {
+      "id": 6502,
+      "slug": "shell-energy",
+      "name": "Kagyló energia",
+      "enName": "Shell Energy",
+      "file": "shell-energy-6502.png",
+      "coins": 1
+    },
+    {
+      "id": 1322334,
+      "slug": "scooter",
+      "name": "Roller",
+      "enName": "Scooter",
+      "file": "scooter-1322334.png",
+      "coins": 1
+    },
+    {
+      "id": 5582,
+      "slug": "mishka-bear",
+      "name": "Miska maci",
+      "enName": "Mishka Bear",
+      "file": "mishka-bear-5582.png",
+      "coins": 1
+    },
+    {
+      "id": 12316,
+      "slug": "balloon-gift-box",
+      "name": "Lufis ajándékdoboz",
+      "enName": "Balloon Gift Box",
+      "file": "balloon-gift-box-12316.png",
+      "coins": 1
+    },
+    {
+      "id": 5524,
+      "slug": "tsar",
+      "name": "Cár",
+      "enName": "Tsar",
+      "file": "tsar-5524.png",
+      "coins": 199
+    },
+    {
+      "id": 5566,
+      "slug": "mishka-bear",
+      "name": "Miska maci",
+      "enName": "Mishka Bear",
+      "file": "mishka-bear-5566.png",
+      "coins": 1
+    },
+    {
+      "id": 1462840,
+      "slug": "mountain-baby",
+      "name": "Hegyi bébi",
+      "enName": "Mountain Baby",
+      "file": "mountain-baby-1462840.png",
+      "coins": 1
+    },
+    {
+      "id": 1347194,
+      "slug": "shell-energy",
+      "name": "Kagyló energia",
+      "enName": "Shell Energy",
+      "file": "shell-energy-1347194.png",
+      "coins": 1
+    },
+    {
+      "id": 10994,
+      "slug": "bouquet",
+      "name": "Csokor",
+      "enName": "Bouquet",
+      "file": "bouquet-10994.png",
+      "coins": 1
+    },
+    {
+      "id": 59317,
+      "slug": "power-chip",
+      "name": "Erő chip",
+      "enName": "Power Chip",
+      "file": "power-chip-59317.png",
+      "coins": 1
+    },
+    {
+      "id": 637996,
+      "slug": "gate-to-treasure",
+      "name": "Kapu a kincshez",
+      "enName": "Gate To Treasure",
+      "file": "gate-to-treasure-637996.png",
+      "coins": 1
+    },
+    {
+      "id": 1354584,
+      "slug": "wooden-box",
+      "name": "Faláda",
+      "enName": "Wooden Box",
+      "file": "wooden-box-1354584.png",
+      "coins": 1
+    },
+    {
+      "id": 1429013,
+      "slug": "danger-door",
+      "name": "Veszély ajtó",
+      "enName": "Danger Door",
+      "file": "danger-door-1429013.png",
+      "coins": 1
+    },
+    {
+      "id": 1499232,
+      "slug": "hall-of-stars",
+      "name": "Csillagok csarnoka",
+      "enName": "Hall Of Stars",
+      "file": "hall-of-stars-1499232.png",
+      "coins": 1
+    },
+    {
+      "id": 1283006,
+      "slug": "sweetheart-macaron",
+      "name": "Szívecskés macaron",
+      "enName": "Sweetheart Macaron",
+      "file": "sweetheart-macaron-1283006.png",
+      "coins": 1
+    },
+    {
+      "id": 13301,
+      "slug": "singing-magic",
+      "name": "Éneklő varázs",
+      "enName": "Singing Magic",
+      "file": "singing-magic-13301.png",
+      "coins": 1
+    },
+    {
+      "id": 7121,
+      "slug": "marvelous-confetti",
+      "name": "Csodás konfetti",
+      "enName": "Marvelous Confetti",
+      "file": "marvelous-confetti-7121.png",
+      "coins": 100
+    },
+    {
+      "id": 919332,
+      "slug": "mystic-ney",
+      "name": "Misztikus ney",
+      "enName": "Mystic Ney",
+      "file": "mystic-ney-919332.png",
+      "coins": 1
+    },
+    {
+      "id": 232592,
+      "slug": "tempo-flute",
+      "name": "Tempó fuvola",
+      "enName": "Tempo Flute",
+      "file": "tempo-flute-232592.png",
+      "coins": 1
+    },
+    {
+      "id": 282718,
+      "slug": "groove-clarinet",
+      "name": "Groove klarinét",
+      "enName": "Groove Clarinet",
+      "file": "groove-clarinet-282718.png",
+      "coins": 1
+    },
+    {
+      "id": 101198,
+      "slug": "frog-conductor",
+      "name": "Béka karmester",
+      "enName": "Frog Conductor",
+      "file": "frog-conductor-101198.png",
+      "coins": 1
+    },
+    {
+      "id": 19168,
+      "slug": "love-glasses",
+      "name": "Szíves szemüveg",
+      "enName": "Love Glasses",
+      "file": "love-glasses-19168.png",
+      "coins": 1
+    },
+    {
+      "id": 48224,
+      "slug": "fairy-hide",
+      "name": "Tündér búvóhely",
+      "enName": "Fairy Hide",
+      "file": "fairy-hide-48224.png",
+      "coins": 1
+    },
+    {
+      "id": 18227,
+      "slug": "santa-cocoa",
+      "name": "Mikulás kakaó",
+      "enName": "Santa Cocoa",
+      "file": "santa-cocoa-18227.png",
+      "coins": 1
+    },
+    {
+      "id": 17986,
+      "slug": "raving-snail",
+      "name": "Bulizó csiga",
+      "enName": "Raving Snail",
+      "file": "raving-snail-17986.png",
+      "coins": 1
+    },
+    {
+      "id": 17359,
+      "slug": "caterpillar-chaos",
+      "name": "Hernyó káosz",
+      "enName": "Caterpillar Chaos",
+      "file": "caterpillar-chaos-17359.png",
+      "coins": 1
+    },
+    {
+      "id": 17100,
+      "slug": "feather-tiara",
+      "name": "Tolldiadem",
+      "enName": "Feather Tiara",
+      "file": "feather-tiara-17100.png",
+      "coins": 1
+    },
+    {
+      "id": 17844,
+      "slug": "catrina",
+      "name": "Catrina",
+      "enName": "Catrina",
+      "file": "catrina-17844.png",
+      "coins": 1
+    },
+    {
+      "id": 16552,
+      "slug": "balloon-crown",
+      "name": "Lufi korona",
+      "enName": "Balloon Crown",
+      "file": "balloon-crown-16552.png",
+      "coins": 1
+    },
+    {
+      "id": 16479,
+      "slug": "masquerade",
+      "name": "Álarcosbál",
+      "enName": "Masquerade",
+      "file": "masquerade-16479.png",
+      "coins": 1
+    },
+    {
+      "id": 15189,
+      "slug": "chatting-popcorn",
+      "name": "Csevegő popcorn",
+      "enName": "Chatting Popcorn",
+      "file": "chatting-popcorn-15189.png",
+      "coins": 1
+    },
+    {
+      "id": 15187,
+      "slug": "big-shout-out",
+      "name": "Nagy köszöntés",
+      "enName": "Big Shout Out",
+      "file": "big-shout-out-15187.png",
+      "coins": 1
+    },
+    {
+      "id": 14000,
+      "slug": "bowknot",
+      "name": "Masni",
+      "enName": "Bowknot",
+      "file": "bowknot-14000.png",
+      "coins": 1
+    },
+    {
+      "id": 15428,
+      "slug": "potato-transformation",
+      "name": "Krumpli átváltozás",
+      "enName": "Potato Transformation",
+      "file": "potato-transformation-15428.png",
+      "coins": 1
+    },
+    {
+      "id": 7364,
+      "slug": "sceptre",
+      "name": "Jogar",
+      "enName": "Sceptre",
+      "file": "sceptre-7364.png",
+      "coins": 150
+    },
+    {
+      "id": 7015,
+      "slug": "umbrella",
+      "name": "Esernyő",
+      "enName": "Umbrella",
+      "file": "umbrella-7015.png",
+      "coins": 99
+    },
+    {
+      "id": 1347193,
+      "slug": "puffer-fish",
+      "name": "Gömbhal",
+      "enName": "Puffer Fish",
+      "file": "puffer-fish-1347193.png",
+      "coins": 1
+    },
+    {
+      "id": 10282,
+      "slug": "kiss",
+      "name": "Csók",
+      "enName": "Kiss",
+      "file": "kiss-10282.png",
+      "coins": 150
+    },
+    {
+      "id": 1322340,
+      "slug": "cruiser",
+      "name": "Cirklis motor",
+      "enName": "Cruiser",
+      "file": "cruiser-1322340.png",
+      "coins": 1
+    },
+    {
+      "id": 5509,
+      "slug": "sunglasses",
+      "name": "Napszemüveg",
+      "enName": "Sunglasses",
+      "file": "sunglasses-5509.png",
+      "coins": 199
+    },
+    {
+      "id": 127096,
+      "slug": "bruiser",
+      "name": "Zúzógép",
+      "enName": "Bruiser",
+      "file": "bruiser-127096.png",
+      "coins": 1
+    },
+    {
+      "id": 5586,
+      "slug": "hearts",
+      "name": "Szívek",
+      "enName": "Hearts",
+      "file": "hearts-5586.png",
+      "coins": 199
+    },
+    {
+      "id": 1402973,
+      "slug": "peeka-bro",
+      "name": "Kukucs, tesó",
+      "enName": "Peeka Bro",
+      "file": "peeka-bro-1402973.png",
+      "coins": 1
+    },
+    {
+      "id": 1428885,
+      "slug": "disco-capybara",
+      "name": "Diszkó kapibara",
+      "enName": "Disco Capybara",
+      "file": "disco-capybara-1428885.png",
+      "coins": 1
+    },
+    {
+      "id": 1370392,
+      "slug": "fluffy-swing",
+      "name": "Pihe-puha hinta",
+      "enName": "Fluffy Swing",
+      "file": "fluffy-swing-1370392.png",
+      "coins": 1
+    },
+    {
+      "id": 1342573,
+      "slug": "keyboard-tune",
+      "name": "Billentyűzet dallam",
+      "enName": "Keyboard Tune",
+      "file": "keyboard-tune-1342573.png",
+      "coins": 1
+    },
+    {
+      "id": 1298047,
+      "slug": "magic-bubble",
+      "name": "Varázsbuborék",
+      "enName": "Magic Bubble",
+      "file": "magic-bubble-1298047.png",
+      "coins": 1
+    },
+    {
+      "id": 1162910,
+      "slug": "mystic-panpipes",
+      "name": "Misztikus pánsíp",
+      "enName": "Mystic Panpipes",
+      "file": "mystic-panpipes-1162910.png",
+      "coins": 1
+    },
+    {
+      "id": 919320,
+      "slug": "talking-heartbeat",
+      "name": "Beszélő szívverés",
+      "enName": "Talking Heartbeat",
+      "file": "talking-heartbeat-919320.png",
+      "coins": 1
+    },
+    {
+      "id": 842726,
+      "slug": "sunny-side-up",
+      "name": "Tükörtojás",
+      "enName": "Sunny Side Up",
+      "file": "sunny-side-up-842726.png",
+      "coins": 1
+    },
+    {
+      "id": 170508,
+      "slug": "rhythm-bot",
+      "name": "Ritmus robot",
+      "enName": "Rhythm Bot",
+      "file": "rhythm-bot-170508.png",
+      "coins": 1
+    },
+    {
+      "id": 170498,
+      "slug": "bloom-brass",
+      "name": "Virágzó rézfúvós",
+      "enName": "Bloom Brass",
+      "file": "bloom-brass-170498.png",
+      "coins": 1
+    },
+    {
+      "id": 101384,
+      "slug": "fan-cat",
+      "name": "Rajongó macska",
+      "enName": "Fan Cat",
+      "file": "fan-cat-101384.png",
+      "coins": 1
+    },
+    {
+      "id": 48225,
+      "slug": "party-pony",
+      "name": "Buli póni",
+      "enName": "Party Pony",
+      "file": "party-pony-48225.png",
+      "coins": 1
+    },
+    {
+      "id": 19310,
+      "slug": "smile-latte",
+      "name": "Mosolygós latte",
+      "enName": "Smile Latte",
+      "file": "smile-latte-19310.png",
+      "coins": 1
+    },
+    {
+      "id": 19309,
+      "slug": "heart-hood",
+      "name": "Szíves kapucni",
+      "enName": "Heart Hood",
+      "file": "heart-hood-19309.png",
+      "coins": 1
+    },
+    {
+      "id": 17923,
+      "slug": "joker-ball",
+      "name": "Joker labda",
+      "enName": "Joker Ball",
+      "file": "joker-ball-17923.png",
+      "coins": 1
+    },
+    {
+      "id": 17360,
+      "slug": "chirpy-kisses",
+      "name": "Csicsergő csókok",
+      "enName": "Chirpy Kisses",
+      "file": "chirpy-kisses-17360.png",
+      "coins": 1
+    },
+    {
+      "id": 17101,
+      "slug": "coconut-juice",
+      "name": "Kókuszlé",
+      "enName": "Coconut Juice",
+      "file": "coconut-juice-17101.png",
+      "coins": 1
+    },
+    {
+      "id": 16896,
+      "slug": "rose-hand",
+      "name": "Rózsás kéz",
+      "enName": "Rose Hand",
+      "file": "rose-hand-16896.png",
+      "coins": 1
+    },
+    {
+      "id": 14382,
+      "slug": "floating-octopus",
+      "name": "Lebegő polip",
+      "enName": "Floating Octopus",
+      "file": "floating-octopus-14382.png",
+      "coins": 1
+    },
+    {
+      "id": 16103,
+      "slug": "sour-buddy",
+      "name": "Savanyú haver",
+      "enName": "Sour Buddy",
+      "file": "sour-buddy-16103.png",
+      "coins": 1
+    },
+    {
+      "id": 16735,
+      "slug": "juicy-smile",
+      "name": "Szaftos mosoly",
+      "enName": "Juicy Smile",
+      "file": "juicy-smile-16735.png",
+      "coins": 1
+    },
+    {
+      "id": 14555,
+      "slug": "flower-headband",
+      "name": "Virágos fejpánt",
+      "enName": "Flower Headband",
+      "file": "flower-headband-14555.png",
+      "coins": 1
+    },
+    {
+      "id": 13075,
+      "slug": "cheering-crab",
+      "name": "Szurkoló rák",
+      "enName": "Cheering Crab",
+      "file": "cheering-crab-13075.png",
+      "coins": 1
+    },
+    {
+      "id": 11177,
+      "slug": "coffee-magic",
+      "name": "Kávé varázs",
+      "enName": "Coffee Magic",
+      "file": "coffee-magic-11177.png",
+      "coins": 1
+    },
+    {
+      "id": 8600,
+      "slug": "sending-positivity",
+      "name": "Pozitív energia küldése",
+      "enName": "Sending Positivity",
+      "file": "sending-positivity-8600.png",
+      "coins": 1
+    },
+    {
+      "id": 6671,
+      "slug": "love-you",
+      "name": "Szeretlek",
+      "enName": "Love You",
+      "file": "love-you-6671.png",
+      "coins": 1
+    },
+    {
+      "id": 6437,
+      "slug": "garland-headpiece",
+      "name": "Koszorú fejdísz",
+      "enName": "Garland Headpiece",
+      "file": "garland-headpiece-6437.png",
+      "coins": 1
+    },
+    {
+      "id": 133120,
+      "slug": "take-the-mic",
+      "name": "Ragadd meg a mikrofont",
+      "enName": "Take The Mic",
+      "file": "take-the-mic-133120.png",
+      "coins": 1
+    },
+    {
+      "id": 17589,
+      "slug": "side-by-side",
+      "name": "Egymás mellett",
+      "enName": "Side By Side",
+      "file": "side-by-side-17589.png",
+      "coins": 1
+    },
+    {
+      "id": 17661,
+      "slug": "side-by-side",
+      "name": "Egymás mellett",
+      "enName": "Side By Side",
+      "file": "side-by-side-17661.png",
+      "coins": 1
+    },
+    {
+      "id": 5794,
+      "slug": "coconut",
+      "name": "Kókusz",
+      "enName": "Coconut",
+      "file": "coconut-5794.png",
+      "coins": 1
+    },
+    {
+      "id": 17667,
+      "slug": "side-by-side",
+      "name": "Egymás mellett",
+      "enName": "Side By Side",
+      "file": "side-by-side-17667.png",
+      "coins": 1
+    },
+    {
+      "id": 6713,
+      "slug": "cheer-for-you",
+      "name": "Szurkolok neked",
+      "enName": "Cheer For You",
+      "file": "cheer-for-you-6713.png",
+      "coins": 1
+    },
+    {
+      "id": 440699,
+      "slug": "forest-beginnings",
+      "name": "Erdei kezdetek",
+      "enName": "Forest Beginnings",
+      "file": "forest-beginnings-440699.png",
+      "coins": 1
+    },
+    {
+      "id": 9589,
+      "slug": "birthday-glasses",
+      "name": "Születésnapi szemüveg",
+      "enName": "Birthday Glasses",
+      "file": "birthday-glasses-9589.png",
+      "coins": 1
+    },
+    {
+      "id": 17004,
+      "slug": "rose-hand",
+      "name": "Rózsás kéz",
+      "enName": "Rose Hand",
+      "file": "rose-hand-17004.png",
+      "coins": 1
+    },
+    {
+      "id": 170277,
+      "slug": "baglama",
+      "name": "Baglama",
+      "enName": "Baglama",
+      "file": "baglama-170277.png",
+      "coins": 1
+    },
+    {
+      "id": 1354585,
+      "slug": "gear",
+      "name": "Fogaskerék",
+      "enName": "Gear",
+      "file": "gear-1354585.png",
+      "coins": 1
+    },
+    {
+      "id": 170193,
+      "slug": "semsemia",
+      "name": "Semsemia",
+      "enName": "Semsemia",
+      "file": "semsemia-170193.png",
+      "coins": 1
+    },
+    {
+      "id": 1462842,
+      "slug": "cute-bunny",
+      "name": "Cuki nyuszi",
+      "enName": "Cute Bunny",
+      "file": "cute-bunny-1462842.png",
+      "coins": 1
+    },
+    {
+      "id": 17962,
+      "slug": "magic-genie",
+      "name": "Varázsdzsin",
+      "enName": "Magic Genie",
+      "file": "magic-genie-17962.png",
+      "coins": 1
+    },
+    {
+      "id": 56589,
+      "slug": "magic-genie",
+      "name": "Varázsdzsin",
+      "enName": "Magic Genie",
+      "file": "magic-genie-56589.png",
+      "coins": 1
+    },
+    {
+      "id": 1343043,
+      "slug": "rainy-pup",
+      "name": "Esős kiskutya",
+      "enName": "Rainy Pup",
+      "file": "rainy-pup-1343043.png",
+      "coins": 1
+    },
+    {
+      "id": 1428886,
+      "slug": "robot-crown",
+      "name": "Robot korona",
+      "enName": "Robot Crown",
+      "file": "robot-crown-1428886.png",
+      "coins": 1
+    },
+    {
+      "id": 1282707,
+      "slug": "flower-courier",
+      "name": "Virágfutár",
+      "enName": "Flower Courier",
+      "file": "flower-courier-1282707.png",
+      "coins": 1
+    },
+    {
+      "id": 282675,
+      "slug": "blast-drum",
+      "name": "Robbanó dob",
+      "enName": "Blast Drum",
+      "file": "blast-drum-282675.png",
+      "coins": 1
+    },
+    {
+      "id": 166578,
+      "slug": "singing-frog",
+      "name": "Éneklő béka",
+      "enName": "Singing Frog",
+      "file": "singing-frog-166578.png",
+      "coins": 1
+    },
+    {
+      "id": 118814,
+      "slug": "poetry-score",
+      "name": "Költői kotta",
+      "enName": "Poetry Score",
+      "file": "poetry-score-118814.png",
+      "coins": 1
+    },
+    {
+      "id": 59775,
+      "slug": "amped-up",
+      "name": "Felpörgetve",
+      "enName": "Amped Up",
+      "file": "amped-up-59775.png",
+      "coins": 1
+    },
+    {
+      "id": 54566,
+      "slug": "snow-bloom",
+      "name": "Hóvirágzás",
+      "enName": "Snow Bloom",
+      "file": "snow-bloom-54566.png",
+      "coins": 1
+    },
+    {
+      "id": 19308,
+      "slug": "sweet-flutter",
+      "name": "Édes rebbenés",
+      "enName": "Sweet Flutter",
+      "file": "sweet-flutter-19308.png",
+      "coins": 1
+    },
+    {
+      "id": 18605,
+      "slug": "dreamy-strings",
+      "name": "Álmodozó húrok",
+      "enName": "Dreamy Strings",
+      "file": "dreamy-strings-18605.png",
+      "coins": 1
+    },
+    {
+      "id": 18506,
+      "slug": "party-blossom",
+      "name": "Buli virág",
+      "enName": "Party Blossom",
+      "file": "party-blossom-18506.png",
+      "coins": 1
+    },
+    {
+      "id": 18196,
+      "slug": "surfing-penguin",
+      "name": "Sörföző pingvin",
+      "enName": "Surfing Penguin",
+      "file": "surfing-penguin-18196.png",
+      "coins": 1
+    },
+    {
+      "id": 18124,
+      "slug": "melodic-birds",
+      "name": "Dallamos madarak",
+      "enName": "Melodic Birds",
+      "file": "melodic-birds-18124.png",
+      "coins": 1
+    },
+    {
+      "id": 17985,
+      "slug": "treasured-voice",
+      "name": "Kincset érő hang",
+      "enName": "Treasured Voice",
+      "file": "treasured-voice-17985.png",
+      "coins": 1
+    },
+    {
+      "id": 17821,
+      "slug": "face-pulling",
+      "name": "Grimaszolás",
+      "enName": "Face Pulling",
+      "file": "face-pulling-17821.png",
+      "coins": 1
+    },
+    {
+      "id": 17104,
+      "slug": "forest-elf",
+      "name": "Erdei tündér",
+      "enName": "Forest Elf",
+      "file": "forest-elf-17104.png",
+      "coins": 1
+    },
+    {
+      "id": 17102,
+      "slug": "palm-breeze",
+      "name": "Pálma szellő",
+      "enName": "Palm Breeze",
+      "file": "palm-breeze-17102.png",
+      "coins": 1
+    },
+    {
+      "id": 16478,
+      "slug": "music-bubbles",
+      "name": "Zenei buborékok",
+      "enName": "Music Bubbles",
+      "file": "music-bubbles-16478.png",
+      "coins": 1
+    },
+    {
+      "id": 15924,
+      "slug": "midsummer-hair",
+      "name": "Szentivánéji haj",
+      "enName": "Midsummer Hair",
+      "file": "midsummer-hair-15924.png",
+      "coins": 1
+    },
+    {
+      "id": 15763,
+      "slug": "cheer-mic",
+      "name": "Biztató mikrofon",
+      "enName": "Cheer Mic",
+      "file": "cheer-mic-15763.png",
+      "coins": 1
+    },
+    {
+      "id": 15752,
+      "slug": "star-goggles",
+      "name": "Csillagszemüveg",
+      "enName": "Star Goggles",
+      "file": "star-goggles-15752.png",
+      "coins": 1
+    },
+    {
+      "id": 15199,
+      "slug": "ice-cream-mic",
+      "name": "Fagyi mikrofon",
+      "enName": "Ice Cream Mic",
+      "file": "ice-cream-mic-15199.png",
+      "coins": 1
+    },
+    {
+      "id": 15191,
+      "slug": "candy-bouquet",
+      "name": "Cukorkacsokor",
+      "enName": "Candy Bouquet",
+      "file": "candy-bouquet-15191.png",
+      "coins": 1
+    },
+    {
+      "id": 10547,
+      "slug": "pinch-face",
+      "name": "Arc csípés",
+      "enName": "Pinch Face",
+      "file": "pinch-face-10547.png",
+      "coins": 1
+    },
+    {
+      "id": 127089,
+      "slug": "triple-thunder",
+      "name": "Tripla mennydörgés",
+      "enName": "Triple Thunder",
+      "file": "triple-thunder-127089.png",
+      "coins": 1
+    },
+    {
+      "id": 6267,
+      "slug": "corgi",
+      "name": "Corgi",
+      "enName": "Corgi",
+      "file": "corgi-6267.png",
+      "coins": 299
+    },
+    {
+      "id": 6007,
+      "slug": "boxing-gloves",
+      "name": "Bokszkesztyű",
+      "enName": "Boxing Gloves",
+      "file": "boxing-gloves-6007.png",
+      "coins": 299
+    },
+    {
+      "id": 1517059,
+      "slug": "disco-top-hat",
+      "name": "Diszkó cilinder",
+      "enName": "Disco Top Hat",
+      "file": "disco-top-hat-1517059.png",
+      "coins": 1
+    },
+    {
+      "id": 1444198,
+      "slug": "fest-energy",
+      "name": "Feszt energia",
+      "enName": "Fest Energy",
+      "file": "fest-energy-1444198.png",
+      "coins": 1
+    },
+    {
+      "id": 1473072,
+      "slug": "sing-sushi",
+      "name": "Éneklő sushi",
+      "enName": "Sing Sushi",
+      "file": "sing-sushi-1473072.png",
+      "coins": 1
+    },
+    {
+      "id": 1370390,
+      "slug": "dreamy-penguin",
+      "name": "Álmodozó pingvin",
+      "enName": "Dreamy Penguin",
+      "file": "dreamy-penguin-1370390.png",
+      "coins": 1
+    },
+    {
+      "id": 1370383,
+      "slug": "piano-bow",
+      "name": "Zongora masni",
+      "enName": "Piano Bow",
+      "file": "piano-bow-1370383.png",
+      "coins": 1
+    },
+    {
+      "id": 1342931,
+      "slug": "floral-lute",
+      "name": "Virágos lant",
+      "enName": "Floral Lute",
+      "file": "floral-lute-1342931.png",
+      "coins": 1
+    },
+    {
+      "id": 985702,
+      "slug": "tropical-mask",
+      "name": "Trópusi maszk",
+      "enName": "Tropical Mask",
+      "file": "tropical-mask-985702.png",
+      "coins": 1
+    },
+    {
+      "id": 1298039,
+      "slug": "cherry-scoop",
+      "name": "Cseresznyegombóc",
+      "enName": "Cherry Scoop",
+      "file": "cherry-scoop-1298039.png",
+      "coins": 1
+    },
+    {
+      "id": 985682,
+      "slug": "brazilian-vibe-cap",
+      "name": "Brazil hangulat sapka",
+      "enName": "Brazilian Vibe Cap",
+      "file": "brazilian-vibe-cap-985682.png",
+      "coins": 1
+    },
+    {
+      "id": 739730,
+      "slug": "rhythm-crown",
+      "name": "Ritmus korona",
+      "enName": "Rhythm Crown",
+      "file": "rhythm-crown-739730.png",
+      "coins": 1
+    },
+    {
+      "id": 139582,
+      "slug": "cheering-towel",
+      "name": "Szurkoló törölköző",
+      "enName": "Cheering Towel",
+      "file": "cheering-towel-139582.png",
+      "coins": 1
+    },
+    {
+      "id": 282749,
+      "slug": "swing-cello",
+      "name": "Swing cselló",
+      "enName": "Swing Cello",
+      "file": "swing-cello-282749.png",
+      "coins": 1
+    },
+    {
+      "id": 130787,
+      "slug": "come-on",
+      "name": "Gyerünk",
+      "enName": "Come On",
+      "file": "come-on-130787.png",
+      "coins": 1
+    },
+    {
+      "id": 121583,
+      "slug": "cello-romance",
+      "name": "Cselló románc",
+      "enName": "Cello Romance",
+      "file": "cello-romance-121583.png",
+      "coins": 1
+    },
+    {
+      "id": 60548,
+      "slug": "labor-power",
+      "name": "Munka ereje",
+      "enName": "Labor Power",
+      "file": "labor-power-60548.png",
+      "coins": 1
+    },
+    {
+      "id": 57596,
+      "slug": "sax-groove",
+      "name": "Szaxi ütem",
+      "enName": "Sax Groove",
+      "file": "sax-groove-57596.png",
+      "coins": 1
+    },
+    {
+      "id": 57009,
+      "slug": "wakey-mallow",
+      "name": "Ébresztő pillecukor",
+      "enName": "Wakey Mallow",
+      "file": "wakey-mallow-57009.png",
+      "coins": 1
+    },
+    {
+      "id": 54562,
+      "slug": "spring-sprout",
+      "name": "Tavaszi hajtás",
+      "enName": "Spring Sprout",
+      "file": "spring-sprout-54562.png",
+      "coins": 1
+    },
+    {
+      "id": 48231,
+      "slug": "pony-lantern",
+      "name": "Póni lámpás",
+      "enName": "Pony Lantern",
+      "file": "pony-lantern-48231.png",
+      "coins": 1
+    },
+    {
+      "id": 19311,
+      "slug": "love-call",
+      "name": "Szerelmi hívás",
+      "enName": "Love Call",
+      "file": "love-call-19311.png",
+      "coins": 1
+    },
+    {
+      "id": 18610,
+      "slug": "music-mate",
+      "name": "Zenetárs",
+      "enName": "Music Mate",
+      "file": "music-mate-18610.png",
+      "coins": 1
+    },
+    {
+      "id": 18230,
+      "slug": "penguin-snowpal",
+      "name": "Pingvin hóember",
+      "enName": "Penguin Snowpal",
+      "file": "penguin-snowpal-18230.png",
+      "coins": 1
+    },
+    {
+      "id": 18026,
+      "slug": "melody-glasses",
+      "name": "Dallam szemüveg",
+      "enName": "Melody Glasses",
+      "file": "melody-glasses-18026.png",
+      "coins": 1
+    },
+    {
+      "id": 17934,
+      "slug": "wind-force",
+      "name": "Szélerő",
+      "enName": "Wind Force",
+      "file": "wind-force-17934.png",
+      "coins": 1
+    },
+    {
+      "id": 17845,
+      "slug": "bat-headwear",
+      "name": "Denevér fejdísz",
+      "enName": "Bat Headwear",
+      "file": "bat-headwear-17845.png",
+      "coins": 1
+    },
+    {
+      "id": 17358,
+      "slug": "go-hamster",
+      "name": "Hajrá hörcsög",
+      "enName": "Go Hamster",
+      "file": "go-hamster-17358.png",
+      "coins": 1
+    },
+    {
+      "id": 16669,
+      "slug": "hi-rosie",
+      "name": "Szia Rosie",
+      "enName": "Hi Rosie",
+      "file": "hi-rosie-16669.png",
+      "coins": 1
+    },
+    {
+      "id": 15487,
+      "slug": "kicker-challenge",
+      "name": "Rúgás kihívás",
+      "enName": "Kicker Challenge",
+      "file": "kicker-challenge-15487.png",
+      "coins": 1
+    },
+    {
+      "id": 15194,
+      "slug": "united-heart",
+      "name": "Egyesült szív",
+      "enName": "United Heart",
+      "file": "united-heart-15194.png",
+      "coins": 1
+    },
+    {
+      "id": 14557,
+      "slug": "puppy-kisses",
+      "name": "Kiskutya puszik",
+      "enName": "Puppy Kisses",
+      "file": "puppy-kisses-14557.png",
+      "coins": 1
+    },
+    {
+      "id": 13073,
+      "slug": "butterfly-for-you",
+      "name": "Pillangó neked",
+      "enName": "Butterfly For You",
+      "file": "butterfly-for-you-13073.png",
+      "coins": 1
+    },
+    {
+      "id": 11808,
+      "slug": "rock-star",
+      "name": "Rocksztár",
+      "enName": "Rock Star",
+      "file": "rock-star-11808.png",
+      "coins": 1
+    },
+    {
+      "id": 11183,
+      "slug": "play-for-you",
+      "name": "Játszom neked",
+      "enName": "Play For You",
+      "file": "play-for-you-11183.png",
+      "coins": 1
+    },
+    {
+      "id": 11179,
+      "slug": "naughty-chicken",
+      "name": "Rosszcsont csirke",
+      "enName": "Naughty Chicken",
+      "file": "naughty-chicken-11179.png",
+      "coins": 1
+    },
+    {
+      "id": 8260,
+      "slug": "elephant-trunk",
+      "name": "Elefántormány",
+      "enName": "Elephant Trunk",
+      "file": "elephant-trunk-8260.png",
+      "coins": 1
+    },
+    {
+      "id": 9465,
+      "slug": "fruit-friends",
+      "name": "Gyümölcsbarátok",
+      "enName": "Fruit Friends",
+      "file": "fruit-friends-9465.png",
+      "coins": 1
+    },
+    {
+      "id": 1296807,
+      "slug": "mysterious-mask",
+      "name": "Titokzatos maszk",
+      "enName": "Mysterious Mask",
+      "file": "mysterious-mask-1296807.png",
+      "coins": 1
+    },
+    {
+      "id": 19074,
+      "slug": "live-ranking-headband",
+      "name": "Ranglistás fejpánt",
+      "enName": "Live Ranking Headband",
+      "file": "live-ranking-headband-19074.png",
+      "coins": 1
+    },
+    {
+      "id": 59318,
+      "slug": "scroll",
+      "name": "Tekercs",
+      "enName": "Scroll",
+      "file": "scroll-59318.png",
+      "coins": 1
+    },
+    {
+      "id": 59450,
+      "slug": "rookies-cup",
+      "name": "Újoncok kupája",
+      "enName": "Rookies Cup",
+      "file": "rookies-cup-59450.png",
+      "coins": 1
+    },
+    {
+      "id": 1354586,
+      "slug": "bell",
+      "name": "Csengő",
+      "enName": "Bell",
+      "file": "bell-1354586.png",
+      "coins": 1
+    },
+    {
+      "id": 1514723,
+      "slug": "black-friday",
+      "name": "Fekete péntek",
+      "enName": "Black Friday",
+      "file": "black-friday-1514723.png",
+      "coins": 1
+    },
+    {
+      "id": 14657,
+      "slug": "budding-heart",
+      "name": "Bimbózó szív",
+      "enName": "Budding Heart",
+      "file": "budding-heart-14657.png",
+      "coins": 1
+    },
+    {
+      "id": 13987,
+      "slug": "feather-mask",
+      "name": "Tollmaszk",
+      "enName": "Feather Mask",
+      "file": "feather-mask-13987.png",
+      "coins": 1
+    },
+    {
+      "id": 657072,
+      "slug": "galaxy-s-bestest",
+      "name": "A galaxis legjobbja",
+      "enName": "Galaxy's Bestest",
+      "file": "galaxy-s-bestest-657072.png",
+      "coins": 1
+    },
+    {
+      "id": 1473067,
+      "slug": "rock-demon",
+      "name": "Rock démon",
+      "enName": "Rock Demon",
+      "file": "rock-demon-1473067.png",
+      "coins": 1
+    },
+    {
+      "id": 1428888,
+      "slug": "rose-wreath",
+      "name": "Rózsakoszorú",
+      "enName": "Rose Wreath",
+      "file": "rose-wreath-1428888.png",
+      "coins": 1
+    },
+    {
+      "id": 1343049,
+      "slug": "lucky-squirrel",
+      "name": "Szerencsés mókus",
+      "enName": "Lucky Squirrel",
+      "file": "lucky-squirrel-1343049.png",
+      "coins": 1
+    },
+    {
+      "id": 1298054,
+      "slug": "cyber-fist-bump",
+      "name": "Kiber ökölpacsi",
+      "enName": "Cyber Fist Bump",
+      "file": "cyber-fist-bump-1298054.png",
+      "coins": 1
+    },
+    {
+      "id": 1283010,
+      "slug": "munch-monster",
+      "name": "Falánk szörny",
+      "enName": "Munch Monster",
+      "file": "munch-monster-1283010.png",
+      "coins": 1
+    },
+    {
+      "id": 842704,
+      "slug": "spin-seal",
+      "name": "Pörgő fóka",
+      "enName": "Spin Seal",
+      "file": "spin-seal-842704.png",
+      "coins": 1
+    },
+    {
+      "id": 985650,
+      "slug": "starry-seal",
+      "name": "Csillagos fóka",
+      "enName": "Starry Seal",
+      "file": "starry-seal-985650.png",
+      "coins": 1
+    },
+    {
+      "id": 739740,
+      "slug": "djembe-master",
+      "name": "Djembe mester",
+      "enName": "Djembe Master",
+      "file": "djembe-master-739740.png",
+      "coins": 1
+    },
+    {
+      "id": 437629,
+      "slug": "butterfly-vibe",
+      "name": "Pillangó hangulat",
+      "enName": "Butterfly Vibe",
+      "file": "butterfly-vibe-437629.png",
+      "coins": 1
+    },
+    {
+      "id": 170505,
+      "slug": "retro-headset",
+      "name": "Retro headset",
+      "enName": "Retro Headset",
+      "file": "retro-headset-170505.png",
+      "coins": 1
+    },
+    {
+      "id": 166583,
+      "slug": "electro-vibes",
+      "name": "Elektro hangulat",
+      "enName": "Electro Vibes",
+      "file": "electro-vibes-166583.png",
+      "coins": 1
+    },
+    {
+      "id": 121582,
+      "slug": "chopin-in-the-rain",
+      "name": "Chopin az esőben",
+      "enName": "Chopin In The Rain",
+      "file": "chopin-in-the-rain-121582.png",
+      "coins": 1
+    },
+    {
+      "id": 118926,
+      "slug": "ukulele-player",
+      "name": "Ukulelés",
+      "enName": "Ukulele Player",
+      "file": "ukulele-player-118926.png",
+      "coins": 1
+    },
+    {
+      "id": 110508,
+      "slug": "retro-melody",
+      "name": "Retro dallam",
+      "enName": "Retro Melody",
+      "file": "retro-melody-110508.png",
+      "coins": 1
+    },
+    {
+      "id": 60554,
+      "slug": "mom-s-bonnet",
+      "name": "Anya főkötője",
+      "enName": "Mom's Bonnet",
+      "file": "mom-s-bonnet-60554.png",
+      "coins": 1
+    },
+    {
+      "id": 60549,
+      "slug": "craft-dreamer",
+      "name": "Kézműves álmodó",
+      "enName": "Craft Dreamer",
+      "file": "craft-dreamer-60549.png",
+      "coins": 1
+    },
+    {
+      "id": 54558,
+      "slug": "spring-bouquet",
+      "name": "Tavaszi csokor",
+      "enName": "Spring Bouquet",
+      "file": "spring-bouquet-54558.png",
+      "coins": 1
+    },
+    {
+      "id": 48232,
+      "slug": "sparkle-pony",
+      "name": "Csillogó póni",
+      "enName": "Sparkle Pony",
+      "file": "sparkle-pony-48232.png",
+      "coins": 1
+    },
+    {
+      "id": 18608,
+      "slug": "rocking-shroom",
+      "name": "Zúzós gomba",
+      "enName": "Rocking Shroom",
+      "file": "rocking-shroom-18608.png",
+      "coins": 1
+    },
+    {
+      "id": 18507,
+      "slug": "candy-bouquet",
+      "name": "Cukorkacsokor",
+      "enName": "Candy Bouquet",
+      "file": "candy-bouquet-18507.png",
+      "coins": 1
+    },
+    {
+      "id": 18228,
+      "slug": "gingerbread-man",
+      "name": "Mézeskalács emberke",
+      "enName": "Gingerbread Man",
+      "file": "gingerbread-man-18228.png",
+      "coins": 1
+    },
+    {
+      "id": 17984,
+      "slug": "beach-maracas",
+      "name": "Tengerparti maracas",
+      "enName": "Beach Maracas",
+      "file": "beach-maracas-17984.png",
+      "coins": 1
+    },
+    {
+      "id": 18195,
+      "slug": "vintage-flight",
+      "name": "Veterán repülés",
+      "enName": "Vintage Flight",
+      "file": "vintage-flight-18195.png",
+      "coins": 1
+    },
+    {
+      "id": 17690,
+      "slug": "mystic-drink",
+      "name": "Misztikus ital",
+      "enName": "Mystic Drink",
+      "file": "mystic-drink-17690.png",
+      "coins": 1
+    },
+    {
+      "id": 17689,
+      "slug": "batwing-hat",
+      "name": "Denevérszárny kalap",
+      "enName": "Batwing Hat",
+      "file": "batwing-hat-17689.png",
+      "coins": 1
+    },
+    {
+      "id": 17103,
+      "slug": "juicy-cap",
+      "name": "Szaftos sapka",
+      "enName": "Juicy Cap",
+      "file": "juicy-cap-17103.png",
+      "coins": 1
+    },
+    {
+      "id": 16477,
+      "slug": "become-kitten",
+      "name": "Változz cicává",
+      "enName": "Become Kitten",
+      "file": "become-kitten-16477.png",
+      "coins": 1
+    },
+    {
+      "id": 15764,
+      "slug": "backing-monkey",
+      "name": "Kísérő majom",
+      "enName": "Backing Monkey",
+      "file": "backing-monkey-15764.png",
+      "coins": 1
+    },
+    {
+      "id": 16551,
+      "slug": "marked-with-love",
+      "name": "Szeretettel megjelölve",
+      "enName": "Marked With Love",
+      "file": "marked-with-love-16551.png",
+      "coins": 1
+    },
+    {
+      "id": 16748,
+      "slug": "vinyl-flip",
+      "name": "Bakelit pörgetés",
+      "enName": "Vinyl Flip",
+      "file": "vinyl-flip-16748.png",
+      "coins": 1
+    },
+    {
+      "id": 1447277,
+      "slug": "vinyl-flip",
+      "name": "Bakelit pörgetés",
+      "enName": "Vinyl Flip",
+      "file": "vinyl-flip-1447277.png",
+      "coins": 1
+    },
+    {
+      "id": 8269,
+      "slug": "good-morning",
+      "name": "Jó reggelt",
+      "enName": "Good Morning",
+      "file": "good-morning-8269.png",
+      "coins": 1
+    },
+    {
+      "id": 1473070,
+      "slug": "dreamy-lamb",
+      "name": "Álmodozó bárány",
+      "enName": "Dreamy Lamb",
+      "file": "dreamy-lamb-1473070.png",
+      "coins": 1
+    },
+    {
+      "id": 1453012,
+      "slug": "berry-hood",
+      "name": "Bogyós kapucni",
+      "enName": "Berry Hood",
+      "file": "berry-hood-1453012.png",
+      "coins": 1
+    },
+    {
+      "id": 1298035,
+      "slug": "jiggly-pudding",
+      "name": "Remegő puding",
+      "enName": "Jiggly Pudding",
+      "file": "jiggly-pudding-1298035.png",
+      "coins": 1
+    },
+    {
+      "id": 1283013,
+      "slug": "starry-wish",
+      "name": "Csillagos kívánság",
+      "enName": "Starry Wish",
+      "file": "starry-wish-1283013.png",
+      "coins": 1
+    },
+    {
+      "id": 1137705,
+      "slug": "sing-in-sync",
+      "name": "Szinkron ének",
+      "enName": "Sing In Sync",
+      "file": "sing-in-sync-1137705.png",
+      "coins": 1
+    },
+    {
+      "id": 919330,
+      "slug": "wind-on-kemenche",
+      "name": "Szél a kemencsén",
+      "enName": "Wind On Kemenche",
+      "file": "wind-on-kemenche-919330.png",
+      "coins": 1
+    },
+    {
+      "id": 739778,
+      "slug": "floral-serenade",
+      "name": "Virágos szerenád",
+      "enName": "Floral Serenade",
+      "file": "floral-serenade-739778.png",
+      "coins": 1
+    },
+    {
+      "id": 437599,
+      "slug": "aurora-groove",
+      "name": "Hajnalpír ütem",
+      "enName": "Aurora Groove",
+      "file": "aurora-groove-437599.png",
+      "coins": 1
+    },
+    {
+      "id": 191123,
+      "slug": "papa-capybara",
+      "name": "Papa kapibara",
+      "enName": "Papa Capybara",
+      "file": "papa-capybara-191123.png",
+      "coins": 1
+    },
+    {
+      "id": 170504,
+      "slug": "melody-headset",
+      "name": "Dallam headset",
+      "enName": "Melody Headset",
+      "file": "melody-headset-170504.png",
+      "coins": 1
+    },
+    {
+      "id": 170503,
+      "slug": "beat-wings",
+      "name": "Ütem szárnyak",
+      "enName": "Beat Wings",
+      "file": "beat-wings-170503.png",
+      "coins": 1
+    },
+    {
+      "id": 133359,
+      "slug": "dj-set",
+      "name": "DJ szett",
+      "enName": "Dj Set",
+      "file": "dj-set-133359.png",
+      "coins": 1
+    },
+    {
+      "id": 60555,
+      "slug": "echo-mom",
+      "name": "Visszhang anya",
+      "enName": "Echo Mom",
+      "file": "echo-mom-60555.png",
+      "coins": 1
+    },
+    {
+      "id": 58236,
+      "slug": "cactus-shuffle",
+      "name": "Kaktusz tánc",
+      "enName": "Cactus Shuffle",
+      "file": "cactus-shuffle-58236.png",
+      "coins": 1
+    },
+    {
+      "id": 57597,
+      "slug": "vocal-bear",
+      "name": "Éneklő maci",
+      "enName": "Vocal Bear",
+      "file": "vocal-bear-57597.png",
+      "coins": 1
+    },
+    {
+      "id": 57010,
+      "slug": "dreamy-hat",
+      "name": "Álmodozó kalap",
+      "enName": "Dreamy Hat",
+      "file": "dreamy-hat-57010.png",
+      "coins": 1
+    },
+    {
+      "id": 54557,
+      "slug": "blossom-fairy",
+      "name": "Virágzó tündér",
+      "enName": "Blossom Fairy",
+      "file": "blossom-fairy-54557.png",
+      "coins": 1
+    },
+    {
+      "id": 19314,
+      "slug": "panda-snap",
+      "name": "Panda csettintés",
+      "enName": "Panda Snap",
+      "file": "panda-snap-19314.png",
+      "coins": 1
+    },
+    {
+      "id": 18606,
+      "slug": "singing-sax",
+      "name": "Éneklő szaxofon",
+      "enName": "Singing Sax",
+      "file": "singing-sax-18606.png",
+      "coins": 1
+    },
+    {
+      "id": 19312,
+      "slug": "fairy-locket",
+      "name": "Tündér medál",
+      "enName": "Fairy Locket",
+      "file": "fairy-locket-19312.png",
+      "coins": 1
+    },
+    {
+      "id": 18505,
+      "slug": "confetti-bear",
+      "name": "Konfetti maci",
+      "enName": "Confetti Bear",
+      "file": "confetti-bear-18505.png",
+      "coins": 1
+    },
+    {
+      "id": 18231,
+      "slug": "santa-owl-surprise",
+      "name": "Mikulás bagoly meglepetés",
+      "enName": "Santa Owl Surprise",
+      "file": "santa-owl-surprise-18231.png",
+      "coins": 1
+    },
+    {
+      "id": 18198,
+      "slug": "tiger-lift",
+      "name": "Tigris emelés",
+      "enName": "Tiger Lift",
+      "file": "tiger-lift-18198.png",
+      "coins": 1
+    },
+    {
+      "id": 16671,
+      "slug": "rosie-s-concert",
+      "name": "Rosie koncertje",
+      "enName": "Rosie's Concert",
+      "file": "rosie-s-concert-16671.png",
+      "coins": 1
+    },
+    {
+      "id": 15192,
+      "slug": "alien-buddy",
+      "name": "Űrlény haver",
+      "enName": "Alien Buddy",
+      "file": "alien-buddy-15192.png",
+      "coins": 1
+    },
+    {
+      "id": 15803,
+      "slug": "pharaoh-mask",
+      "name": "Fáraó maszk",
+      "enName": "Pharaoh Mask",
+      "file": "pharaoh-mask-15803.png",
+      "coins": 1
+    },
+    {
+      "id": 14568,
+      "slug": "shoot-the-apple",
+      "name": "Lődd le az almát",
+      "enName": "Shoot The Apple",
+      "file": "shoot-the-apple-14568.png",
+      "coins": 1
+    },
+    {
+      "id": 14554,
+      "slug": "kitten-kneading",
+      "name": "Dagasztó kiscica",
+      "enName": "Kitten Kneading",
+      "file": "kitten-kneading-14554.png",
+      "coins": 1
+    },
+    {
+      "id": 14214,
+      "slug": "let-butterfly-dances",
+      "name": "Táncoljanak a pillangók",
+      "enName": "Let Butterfly Dances",
+      "file": "let-butterfly-dances-14214.png",
+      "coins": 1
+    },
+    {
+      "id": 12213,
+      "slug": "sage-the-smart-bean",
+      "name": "Sage, az okosbab",
+      "enName": "Sage The Smart Bean",
+      "file": "sage-the-smart-bean-12213.png",
+      "coins": 1
+    },
+    {
+      "id": 12212,
+      "slug": "rocky-the-rock-bean",
+      "name": "Rocky, a sziklabab",
+      "enName": "Rocky The Rock Bean",
+      "file": "rocky-the-rock-bean-12212.png",
+      "coins": 1
+    },
+    {
+      "id": 12211,
+      "slug": "jollie-the-joy-bean",
+      "name": "Jollie, az örömbab",
+      "enName": "Jollie The Joy Bean",
+      "file": "jollie-the-joy-bean-12211.png",
+      "coins": 1
+    },
+    {
+      "id": 12210,
+      "slug": "rosie-the-rose-bean",
+      "name": "Rosie, a rózsabab",
+      "enName": "Rosie The Rose Bean",
+      "file": "rosie-the-rose-bean-12210.png",
+      "coins": 1
+    },
+    {
+      "id": 11181,
+      "slug": "tom-s-hug",
+      "name": "Tom ölelése",
+      "enName": "Tom's Hug",
+      "file": "tom-s-hug-11181.png",
+      "coins": 1
+    },
+    {
+      "id": 11178,
+      "slug": "relaxed-goose",
+      "name": "Laza liba",
+      "enName": "Relaxed Goose",
+      "file": "relaxed-goose-11178.png",
+      "coins": 1
+    },
+    {
+      "id": 9825,
+      "slug": "magic-rhythm",
+      "name": "Varázsritmus",
+      "enName": "Magic Rhythm",
+      "file": "magic-rhythm-9825.png",
+      "coins": 1
+    },
+    {
+      "id": 8914,
+      "slug": "forever-rosa",
+      "name": "Örök Rosa",
+      "enName": "Forever Rosa",
+      "file": "forever-rosa-8914.png",
+      "coins": 399
+    },
+    {
+      "id": 440703,
+      "slug": "desert-survivals",
+      "name": "Sivatagi túlélés",
+      "enName": "Desert Survivals",
+      "file": "desert-survivals-440703.png",
+      "coins": 1
+    },
+    {
+      "id": 8852,
+      "slug": "cotton-the-seal",
+      "name": "Cotton, a fóka",
+      "enName": "Cotton The Seal",
+      "file": "cotton-the-seal-8852.png",
+      "coins": 1
+    },
+    {
+      "id": 12935,
+      "slug": "sage-s-slash",
+      "name": "Sage csapása",
+      "enName": "Sage's Slash",
+      "file": "sage-s-slash-12935.png",
+      "coins": 1
+    },
+    {
+      "id": 1354589,
+      "slug": "pull-rod",
+      "name": "Húzókar",
+      "enName": "Pull Rod",
+      "file": "pull-rod-1354589.png",
+      "coins": 1
+    },
+    {
+      "id": 59319,
+      "slug": "health-potion",
+      "name": "Életerő főzet",
+      "enName": "Health Potion",
+      "file": "health-potion-59319.png",
+      "coins": 1
+    },
+    {
+      "id": 1517061,
+      "slug": "music-aerosol",
+      "name": "Zenei spray",
+      "enName": "Music Aerosol",
+      "file": "music-aerosol-1517061.png",
+      "coins": 1
+    },
+    {
+      "id": 1473069,
+      "slug": "phin-bloom",
+      "name": "Phin virágzás",
+      "enName": "Phin Bloom",
+      "file": "phin-bloom-1473069.png",
+      "coins": 1
+    },
+    {
+      "id": 1473066,
+      "slug": "moon-serenade",
+      "name": "Holdfény szerenád",
+      "enName": "Moon Serenade",
+      "file": "moon-serenade-1473066.png",
+      "coins": 1
+    },
+    {
+      "id": 1342924,
+      "slug": "starry-sax",
+      "name": "Csillagos szaxofon",
+      "enName": "Starry Sax",
+      "file": "starry-sax-1342924.png",
+      "coins": 1
+    },
+    {
+      "id": 1241753,
+      "slug": "siren-s-echo",
+      "name": "Szirén visszhangja",
+      "enName": "Siren's Echo",
+      "file": "siren-s-echo-1241753.png",
+      "coins": 1
+    },
+    {
+      "id": 985642,
+      "slug": "heartbeat-keys",
+      "name": "Szívverés billentyűk",
+      "enName": "Heartbeat Keys",
+      "file": "heartbeat-keys-985642.png",
+      "coins": 1
+    },
+    {
+      "id": 842694,
+      "slug": "neon-rockstar",
+      "name": "Neon rocksztár",
+      "enName": "Neon Rockstar",
+      "file": "neon-rockstar-842694.png",
+      "coins": 1
+    },
+    {
+      "id": 437699,
+      "slug": "rock-idol",
+      "name": "Rock bálvány",
+      "enName": "Rock Idol",
+      "file": "rock-idol-437699.png",
+      "coins": 1
+    },
+    {
+      "id": 437669,
+      "slug": "pop-parrot",
+      "name": "Pop papagáj",
+      "enName": "Pop Parrot",
+      "file": "pop-parrot-437669.png",
+      "coins": 1
+    },
+    {
+      "id": 191116,
+      "slug": "super-dad",
+      "name": "Szuper apa",
+      "enName": "Super Dad",
+      "file": "super-dad-191116.png",
+      "coins": 1
+    },
+    {
+      "id": 170501,
+      "slug": "magic-accordion",
+      "name": "Varázslatos harmonika",
+      "enName": "Magic Accordion",
+      "file": "magic-accordion-170501.png",
+      "coins": 1
+    },
+    {
+      "id": 110506,
+      "slug": "rock-cats",
+      "name": "Rock macskák",
+      "enName": "Rock Cats",
+      "file": "rock-cats-110506.png",
+      "coins": 1
+    },
+    {
+      "id": 60550,
+      "slug": "glorious-chef",
+      "name": "Dicsőséges séf",
+      "enName": "Glorious Chef",
+      "file": "glorious-chef-60550.png",
+      "coins": 1
+    },
+    {
+      "id": 60547,
+      "slug": "punch-cuddle",
+      "name": "Puszis ölelés",
+      "enName": "Punch Cuddle",
+      "file": "punch-cuddle-60547.png",
+      "coins": 1
+    },
+    {
+      "id": 59774,
+      "slug": "dj-wave",
+      "name": "DJ hullám",
+      "enName": "Dj Wave",
+      "file": "dj-wave-59774.png",
+      "coins": 1
+    },
+    {
+      "id": 18229,
+      "slug": "reindeer-milk",
+      "name": "Rénszarvas tej",
+      "enName": "Reindeer Milk",
+      "file": "reindeer-milk-18229.png",
+      "coins": 1
+    },
+    {
+      "id": 16558,
+      "slug": "taraxacum-corgi",
+      "name": "Pitypang corgi",
+      "enName": "Taraxacum Corgi",
+      "file": "taraxacum-corgi-16558.png",
+      "coins": 1
+    },
+    {
+      "id": 57594,
+      "slug": "cheeky-pup",
+      "name": "Huncut kölyökkutya",
+      "enName": "Cheeky Pup",
+      "file": "cheeky-pup-57594.png",
+      "coins": 1
+    },
+    {
+      "id": 15761,
+      "slug": "bounce-speakers",
+      "name": "Dübörgő hangfalak",
+      "enName": "Bounce Speakers",
+      "file": "bounce-speakers-15761.png",
+      "coins": 1
+    },
+    {
+      "id": 15195,
+      "slug": "mic-champ",
+      "name": "Mikrofon bajnok",
+      "enName": "Mic Champ",
+      "file": "mic-champ-15195.png",
+      "coins": 1
+    },
+    {
+      "id": 13999,
+      "slug": "wishing-cake",
+      "name": "Kívánságtorta",
+      "enName": "Wishing Cake",
+      "file": "wishing-cake-13999.png",
+      "coins": 1
+    },
+    {
+      "id": 13988,
+      "slug": "crystal-dreams",
+      "name": "Kristály álmok",
+      "enName": "Crystal Dreams",
+      "file": "crystal-dreams-13988.png",
+      "coins": 1
+    },
+    {
+      "id": 1322348,
+      "slug": "moped",
+      "name": "Segédmotor",
+      "enName": "Moped",
+      "file": "moped-1322348.png",
+      "coins": 1
+    },
+    {
+      "id": 1486116,
+      "slug": "cornucopia",
+      "name": "Bőségszaru",
+      "enName": "Cornucopia",
+      "file": "cornucopia-1486116.png",
+      "coins": 1
+    },
+    {
+      "id": 1298061,
+      "slug": "lightning-look",
+      "name": "Villám tekintet",
+      "enName": "Lightning Look",
+      "file": "lightning-look-1298061.png",
+      "coins": 1
+    },
+    {
+      "id": 1213710,
+      "slug": "cyber-strings",
+      "name": "Kiber húrok",
+      "enName": "Cyber Strings",
+      "file": "cyber-strings-1213710.png",
+      "coins": 1
+    },
+    {
+      "id": 842698,
+      "slug": "meowsic-trumpet",
+      "name": "Nyávogó trombita",
+      "enName": "Meowsic Trumpet",
+      "file": "meowsic-trumpet-842698.png",
+      "coins": 1
+    },
+    {
+      "id": 166579,
+      "slug": "rock-and-roll",
+      "name": "Rock and Roll",
+      "enName": "Rock And Roll",
+      "file": "rock-and-roll-166579.png",
+      "coins": 1
+    },
+    {
+      "id": 118939,
+      "slug": "electronic-love-song",
+      "name": "Elektronikus szerelmes dal",
+      "enName": "Electronic Love Song",
+      "file": "electronic-love-song-118939.png",
+      "coins": 1
+    },
+    {
+      "id": 58237,
+      "slug": "clown-boogie",
+      "name": "Bohóc boogie",
+      "enName": "Clown Boogie",
+      "file": "clown-boogie-58237.png",
+      "coins": 1
+    },
+    {
+      "id": 18226,
+      "slug": "xmas-tree-hat",
+      "name": "Karácsonyfa sapka",
+      "enName": "Xmas Tree Hat",
+      "file": "xmas-tree-hat-18226.png",
+      "coins": 1
+    },
+    {
+      "id": 18199,
+      "slug": "space-love",
+      "name": "Űrszerelem",
+      "enName": "Space Love",
+      "file": "space-love-18199.png",
+      "coins": 1
+    },
+    {
+      "id": 18197,
+      "slug": "batting-cutie",
+      "name": "Ütögető cuki",
+      "enName": "Batting Cutie",
+      "file": "batting-cutie-18197.png",
+      "coins": 1
+    },
+    {
+      "id": 18137,
+      "slug": "captured-vocals",
+      "name": "Elkapott ének",
+      "enName": "Captured Vocals",
+      "file": "captured-vocals-18137.png",
+      "coins": 1
+    },
+    {
+      "id": 17827,
+      "slug": "candy-loot",
+      "name": "Cukorka zsákmány",
+      "enName": "Candy Loot",
+      "file": "candy-loot-17827.png",
+      "coins": 1
+    },
+    {
+      "id": 17357,
+      "slug": "pirate-s-treasure",
+      "name": "Kalózkincs",
+      "enName": "Pirate's Treasure",
+      "file": "pirate-s-treasure-17357.png",
+      "coins": 1
+    },
+    {
+      "id": 16825,
+      "slug": "terminator-face",
+      "name": "Terminátor arc",
+      "enName": "Terminator Face",
+      "file": "terminator-face-16825.png",
+      "coins": 1
+    },
+    {
+      "id": 15762,
+      "slug": "encore-clap",
+      "name": "Ráadás taps",
+      "enName": "Encore Clap",
+      "file": "encore-clap-15762.png",
+      "coins": 1
+    },
+    {
+      "id": 11809,
+      "slug": "beating-heart",
+      "name": "Dobogó szív",
+      "enName": "Beating Heart",
+      "file": "beating-heart-11809.png",
+      "coins": 1
+    },
+    {
+      "id": 1473068,
+      "slug": "diva-feathers",
+      "name": "Díva tollak",
+      "enName": "Diva Feathers",
+      "file": "diva-feathers-1473068.png",
+      "coins": 1
+    },
+    {
+      "id": 1298057,
+      "slug": "glow-chant",
+      "name": "Fénylő kántálás",
+      "enName": "Glow Chant",
+      "file": "glow-chant-1298057.png",
+      "coins": 1
+    },
+    {
+      "id": 437639,
+      "slug": "groove-straw",
+      "name": "Groove szívószál",
+      "enName": "Groove Straw",
+      "file": "groove-straw-437639.png",
+      "coins": 1
+    },
+    {
+      "id": 133360,
+      "slug": "pink-cowboy",
+      "name": "Rózsaszín cowboy",
+      "enName": "Pink Cowboy",
+      "file": "pink-cowboy-133360.png",
+      "coins": 1
+    },
+    {
+      "id": 191117,
+      "slug": "office-penguin",
+      "name": "Irodai pingvin",
+      "enName": "Office Penguin",
+      "file": "office-penguin-191117.png",
+      "coins": 1
+    },
+    {
+      "id": 57595,
+      "slug": "sloth-peek",
+      "name": "Kukucskáló lajhár",
+      "enName": "Sloth Peek",
+      "file": "sloth-peek-57595.png",
+      "coins": 1
+    },
+    {
+      "id": 57008,
+      "slug": "clover-hat",
+      "name": "Lóherés kalap",
+      "enName": "Clover Hat",
+      "file": "clover-hat-57008.png",
+      "coins": 1
+    },
+    {
+      "id": 54560,
+      "slug": "superwoman",
+      "name": "Szupernő",
+      "enName": "Superwoman",
+      "file": "superwoman-54560.png",
+      "coins": 1
+    },
+    {
+      "id": 19306,
+      "slug": "cupid-koala",
+      "name": "Ámor koala",
+      "enName": "Cupid Koala",
+      "file": "cupid-koala-19306.png",
+      "coins": 1
+    },
+    {
+      "id": 48221,
+      "slug": "paw-call",
+      "name": "Mancs hívás",
+      "enName": "Paw Call",
+      "file": "paw-call-48221.png",
+      "coins": 1
+    },
+    {
+      "id": 18607,
+      "slug": "city-pop",
+      "name": "Városi pop",
+      "enName": "City Pop",
+      "file": "city-pop-18607.png",
+      "coins": 1
+    },
+    {
+      "id": 18509,
+      "slug": "celebration-hat",
+      "name": "Ünnepi kalap",
+      "enName": "Celebration Hat",
+      "file": "celebration-hat-18509.png",
+      "coins": 1
+    },
+    {
+      "id": 18025,
+      "slug": "music-conductor",
+      "name": "Karmester",
+      "enName": "Music Conductor",
+      "file": "music-conductor-18025.png",
+      "coins": 1
+    },
+    {
+      "id": 17846,
+      "slug": "halloween-fun-hat",
+      "name": "Halloween mókás kalap",
+      "enName": "Halloween Fun Hat",
+      "file": "halloween-fun-hat-17846.png",
+      "coins": 1
+    },
+    {
+      "id": 230709,
+      "slug": "steady-on-the-beam",
+      "name": "Stabilan a gerendán",
+      "enName": "Steady On The Beam",
+      "file": "steady-on-the-beam-230709.png",
+      "coins": 1
+    },
+    {
+      "id": 15193,
+      "slug": "hat-of-joy",
+      "name": "Az öröm kalapja",
+      "enName": "Hat Of Joy",
+      "file": "hat-of-joy-15193.png",
+      "coins": 1
+    },
+    {
+      "id": 15190,
+      "slug": "powerful-mind",
+      "name": "Hatalmas elme",
+      "enName": "Powerful Mind",
+      "file": "powerful-mind-15190.png",
+      "coins": 1
+    },
+    {
+      "id": 5731,
+      "slug": "coral",
+      "name": "Korall",
+      "enName": "Coral",
+      "file": "coral-5731.png",
+      "coins": 1
+    },
+    {
+      "id": 1501083,
+      "slug": "cowboy-groove",
+      "name": "Cowboy ütem",
+      "enName": "Cowboy Groove",
+      "file": "cowboy-groove-1501083.png",
+      "coins": 1
+    },
+    {
+      "id": 1428884,
+      "slug": "island-uke",
+      "name": "Szigeti ukulele",
+      "enName": "Island Uke",
+      "file": "island-uke-1428884.png",
+      "coins": 1
+    },
+    {
+      "id": 1213714,
+      "slug": "fuzzy-drum",
+      "name": "Bolondos dob",
+      "enName": "Fuzzy Drum",
+      "file": "fuzzy-drum-1213714.png",
+      "coins": 1
+    },
+    {
+      "id": 437709,
+      "slug": "key-master",
+      "name": "Billentyűmester",
+      "enName": "Key Master",
+      "file": "key-master-437709.png",
+      "coins": 1
+    },
+    {
+      "id": 17983,
+      "slug": "rose-soundwave",
+      "name": "Rózsa hanghullám",
+      "enName": "Rose Soundwave",
+      "file": "rose-soundwave-17983.png",
+      "coins": 1
+    },
+    {
+      "id": 15663,
+      "slug": "surfing-penguin",
+      "name": "Sörföző pingvin",
+      "enName": "Surfing Penguin",
+      "file": "surfing-penguin-15663.png",
+      "coins": 1
+    },
+    {
+      "id": 15140,
+      "slug": "panda-hug",
+      "name": "Panda ölelés",
+      "enName": "Panda Hug",
+      "file": "panda-hug-15140.png",
+      "coins": 1
+    },
+    {
+      "id": 14886,
+      "slug": "sakura-corgi",
+      "name": "Cseresznyevirág corgi",
+      "enName": "Sakura Corgi",
+      "file": "sakura-corgi-14886.png",
+      "coins": 1
+    },
+    {
+      "id": 8750,
+      "slug": "gold-microphone",
+      "name": "Arany mikrofon",
+      "enName": "Gold Microphone",
+      "file": "gold-microphone-8750.png",
+      "coins": 1
+    },
+    {
+      "id": 8244,
+      "slug": "hands-up",
+      "name": "Kezeket fel",
+      "enName": "Hands Up",
+      "file": "hands-up-8244.png",
+      "coins": 1
+    },
+    {
+      "id": 230707,
+      "slug": "eye-on-the-ball",
+      "name": "Szem a labdán",
+      "enName": "Eye On The Ball",
+      "file": "eye-on-the-ball-230707.png",
+      "coins": 1
+    },
+    {
+      "id": 7168,
+      "slug": "money-gun",
+      "name": "Pénzágyú",
+      "enName": "Money Gun",
+      "file": "money-gun-7168.png",
+      "coins": 1
+    },
+    {
+      "id": 7122,
+      "slug": "gem-gun",
+      "name": "Drágakő fegyver",
+      "enName": "Gem Gun",
+      "file": "gem-gun-7122.png",
+      "coins": 1
+    },
+    {
+      "id": 1428887,
+      "slug": "azure-armor",
+      "name": "Azúrkék páncél",
+      "enName": "Azure Armor",
+      "file": "azure-armor-1428887.png",
+      "coins": 1
+    },
+    {
+      "id": 1544496,
+      "slug": "corgi-lifeguard",
+      "name": "Corgi vízimentő",
+      "enName": "Corgi Lifeguard",
+      "file": "corgi-lifeguard-1544496.png",
+      "coins": 1
+    },
+    {
+      "id": 1298065,
+      "slug": "cosmic-dj",
+      "name": "Kozmikus DJ",
+      "enName": "Cosmic Dj",
+      "file": "cosmic-dj-1298065.png",
+      "coins": 1
+    },
+    {
+      "id": 842710,
+      "slug": "honey-strummer",
+      "name": "Mézes pengető",
+      "enName": "Honey Strummer",
+      "file": "honey-strummer-842710.png",
+      "coins": 1
+    },
+    {
+      "id": 437689,
+      "slug": "drum-genius",
+      "name": "Dobzseni",
+      "enName": "Drum Genius",
+      "file": "drum-genius-437689.png",
+      "coins": 1
+    },
+    {
+      "id": 166581,
+      "slug": "sound-spell",
+      "name": "Hangvarázs",
+      "enName": "Sound Spell",
+      "file": "sound-spell-166581.png",
+      "coins": 1
+    },
+    {
+      "id": 131887,
+      "slug": "match-master",
+      "name": "Párbaj mester",
+      "enName": "Match Master",
+      "file": "match-master-131887.png",
+      "coins": 1
+    },
+    {
+      "id": 57011,
+      "slug": "starry-fluff",
+      "name": "Csillagos pihe",
+      "enName": "Starry Fluff",
+      "file": "starry-fluff-57011.png",
+      "coins": 1
+    },
+    {
+      "id": 60553,
+      "slug": "roo-mother",
+      "name": "Kenguru anya",
+      "enName": "Roo Mother",
+      "file": "roo-mother-60553.png",
+      "coins": 1
+    },
+    {
+      "id": 139584,
+      "slug": "drum-pop",
+      "name": "Dob pop",
+      "enName": "Drum Pop",
+      "file": "drum-pop-139584.png",
+      "coins": 1
+    },
+    {
+      "id": 118928,
+      "slug": "lost-in-your-music",
+      "name": "Elveszve a zenédben",
+      "enName": "Lost In Your Music",
+      "file": "lost-in-your-music-118928.png",
+      "coins": 1
+    },
+    {
+      "id": 19307,
+      "slug": "heart-guitar",
+      "name": "Szív gitár",
+      "enName": "Heart Guitar",
+      "file": "heart-guitar-19307.png",
+      "coins": 1
+    },
+    {
+      "id": 18508,
+      "slug": "mystery-box",
+      "name": "Rejtélydoboz",
+      "enName": "Mystery Box",
+      "file": "mystery-box-18508.png",
+      "coins": 1
+    },
+    {
+      "id": 18320,
+      "slug": "puyo-shower",
+      "name": "Puyo zápor",
+      "enName": "Puyo Shower",
+      "file": "puyo-shower-18320.png",
+      "coins": 1
+    },
+    {
+      "id": 18232,
+      "slug": "cozy-xmas-set",
+      "name": "Hangulatos karácsonyi szett",
+      "enName": "Cozy Xmas Set",
+      "file": "cozy-xmas-set-18232.png",
+      "coins": 1
+    },
+    {
+      "id": 17738,
+      "slug": "halloween-ghost",
+      "name": "Halloween szellem",
+      "enName": "Halloween Ghost",
+      "file": "halloween-ghost-17738.png",
+      "coins": 1
+    },
+    {
+      "id": 17050,
+      "slug": "prince",
+      "name": "Herceg",
+      "enName": "Prince",
+      "file": "prince-17050.png",
+      "coins": 1
+    },
+    {
+      "id": 16637,
+      "slug": "bunny-crown",
+      "name": "Nyuszikorona",
+      "enName": "Bunny Crown",
+      "file": "bunny-crown-16637.png",
+      "coins": 1
+    },
+    {
+      "id": 16071,
+      "slug": "flower-show",
+      "name": "Virágshow",
+      "enName": "Flower Show",
+      "file": "flower-show-16071.png",
+      "coins": 1
+    },
+    {
+      "id": 14114,
+      "slug": "xxxl-flowers",
+      "name": "XXXL virágok",
+      "enName": "Xxxl Flowers",
+      "file": "xxxl-flowers-14114.png",
+      "coins": 1
+    },
+    {
+      "id": 13072,
+      "slug": "dragon-crown",
+      "name": "Sárkánykorona",
+      "enName": "Dragon Crown",
+      "file": "dragon-crown-13072.png",
+      "coins": 1
+    },
+    {
+      "id": 12160,
+      "slug": "couch-potato",
+      "name": "Kanapészörfös",
+      "enName": "Couch Potato",
+      "file": "couch-potato-12160.png",
+      "coins": 1
+    },
+    {
+      "id": 11671,
+      "slug": "manifesting",
+      "name": "Manifesztálás",
+      "enName": "Manifesting",
+      "file": "manifesting-11671.png",
+      "coins": 1
+    },
+    {
+      "id": 11583,
+      "slug": "dj-glasses",
+      "name": "DJ szemüveg",
+      "enName": "Dj Glasses",
+      "file": "dj-glasses-11583.png",
+      "coins": 1
+    },
+    {
+      "id": 10347,
+      "slug": "big-potato",
+      "name": "Óriás krumpli",
+      "enName": "Big Potato",
+      "file": "big-potato-10347.png",
+      "coins": 1
+    },
+    {
+      "id": 10667,
+      "slug": "vr-goggles",
+      "name": "VR szemüveg",
+      "enName": "Vr Goggles",
+      "file": "vr-goggles-10667.png",
+      "coins": 1
+    },
+    {
+      "id": 9948,
+      "slug": "you-re-amazing",
+      "name": "Lenyűgöző vagy",
+      "enName": "You're Amazing",
+      "file": "you-re-amazing-9948.png",
+      "coins": 1
+    },
+    {
+      "id": 8892,
+      "slug": "dream-team",
+      "name": "Álomcsapat",
+      "enName": "Dream Team",
+      "file": "dream-team-8892.png",
+      "coins": 1
+    },
+    {
+      "id": 7985,
+      "slug": "lion-s-mane",
+      "name": "Oroszlánsörény",
+      "enName": "Lion's Mane",
+      "file": "lion-s-mane-7985.png",
+      "coins": 1
+    },
+    {
+      "id": 8648,
+      "slug": "window-basket",
+      "name": "Ablakos kosár",
+      "enName": "Window Basket",
+      "file": "window-basket-8648.png",
+      "coins": 1
+    },
+    {
+      "id": 5712,
+      "slug": "trophy",
+      "name": "Trófea",
+      "enName": "Trophy",
+      "file": "trophy-5712.png",
+      "coins": 1
+    },
+    {
+      "id": 17213,
+      "slug": "autumn-leaves",
+      "name": "Őszi falevelek",
+      "enName": "Autumn Leaves",
+      "file": "autumn-leaves-17213.png",
+      "coins": 1
+    },
+    {
+      "id": 946648,
+      "slug": "heartbeats",
+      "name": "Szívverések",
+      "enName": "Heartbeats",
+      "file": "heartbeats-946648.png",
+      "coins": 1
+    },
+    {
+      "id": 16694,
+      "slug": "xxxl-flowers",
+      "name": "XXXL virágok",
+      "enName": "Xxxl Flowers",
+      "file": "xxxl-flowers-16694.png",
+      "coins": 1
+    },
+    {
+      "id": 1347189,
+      "slug": "mermaid",
+      "name": "Sellő",
+      "enName": "Mermaid",
+      "file": "mermaid-1347189.png",
+      "coins": 1
+    },
+    {
+      "id": 59882,
+      "slug": "shell-of-a-warrior",
+      "name": "Harcos páncél",
+      "enName": "Shell Of A Warrior",
+      "file": "shell-of-a-warrior-59882.png",
+      "coins": 1
+    },
+    {
+      "id": 14883,
+      "slug": "xxxl-flowers",
+      "name": "XXXL virágok",
+      "enName": "Xxxl Flowers",
+      "file": "xxxl-flowers-14883.png",
+      "coins": 1
+    },
+    {
+      "id": 1374223,
+      "slug": "do-not-blow",
+      "name": "Ne fújd el",
+      "enName": "Do Not Blow",
+      "file": "do-not-blow-1374223.png",
+      "coins": 1
+    },
+    {
+      "id": 1462843,
+      "slug": "chubby-hamster",
+      "name": "Pufók hörcsög",
+      "enName": "Chubby Hamster",
+      "file": "chubby-hamster-1462843.png",
+      "coins": 1
+    },
+    {
+      "id": 15064,
+      "slug": "racing-helmet",
+      "name": "Versenysisak",
+      "enName": "Racing Helmet",
+      "file": "racing-helmet-15064.png",
+      "coins": 1
+    },
+    {
+      "id": 9623,
+      "slug": "mic-drop",
+      "name": "Mikrofon leejtés",
+      "enName": "Mic Drop",
+      "file": "mic-drop-9623.png",
+      "coins": 1
+    },
+    {
+      "id": 1462722,
+      "slug": "spark-ring-earth",
+      "name": "Szikragyűrű a Földön",
+      "enName": "Spark Ring Earth",
+      "file": "spark-ring-earth-1462722.png",
+      "coins": 1
+    },
+    {
+      "id": 16897,
+      "slug": "magic-prop",
+      "name": "Varázskellék",
+      "enName": "Magic Prop",
+      "file": "magic-prop-16897.png",
+      "coins": 1
+    },
+    {
+      "id": 56590,
+      "slug": "prairie-diny",
+      "name": "Préri Diny",
+      "enName": "Prairie Diny",
+      "file": "prairie-diny-56590.png",
+      "coins": 1
+    },
+    {
+      "id": 56591,
+      "slug": "prairie-tom",
+      "name": "Préri Tom",
+      "enName": "Prairie Tom",
+      "file": "prairie-tom-56591.png",
+      "coins": 1
+    },
+    {
+      "id": 56592,
+      "slug": "prairie-blitzy",
+      "name": "Préri Blitzy",
+      "enName": "Prairie Blitzy",
+      "file": "prairie-blitzy-56592.png",
+      "coins": 1
+    },
+    {
+      "id": 56593,
+      "slug": "prairie-cooper",
+      "name": "Préri Cooper",
+      "enName": "Prairie Cooper",
+      "file": "prairie-cooper-56593.png",
+      "coins": 1
+    },
+    {
+      "id": 56594,
+      "slug": "jungle-diny",
+      "name": "Dzsungel Diny",
+      "enName": "Jungle Diny",
+      "file": "jungle-diny-56594.png",
+      "coins": 1
+    },
+    {
+      "id": 56595,
+      "slug": "jungle-tom",
+      "name": "Dzsungel Tom",
+      "enName": "Jungle Tom",
+      "file": "jungle-tom-56595.png",
+      "coins": 1
+    },
+    {
+      "id": 56596,
+      "slug": "jungle-blitzy",
+      "name": "Dzsungel Blitzy",
+      "enName": "Jungle Blitzy",
+      "file": "jungle-blitzy-56596.png",
+      "coins": 1
+    },
+    {
+      "id": 56597,
+      "slug": "jungle-cooper",
+      "name": "Dzsungel Cooper",
+      "enName": "Jungle Cooper",
+      "file": "jungle-cooper-56597.png",
+      "coins": 1
+    },
+    {
+      "id": 59320,
+      "slug": "mystery-box",
+      "name": "Rejtélydoboz",
+      "enName": "Mystery Box",
+      "file": "mystery-box-59320.png",
+      "coins": 1
+    },
+    {
+      "id": 638006,
+      "slug": "out-pops-jollie",
+      "name": "Bukkan elő Jollie",
+      "enName": "Out Pops Jollie",
+      "file": "out-pops-jollie-638006.png",
+      "coins": 1
+    },
+    {
+      "id": 1354590,
+      "slug": "iron-anchor",
+      "name": "Vas horgony",
+      "enName": "Iron Anchor",
+      "file": "iron-anchor-1354590.png",
+      "coins": 1
+    },
+    {
+      "id": 1429011,
+      "slug": "monster-box",
+      "name": "Szörnydoboz",
+      "enName": "Monster Box",
+      "file": "monster-box-1429011.png",
+      "coins": 1
+    },
+    {
+      "id": 1499233,
+      "slug": "twinkle-says-hi",
+      "name": "Twinkle köszön",
+      "enName": "Twinkle Says Hi",
+      "file": "twinkle-says-hi-1499233.png",
+      "coins": 1
+    },
+    {
+      "id": 17947,
+      "slug": "bubbly-kiss",
+      "name": "Pehelycsók",
+      "enName": "Bubbly Kiss",
+      "file": "bubbly-kiss-17947.png",
+      "coins": 1
+    },
+    {
+      "id": 58238,
+      "slug": "drum-hamster",
+      "name": "Doboló hörcsög",
+      "enName": "Drum Hamster",
+      "file": "drum-hamster-58238.png",
+      "coins": 1
+    },
+    {
+      "id": 57593,
+      "slug": "hive-escape",
+      "name": "Kaptár szökés",
+      "enName": "Hive Escape",
+      "file": "hive-escape-57593.png",
+      "coins": 1
+    },
+    {
+      "id": 17825,
+      "slug": "money-magnet",
+      "name": "Pénzmágnes",
+      "enName": "Money Magnet",
+      "file": "money-magnet-17825.png",
+      "coins": 1
+    },
+    {
+      "id": 739764,
+      "slug": "purrfect-pitch",
+      "name": "Doromboló hang",
+      "enName": "Purrfect Pitch",
+      "file": "purrfect-pitch-739764.png",
+      "coins": 1
+    },
+    {
+      "id": 8264,
+      "slug": "happy-weekend",
+      "name": "Boldog hétvégét",
+      "enName": "Happy Weekend",
+      "file": "happy-weekend-8264.png",
+      "coins": 1
+    },
+    {
+      "id": 1377046,
+      "slug": "fruit-box",
+      "name": "Gyümölcsösláda",
+      "enName": "Fruit Box",
+      "file": "fruit-box-1377046.png",
+      "coins": 1
+    },
+    {
+      "id": 62487,
+      "slug": "soccer-holo",
+      "name": "Foci hologram",
+      "enName": "Soccer Holo",
+      "file": "soccer-holo-62487.png",
+      "coins": 1
+    },
+    {
+      "id": 1342934,
+      "slug": "sakura-flute",
+      "name": "Sakura fuvola",
+      "enName": "Sakura Flute",
+      "file": "sakura-flute-1342934.png",
+      "coins": 1
+    },
+    {
+      "id": 166576,
+      "slug": "sakura-style-dj",
+      "name": "Sakura stílusú DJ",
+      "enName": "Sakura Style Dj",
+      "file": "sakura-style-dj-166576.png",
+      "coins": 1
+    },
+    {
+      "id": 16672,
+      "slug": "join-butterflies",
+      "name": "Csatlakozz a pillangókhoz",
+      "enName": "Join Butterflies",
+      "file": "join-butterflies-16672.png",
+      "coins": 1
+    },
+    {
+      "id": 58235,
+      "slug": "seahorse-pop",
+      "name": "Csikóhal pukkanás",
+      "enName": "Seahorse Pop",
+      "file": "seahorse-pop-58235.png",
+      "coins": 1
+    },
+    {
+      "id": 5897,
+      "slug": "swan",
+      "name": "Hattyú",
+      "enName": "Swan",
+      "file": "swan-5897.png",
+      "coins": 1
+    },
+    {
+      "id": 657024,
+      "slug": "sax-appeal",
+      "name": "Szaxi sárm",
+      "enName": "Sax Appeal",
+      "file": "sax-appeal-657024.png",
+      "coins": 1
+    },
+    {
+      "id": 14381,
+      "slug": "colorful-wings",
+      "name": "Színes szárnyak",
+      "enName": "Colorful Wings",
+      "file": "colorful-wings-14381.png",
+      "coins": 1
+    },
+    {
+      "id": 1322359,
+      "slug": "cafe-racer",
+      "name": "Cafe Racer",
+      "enName": "Cafe Racer",
+      "file": "cafe-racer-1322359.png",
+      "coins": 1
+    },
+    {
+      "id": 1402975,
+      "slug": "which-bro",
+      "name": "Melyik tesó?",
+      "enName": "Which Bro",
+      "file": "which-bro-1402975.png",
+      "coins": 1
+    },
+    {
+      "id": 118817,
+      "slug": "epic-pianist",
+      "name": "Epikus zongorista",
+      "enName": "Epic Pianist",
+      "file": "epic-pianist-118817.png",
+      "coins": 1
+    },
+    {
+      "id": 1137707,
+      "slug": "stage-wiggle",
+      "name": "Színpadi ringatózás",
+      "enName": "Stage Wiggle",
+      "file": "stage-wiggle-1137707.png",
+      "coins": 1
+    },
+    {
+      "id": 5978,
+      "slug": "train",
+      "name": "Vonat",
+      "enName": "Train",
+      "file": "train-5978.png",
+      "coins": 1
+    },
+    {
+      "id": 440687,
+      "slug": "kindom-of-night",
+      "name": "Az éjszaka királysága",
+      "enName": "Kindom Of Night",
+      "file": "kindom-of-night-440687.png",
+      "coins": 1
+    },
+    {
+      "id": 1143819,
+      "slug": "box-of-destiny",
+      "name": "A végzet doboza",
+      "enName": "Box Of Destiny",
+      "file": "box-of-destiny-1143819.png",
+      "coins": 1
+    },
+    {
+      "id": 985636,
+      "slug": "funky-hatter",
+      "name": "Funky kalapos",
+      "enName": "Funky Hatter",
+      "file": "funky-hatter-985636.png",
+      "coins": 1
+    },
+    {
+      "id": 15629,
+      "slug": "medium-fandom",
+      "name": "Közepes rajongótábor",
+      "enName": "Medium Fandom",
+      "file": "medium-fandom-15629.png",
+      "coins": 1
+    },
+    {
+      "id": 223804,
+      "slug": "divine-flame",
+      "name": "Isteni láng",
+      "enName": "Divine Flame",
+      "file": "divine-flame-223804.png",
+      "coins": 1
+    },
+    {
+      "id": 14770,
+      "slug": "flamingo-floaty",
+      "name": "Flamingó úszógumi",
+      "enName": "Flamingo Floaty",
+      "file": "flamingo-floaty-14770.png",
+      "coins": 1
+    },
+    {
+      "id": 17804,
+      "slug": "snowfall",
+      "name": "Hóesés",
+      "enName": "Snowfall",
+      "file": "snowfall-17804.png",
+      "coins": 1
+    },
+    {
+      "id": 6233,
+      "slug": "travel-with-you",
+      "name": "Utazom veled",
+      "enName": "Travel With You",
+      "file": "travel-with-you-6233.png",
+      "coins": 1
+    },
+    {
+      "id": 9717,
+      "slug": "lucky-airdrop-box",
+      "name": "Szerencse légdoboz",
+      "enName": "Lucky Airdrop Box",
+      "file": "lucky-airdrop-box-9717.png",
+      "coins": 1
+    },
+    {
+      "id": 16749,
+      "slug": "grand-show",
+      "name": "Nagy show",
+      "enName": "Grand Show",
+      "file": "grand-show-16749.png",
+      "coins": 1
+    },
+    {
+      "id": 1447278,
+      "slug": "grand-show",
+      "name": "Nagy show",
+      "enName": "Grand Show",
+      "file": "grand-show-1447278.png",
+      "coins": 1
+    },
+    {
+      "id": 9138,
+      "slug": "trending-figure",
+      "name": "Felkapott figura",
+      "enName": "Trending Figure",
+      "file": "trending-figure-9138.png",
+      "coins": 1
+    },
+    {
+      "id": 11046,
+      "slug": "galaxy",
+      "name": "Galaxis",
+      "enName": "Galaxy",
+      "file": "galaxy-11046.png",
+      "coins": 1
+    },
+    {
+      "id": 7123,
+      "slug": "shiny-air-balloon",
+      "name": "Csillogó hőlégballon",
+      "enName": "Shiny Air Balloon",
+      "file": "shiny-air-balloon-7123.png",
+      "coins": 1
+    },
+    {
+      "id": 1346458,
+      "slug": "worship-me",
+      "name": "Imádj engem",
+      "enName": "Worship Me",
+      "file": "worship-me-1346458.png",
+      "coins": 1
+    },
+    {
+      "id": 973086,
+      "slug": "iron-rod",
+      "name": "Vasbot",
+      "enName": "Iron Rod",
+      "file": "iron-rod-973086.png",
+      "coins": 1
+    },
+    {
+      "id": 15510,
+      "slug": "picnic-basket",
+      "name": "Piknikkosár",
+      "enName": "Picnic Basket",
+      "file": "picnic-basket-15510.png",
+      "coins": 1
+    },
+    {
+      "id": 14399,
+      "slug": "flamingo-groove",
+      "name": "Flamingó ütem",
+      "enName": "Flamingo Groove",
+      "file": "flamingo-groove-14399.png",
+      "coins": 1
+    },
+    {
+      "id": 14397,
+      "slug": "fairy-wings",
+      "name": "Tündérszárnyak",
+      "enName": "Fairy Wings",
+      "file": "fairy-wings-14397.png",
+      "coins": 1
+    },
+    {
+      "id": 13171,
+      "slug": "feather-flock",
+      "name": "Tollraj",
+      "enName": "Feather Flock",
+      "file": "feather-flock-13171.png",
+      "coins": 1
+    },
+    {
+      "id": 9498,
+      "slug": "blooming-ribbons",
+      "name": "Virágzó szalagok",
+      "enName": "Blooming Ribbons",
+      "file": "blooming-ribbons-9498.png",
+      "coins": 1
+    },
+    {
+      "id": 9521,
+      "slug": "dinosaur",
+      "name": "Dinoszaurusz",
+      "enName": "Dinosaur",
+      "file": "dinosaur-9521.png",
+      "coins": 1
+    },
+    {
+      "id": 8972,
+      "slug": "glowing-jellyfish",
+      "name": "Fénylő medúza",
+      "enName": "Glowing Jellyfish",
+      "file": "glowing-jellyfish-8972.png",
+      "coins": 1
+    },
+    {
+      "id": 7871,
+      "slug": "drums",
+      "name": "Dobok",
+      "enName": "Drums",
+      "file": "drums-7871.png",
+      "coins": 1
+    },
+    {
+      "id": 6842,
+      "slug": "gerry-the-giraffe",
+      "name": "Gerry, a zsiráf",
+      "enName": "Gerry The Giraffe",
+      "file": "gerry-the-giraffe-6842.png",
+      "coins": 1
+    },
+    {
+      "id": 12277,
+      "slug": "silver-sports-car",
+      "name": "Ezüst sportautó",
+      "enName": "Silver Sports Car",
+      "file": "silver-sports-car-12277.png",
+      "coins": 1
+    },
+    {
+      "id": 5680,
+      "slug": "disco-ball",
+      "name": "Diszkógömb",
+      "enName": "Disco Ball",
+      "file": "disco-ball-5680.png",
+      "coins": 1
+    },
+    {
+      "id": 11491,
+      "slug": "giraffe",
+      "name": "Zsiráf",
+      "enName": "Giraffe",
+      "file": "giraffe-11491.png",
+      "coins": 1
+    },
+    {
+      "id": 56599,
+      "slug": "firepit-tom",
+      "name": "Tábortűz Tom",
+      "enName": "Firepit Tom",
+      "file": "firepit-tom-56599.png",
+      "coins": 1
+    },
+    {
+      "id": 56598,
+      "slug": "firepit-diny",
+      "name": "Tábortűz Diny",
+      "enName": "Firepit Diny",
+      "file": "firepit-diny-56598.png",
+      "coins": 1
+    },
+    {
+      "id": 7882,
+      "slug": "drums",
+      "name": "Dobok",
+      "enName": "Drums",
+      "file": "drums-7882.png",
+      "coins": 1
+    },
+    {
+      "id": 56600,
+      "slug": "firepit-blitzy",
+      "name": "Tábortűz Blitzy",
+      "enName": "Firepit Blitzy",
+      "file": "firepit-blitzy-56600.png",
+      "coins": 1
+    },
+    {
+      "id": 56602,
+      "slug": "desert-diny",
+      "name": "Sivatagi Diny",
+      "enName": "Desert Diny",
+      "file": "desert-diny-56602.png",
+      "coins": 1
+    },
+    {
+      "id": 56601,
+      "slug": "firepit-cooper",
+      "name": "Tábortűz Cooper",
+      "enName": "Firepit Cooper",
+      "file": "firepit-cooper-56601.png",
+      "coins": 1
+    },
+    {
+      "id": 56603,
+      "slug": "desert-tom",
+      "name": "Sivatagi Tom",
+      "enName": "Desert Tom",
+      "file": "desert-tom-56603.png",
+      "coins": 1
+    },
+    {
+      "id": 56604,
+      "slug": "desert-blitzy",
+      "name": "Sivatagi Blitzy",
+      "enName": "Desert Blitzy",
+      "file": "desert-blitzy-56604.png",
+      "coins": 1
+    },
+    {
+      "id": 56605,
+      "slug": "desert-cooper",
+      "name": "Sivatagi Cooper",
+      "enName": "Desert Cooper",
+      "file": "desert-cooper-56605.png",
+      "coins": 1
+    },
+    {
+      "id": 56606,
+      "slug": "tundra-diny",
+      "name": "Tundra Diny",
+      "enName": "Tundra Diny",
+      "file": "tundra-diny-56606.png",
+      "coins": 1
+    },
+    {
+      "id": 56607,
+      "slug": "tundra-tom",
+      "name": "Tundra Tom",
+      "enName": "Tundra Tom",
+      "file": "tundra-tom-56607.png",
+      "coins": 1
+    },
+    {
+      "id": 56608,
+      "slug": "tundra-blitzy",
+      "name": "Tundra Blitzy",
+      "enName": "Tundra Blitzy",
+      "file": "tundra-blitzy-56608.png",
+      "coins": 1
+    },
+    {
+      "id": 56609,
+      "slug": "tundra-cooper",
+      "name": "Tundra Cooper",
+      "enName": "Tundra Cooper",
+      "file": "tundra-cooper-56609.png",
+      "coins": 1
+    },
+    {
+      "id": 59321,
+      "slug": "magic-potion",
+      "name": "Varázsital",
+      "enName": "Magic Potion",
+      "file": "magic-potion-59321.png",
+      "coins": 1
+    },
+    {
+      "id": 1514426,
+      "slug": "gorgeous-galaxy",
+      "name": "Csodás galaxis",
+      "enName": "Gorgeous Galaxy",
+      "file": "gorgeous-galaxy-1514426.png",
+      "coins": 1
+    },
+    {
+      "id": 17948,
+      "slug": "joy-floats",
+      "name": "Lebegő öröm",
+      "enName": "Joy Floats",
+      "file": "joy-floats-17948.png",
+      "coins": 1
+    },
+    {
+      "id": 13302,
+      "slug": "sparkle-dance",
+      "name": "Csillámtánc",
+      "enName": "Sparkle Dance",
+      "file": "sparkle-dance-13302.png",
+      "coins": 1
+    },
+    {
+      "id": 17950,
+      "slug": "candy-puffs",
+      "name": "Cukorka pufik",
+      "enName": "Candy Puffs",
+      "file": "candy-puffs-17950.png",
+      "coins": 1
+    },
+    {
+      "id": 1377045,
+      "slug": "pumpkin-carriage",
+      "name": "Tök hintó",
+      "enName": "Pumpkin Carriage",
+      "file": "pumpkin-carriage-1377045.png",
+      "coins": 1
+    },
+    {
+      "id": 6090,
+      "slug": "fireworks",
+      "name": "Tűzijáték",
+      "enName": "Fireworks",
+      "file": "fireworks-6090.png",
+      "coins": 1
+    },
+    {
+      "id": 7963,
+      "slug": "diamond-tree",
+      "name": "Gyémántfa",
+      "enName": "Diamond Tree",
+      "file": "diamond-tree-7963.png",
+      "coins": 1
+    },
+    {
+      "id": 14057,
+      "slug": "golden-stars",
+      "name": "Arany csillagok",
+      "enName": "Golden Stars",
+      "file": "golden-stars-14057.png",
+      "coins": 1
+    },
+    {
+      "id": 17852,
+      "slug": "exclusive-spark",
+      "name": "Exkluzív szikra",
+      "enName": "Exclusive Spark",
+      "file": "exclusive-spark-17852.png",
+      "coins": 1
+    },
+    {
+      "id": 437679,
+      "slug": "bunny-dj",
+      "name": "Nyuszi DJ",
+      "enName": "Bunny Dj",
+      "file": "bunny-dj-437679.png",
+      "coins": 1
+    },
+    {
+      "id": 13263,
+      "slug": "umbrella-of-love",
+      "name": "A szerelem esernyője",
+      "enName": "Umbrella Of Love",
+      "file": "umbrella-of-love-13263.png",
+      "coins": 1
+    },
+    {
+      "id": 8964,
+      "slug": "gaming-chair",
+      "name": "Gamer szék",
+      "enName": "Gaming Chair",
+      "file": "gaming-chair-8964.png",
+      "coins": 1
+    },
+    {
+      "id": 1296816,
+      "slug": "halloween-drink",
+      "name": "Halloween ital",
+      "enName": "Halloween Drink",
+      "file": "halloween-drink-1296816.png",
+      "coins": 1
+    },
+    {
+      "id": 13032,
+      "slug": "autumn-picnic",
+      "name": "Őszi piknik",
+      "enName": "Autumn Picnic",
+      "file": "autumn-picnic-13032.png",
+      "coins": 1
+    },
+    {
+      "id": 14398,
+      "slug": "vibrant-stage",
+      "name": "Életteli színpad",
+      "enName": "Vibrant Stage",
+      "file": "vibrant-stage-14398.png",
+      "coins": 1
+    },
+    {
+      "id": 52616,
+      "slug": "party-laser",
+      "name": "Buli lézer",
+      "enName": "Party Laser",
+      "file": "party-laser-52616.png",
+      "coins": 1
+    },
+    {
+      "id": 9588,
+      "slug": "moonlight-flower",
+      "name": "Holdfényvirág",
+      "enName": "Moonlight Flower",
+      "file": "moonlight-flower-9588.png",
+      "coins": 1
+    },
+    {
+      "id": 59883,
+      "slug": "ignition-check",
+      "name": "Gyújtásellenőrzés",
+      "enName": "Ignition Check",
+      "file": "ignition-check-59883.png",
+      "coins": 1
+    },
+    {
+      "id": 52617,
+      "slug": "wild-mic",
+      "name": "Vad mikrofon",
+      "enName": "Wild Mic",
+      "file": "wild-mic-52617.png",
+      "coins": 1
+    },
+    {
+      "id": 14210,
+      "slug": "galaxy-globe",
+      "name": "Galaxis gömb",
+      "enName": "Galaxy Globe",
+      "file": "galaxy-globe-14210.png",
+      "coins": 1
+    },
+    {
+      "id": 14744,
+      "slug": "space-cat",
+      "name": "Űrmacska",
+      "enName": "Space Cat",
+      "file": "space-cat-14744.png",
+      "coins": 1
+    },
+    {
+      "id": 15065,
+      "slug": "racing-debut",
+      "name": "Verseny debütálás",
+      "enName": "Racing Debut",
+      "file": "racing-debut-15065.png",
+      "coins": 1
+    },
+    {
+      "id": 10991,
+      "slug": "potato-floating",
+      "name": "Lebegő krumpli",
+      "enName": "Potato Floating",
+      "file": "potato-floating-10991.png",
+      "coins": 1
+    },
+    {
+      "id": 11584,
+      "slug": "under-control",
+      "name": "Irányítás alatt",
+      "enName": "Under Control",
+      "file": "under-control-11584.png",
+      "coins": 1
+    },
+    {
+      "id": 10886,
+      "slug": "potato-eating-spaghetti",
+      "name": "Spagettiző krumpli",
+      "enName": "Potato Eating Spaghetti",
+      "file": "potato-eating-spaghetti-10886.png",
+      "coins": 1
+    },
+    {
+      "id": 10668,
+      "slug": "future-encounter",
+      "name": "Jövőbeli találkozás",
+      "enName": "Future Encounter",
+      "file": "future-encounter-10668.png",
+      "coins": 1
+    },
+    {
+      "id": 9909,
+      "slug": "greeting-card",
+      "name": "Üdvözlőkártya",
+      "enName": "Greeting Card",
+      "file": "greeting-card-9909.png",
+      "coins": 1
+    },
+    {
+      "id": 9824,
+      "slug": "lover-s-lock",
+      "name": "Szerelmesek lakatja",
+      "enName": "Lover's Lock",
+      "file": "lover-s-lock-9824.png",
+      "coins": 1
+    },
+    {
+      "id": 9043,
+      "slug": "pim-bear",
+      "name": "Pim maci",
+      "enName": "Pim Bear",
+      "file": "pim-bear-9043.png",
+      "coins": 1
+    },
+    {
+      "id": 7467,
+      "slug": "chasing-the-dream",
+      "name": "Álmok hajszolása",
+      "enName": "Chasing The Dream",
+      "file": "chasing-the-dream-7467.png",
+      "coins": 1
+    },
+    {
+      "id": 7367,
+      "slug": "diamond-ring",
+      "name": "Gyémántgyűrű",
+      "enName": "Diamond Ring",
+      "file": "diamond-ring-7367.png",
+      "coins": 1
+    },
+    {
+      "id": 12852,
+      "slug": "level-ship",
+      "name": "Szintlépő hajó",
+      "enName": "Level Ship",
+      "file": "level-ship-12852.png",
+      "coins": 1
+    },
+    {
+      "id": 18299,
+      "slug": "viking-hammer",
+      "name": "Viking kalapács",
+      "enName": "Viking Hammer",
+      "file": "viking-hammer-18299.png",
+      "coins": 1
+    },
+    {
+      "id": 16282,
+      "slug": "viking-hammer",
+      "name": "Viking kalapács",
+      "enName": "Viking Hammer",
+      "file": "viking-hammer-16282.png",
+      "coins": 1
+    },
+    {
+      "id": 1374227,
+      "slug": "anybody-home",
+      "name": "Van otthon valaki?",
+      "enName": "Anybody Home",
+      "file": "anybody-home-1374227.png",
+      "coins": 1
+    },
+    {
+      "id": 11109,
+      "slug": "ewc-trophy",
+      "name": "EWC trófea",
+      "enName": "Ewc Trophy",
+      "file": "ewc-trophy-11109.png",
+      "coins": 1
+    },
+    {
+      "id": 17949,
+      "slug": "you-re-so-fly",
+      "name": "Nagyon menő vagy",
+      "enName": "You're So Fly",
+      "file": "you-re-so-fly-17949.png",
+      "coins": 1
+    },
+    {
+      "id": 17951,
+      "slug": "astrobear",
+      "name": "Űrmedve",
+      "enName": "Astrobear",
+      "file": "astrobear-17951.png",
+      "coins": 1
+    },
+    {
+      "id": 1165294,
+      "slug": "shooting-stars",
+      "name": "Hullócsillagok",
+      "enName": "Shooting Stars",
+      "file": "shooting-stars-1165294.png",
+      "coins": 1
+    },
+    {
+      "id": 10382,
+      "slug": "shooting-stars",
+      "name": "Hullócsillagok",
+      "enName": "Shooting Stars",
+      "file": "shooting-stars-10382.png",
+      "coins": 1
+    },
+    {
+      "id": 223562,
+      "slug": "penlight",
+      "name": "Fényrúd",
+      "enName": "Penlight",
+      "file": "penlight-223562.png",
+      "coins": 1
+    },
+    {
+      "id": 1444188,
+      "slug": "fest-dancer",
+      "name": "Feszt táncos",
+      "enName": "Fest Dancer",
+      "file": "fest-dancer-1444188.png",
+      "coins": 1
+    },
+    {
+      "id": 1444186,
+      "slug": "fest-musician",
+      "name": "Feszt zenész",
+      "enName": "Fest Musician",
+      "file": "fest-musician-1444186.png",
+      "coins": 1
+    },
+    {
+      "id": 14658,
+      "slug": "blooming-heart",
+      "name": "Virágzó szív",
+      "enName": "Blooming Heart",
+      "file": "blooming-heart-14658.png",
+      "coins": 1
+    },
+    {
+      "id": 9457,
+      "slug": "asmr-starter-kit",
+      "name": "ASMR kezdőcsomag",
+      "enName": "Asmr Starter Kit",
+      "file": "asmr-starter-kit-9457.png",
+      "coins": 1
+    },
+    {
+      "id": 657042,
+      "slug": "hug-it-better",
+      "name": "Öleléssel jobb",
+      "enName": "Hug It Better",
+      "file": "hug-it-better-657042.png",
+      "coins": 1
+    },
+    {
+      "id": 7879,
+      "slug": "center-stage",
+      "name": "Középpontban",
+      "enName": "Center Stage",
+      "file": "center-stage-7879.png",
+      "coins": 1
+    },
+    {
+      "id": 8245,
+      "slug": "here-we-go",
+      "name": "Na, kezdjük",
+      "enName": "Here We Go",
+      "file": "here-we-go-8245.png",
+      "coins": 1
+    },
+    {
+      "id": 8277,
+      "slug": "love-drop",
+      "name": "Szerelemcsepp",
+      "enName": "Love Drop",
+      "file": "love-drop-8277.png",
+      "coins": 1
+    },
+    {
+      "id": 105795,
+      "slug": "freestyle",
+      "name": "Freestyle",
+      "enName": "Freestyle",
+      "file": "freestyle-105795.png",
+      "coins": 1
+    },
+    {
+      "id": 16670,
+      "slug": "fox-legend",
+      "name": "Róka legenda",
+      "enName": "Fox Legend",
+      "file": "fox-legend-16670.png",
+      "coins": 1
+    },
+    {
+      "id": 10407,
+      "slug": "watch-out",
+      "name": "Vigyázz",
+      "enName": "Watch Out",
+      "file": "watch-out-10407.png",
+      "coins": 1
+    },
+    {
+      "id": 1501078,
+      "slug": "rose-busker",
+      "name": "Rózsás utcazenész",
+      "enName": "Rose Busker",
+      "file": "rose-busker-1501078.png",
+      "coins": 1
+    },
+    {
+      "id": 11079,
+      "slug": "beach-cabin",
+      "name": "Tengerparti kabin",
+      "enName": "Beach Cabin",
+      "file": "beach-cabin-11079.png",
+      "coins": 1
+    },
+    {
+      "id": 7529,
+      "slug": "mystery-firework",
+      "name": "Rejtély tűzijáték",
+      "enName": "Mystery Firework",
+      "file": "mystery-firework-7529.png",
+      "coins": 1
+    },
+    {
+      "id": 6862,
+      "slug": "cooper-flies-home",
+      "name": "Cooper hazarepül",
+      "enName": "Cooper Flies Home",
+      "file": "cooper-flies-home-6862.png",
+      "coins": 1
+    },
+    {
+      "id": 6562,
+      "slug": "let-us-dance",
+      "name": "Táncoljunk",
+      "enName": "Let Us Dance",
+      "file": "let-us-dance-6562.png",
+      "coins": 1
+    },
+    {
+      "id": 946652,
+      "slug": "getting-ready",
+      "name": "Készülődés",
+      "enName": "Getting Ready",
+      "file": "getting-ready-946652.png",
+      "coins": 1
+    },
+    {
+      "id": 6789,
+      "slug": "star-of-red-carpet",
+      "name": "A vörös szőnyeg csillaga",
+      "enName": "Star Of Red Carpet",
+      "file": "star-of-red-carpet-6789.png",
+      "coins": 1
+    },
+    {
+      "id": 1462895,
+      "slug": "stage-dive",
+      "name": "Színpadi ugrás",
+      "enName": "Stage Dive",
+      "file": "stage-dive-1462895.png",
+      "coins": 1
+    },
+    {
+      "id": 16380,
+      "slug": "take-my-rose",
+      "name": "Fogadd el a rózsám",
+      "enName": "Take My Rose",
+      "file": "take-my-rose-16380.png",
+      "coins": 1
+    },
+    {
+      "id": 16192,
+      "slug": "power-couple",
+      "name": "Álompár",
+      "enName": "Power Couple",
+      "file": "power-couple-16192.png",
+      "coins": 1
+    },
+    {
+      "id": 17211,
+      "slug": "maple-fireworks",
+      "name": "Juhar tűzijáték",
+      "enName": "Maple Fireworks",
+      "file": "maple-fireworks-17211.png",
+      "coins": 1
+    },
+    {
+      "id": 15681,
+      "slug": "vacation-live",
+      "name": "Élőben a nyaralásból",
+      "enName": "Vacation Live",
+      "file": "vacation-live-15681.png",
+      "coins": 1
+    },
+    {
+      "id": 6417,
+      "slug": "club",
+      "name": "Klub",
+      "enName": "Club",
+      "file": "club-6417.png",
+      "coins": 1
+    },
+    {
+      "id": 17952,
+      "slug": "sky-drift",
+      "name": "Égi sodródás",
+      "enName": "Sky Drift",
+      "file": "sky-drift-17952.png",
+      "coins": 1
+    },
+    {
+      "id": 6820,
+      "slug": "whale-diving",
+      "name": "Bálnabúvárkodás",
+      "enName": "Whale Diving",
+      "file": "whale-diving-6820.png",
+      "coins": 1
+    },
+    {
+      "id": 16190,
+      "slug": "lemon-love-booth",
+      "name": "Citromos szerelem stand",
+      "enName": "Lemon Love Booth",
+      "file": "lemon-love-booth-16190.png",
+      "coins": 1
+    },
+    {
+      "id": 14791,
+      "slug": "sage-s-coinbot",
+      "name": "Sage érmerobotja",
+      "enName": "Sage's Coinbot",
+      "file": "sage-s-coinbot-14791.png",
+      "coins": 1
+    },
+    {
+      "id": 14789,
+      "slug": "jollie-s-heartland",
+      "name": "Jollie szívcsakrája",
+      "enName": "Jollie's Heartland",
+      "file": "jollie-s-heartland-14789.png",
+      "coins": 1
+    },
+    {
+      "id": 14790,
+      "slug": "rocky-s-punch",
+      "name": "Rocky ütése",
+      "enName": "Rocky's Punch",
+      "file": "rocky-s-punch-14790.png",
+      "coins": 1
+    },
+    {
+      "id": 14788,
+      "slug": "blow-rosie-kisses",
+      "name": "Csókok Rosie-tól",
+      "enName": "Blow Rosie Kisses",
+      "file": "blow-rosie-kisses-14788.png",
+      "coins": 1
+    },
+    {
+      "id": 5774,
+      "slug": "jetski",
+      "name": "Jet-ski",
+      "enName": "Jetski",
+      "file": "jetski-5774.png",
+      "coins": 1
+    },
+    {
+      "id": 1479226,
+      "slug": "spooky-rock",
+      "name": "Kísérteties rock",
+      "enName": "Spooky Rock",
+      "file": "spooky-rock-1479226.png",
+      "coins": 1
+    },
+    {
+      "id": 52618,
+      "slug": "wave-lights",
+      "name": "Hullám fények",
+      "enName": "Wave Lights",
+      "file": "wave-lights-52618.png",
+      "coins": 1
+    },
+    {
+      "id": 17953,
+      "slug": "by-the-glaziers",
+      "name": "Az üvegeseknél",
+      "enName": "By The Glaziers",
+      "file": "by-the-glaziers-17953.png",
+      "coins": 1
+    },
+    {
+      "id": 15541,
+      "slug": "summer-pass-l",
+      "name": "Nyári bérlet L",
+      "enName": "Summer Pass L",
+      "file": "summer-pass-l-15541.png",
+      "coins": 1
+    },
+    {
+      "id": 1322362,
+      "slug": "chopper-bike",
+      "name": "Chopper motor",
+      "enName": "Chopper Bike",
+      "file": "chopper-bike-1322362.png",
+      "coins": 1
+    },
+    {
+      "id": 62501,
+      "slug": "tom-thunderfoot",
+      "name": "Mennydörgő lábú Tom",
+      "enName": "Tom Thunderfoot",
+      "file": "tom-thunderfoot-62501.png",
+      "coins": 1
+    },
+    {
+      "id": 1485598,
+      "slug": "pool-dj",
+      "name": "Medencés DJ",
+      "enName": "Pool Dj",
+      "file": "pool-dj-1485598.png",
+      "coins": 1
+    },
+    {
+      "id": 16101,
+      "slug": "space-dog",
+      "name": "Űrkutya",
+      "enName": "Space Dog",
+      "file": "space-dog-16101.png",
+      "coins": 1
+    },
+    {
+      "id": 1402977,
+      "slug": "wanted-a-treat",
+      "name": "Egy finomságot kérek",
+      "enName": "Wanted A Treat",
+      "file": "wanted-a-treat-1402977.png",
+      "coins": 1
+    },
+    {
+      "id": 11811,
+      "slug": "animal-band",
+      "name": "Állat zenekar",
+      "enName": "Animal Band",
+      "file": "animal-band-11811.png",
+      "coins": 1
+    },
+    {
+      "id": 7881,
+      "slug": "magic-stage",
+      "name": "Varázsszínpad",
+      "enName": "Magic Stage",
+      "file": "magic-stage-7881.png",
+      "coins": 1
+    },
+    {
+      "id": 139586,
+      "slug": "celebration-tape",
+      "name": "Ünnepi szalag",
+      "enName": "Celebration Tape",
+      "file": "celebration-tape-139586.png",
+      "coins": 1
+    },
+    {
+      "id": 5765,
+      "slug": "motorcycle",
+      "name": "Motor",
+      "enName": "Motorcycle",
+      "file": "motorcycle-5765.png",
+      "coins": 1
+    },
+    {
+      "id": 1347188,
+      "slug": "crownfish",
+      "name": "Koronahal",
+      "enName": "Crownfish",
+      "file": "crownfish-1347188.png",
+      "coins": 1
+    },
+    {
+      "id": 13643,
+      "slug": "pink-dream",
+      "name": "Rózsaszín álom",
+      "enName": "Pink Dream",
+      "file": "pink-dream-13643.png",
+      "coins": 1
+    },
+    {
+      "id": 17954,
+      "slug": "samfaring-tom",
+      "name": "Utazó Tom",
+      "enName": "Samfaring Tom",
+      "file": "samfaring-tom-17954.png",
+      "coins": 1
+    },
+    {
+      "id": 1444204,
+      "slug": "fest-showtime",
+      "name": "Feszt show",
+      "enName": "Fest Showtime",
+      "file": "fest-showtime-1444204.png",
+      "coins": 1
+    },
+    {
+      "id": 1241064,
+      "slug": "ray-serenade",
+      "name": "Fénysugár szerenád",
+      "enName": "Ray Serenade",
+      "file": "ray-serenade-1241064.png",
+      "coins": 1
+    },
+    {
+      "id": 167002,
+      "slug": "love-in-sunset",
+      "name": "Szerelem naplementében",
+      "enName": "Love In Sunset",
+      "file": "love-in-sunset-167002.png",
+      "coins": 1
+    },
+    {
+      "id": 131894,
+      "slug": "match-maniac",
+      "name": "Párbaj mániás",
+      "enName": "Match Maniac",
+      "file": "match-maniac-131894.png",
+      "coins": 1
+    },
+    {
+      "id": 17762,
+      "slug": "party-bus",
+      "name": "Bulibusz",
+      "enName": "Party Bus",
+      "file": "party-bus-17762.png",
+      "coins": 1
+    },
+    {
+      "id": 17805,
+      "slug": "frozen-throne",
+      "name": "Fagyott trón",
+      "enName": "Frozen Throne",
+      "file": "frozen-throne-17805.png",
+      "coins": 1
+    },
+    {
+      "id": 10430,
+      "slug": "bull",
+      "name": "Bika",
+      "enName": "Bull",
+      "file": "bull-10430.png",
+      "coins": 1
+    },
+    {
+      "id": 9468,
+      "slug": "rhythmic-bear",
+      "name": "Ritmusos maci",
+      "enName": "Rhythmic Bear",
+      "file": "rhythmic-bear-9468.png",
+      "coins": 1
+    },
+    {
+      "id": 6431,
+      "slug": "beach-day",
+      "name": "Strandnap",
+      "enName": "Beach Day",
+      "file": "beach-day-6431.png",
+      "coins": 1
+    },
+    {
+      "id": 133121,
+      "slug": "rosie-on-stage",
+      "name": "Rosie a színpadon",
+      "enName": "Rosie On Stage",
+      "file": "rosie-on-stage-133121.png",
+      "coins": 1
+    },
+    {
+      "id": 1354783,
+      "slug": "legends-scroll",
+      "name": "Legendák tekercse",
+      "enName": "Legends Scroll",
+      "file": "legends-scroll-1354783.png",
+      "coins": 1
+    },
+    {
+      "id": 1354592,
+      "slug": "beacon",
+      "name": "Jelzőfény",
+      "enName": "Beacon",
+      "file": "beacon-1354592.png",
+      "coins": 1
+    },
+    {
+      "id": 8188,
+      "slug": "dancing-bears",
+      "name": "Táncoló medvék",
+      "enName": "Dancing Bears",
+      "file": "dancing-bears-8188.png",
+      "coins": 1
+    },
+    {
+      "id": 12679,
+      "slug": "level-up-spotlight",
+      "name": "Szintlépő reflektorfény",
+      "enName": "Level Up Spotlight",
+      "file": "level-up-spotlight-12679.png",
+      "coins": 1
+    },
+    {
+      "id": 8086,
+      "slug": "car-drifting",
+      "name": "Autós drift",
+      "enName": "Car Drifting",
+      "file": "car-drifting-8086.png",
+      "coins": 1
+    },
+    {
+      "id": 59322,
+      "slug": "summoning-horn",
+      "name": "Idéző kürt",
+      "enName": "Summoning Horn",
+      "file": "summoning-horn-59322.png",
+      "coins": 1
+    },
+    {
+      "id": 6563,
+      "slug": "meteor-shower",
+      "name": "Meteorhullás",
+      "enName": "Meteor Shower",
+      "file": "meteor-shower-6563.png",
+      "coins": 1
+    },
+    {
+      "id": 9580,
+      "slug": "potluck",
+      "name": "Batikás lakoma",
+      "enName": "Potluck",
+      "file": "potluck-9580.png",
+      "coins": 1
+    },
+    {
+      "id": 1354593,
+      "slug": "rotary-backpack",
+      "name": "Forgó hátizsák",
+      "enName": "Rotary Backpack",
+      "file": "rotary-backpack-1354593.png",
+      "coins": 1
+    },
+    {
+      "id": 56610,
+      "slug": "sea-diny",
+      "name": "Tengeri Diny",
+      "enName": "Sea Diny",
+      "file": "sea-diny-56610.png",
+      "coins": 1
+    },
+    {
+      "id": 56611,
+      "slug": "sea-tom",
+      "name": "Tengeri Tom",
+      "enName": "Sea Tom",
+      "file": "sea-tom-56611.png",
+      "coins": 1
+    },
+    {
+      "id": 56612,
+      "slug": "sea-blitzy",
+      "name": "Tengeri Blitzy",
+      "enName": "Sea Blitzy",
+      "file": "sea-blitzy-56612.png",
+      "coins": 1
+    },
+    {
+      "id": 56613,
+      "slug": "sea-cooper",
+      "name": "Tengeri Cooper",
+      "enName": "Sea Cooper",
+      "file": "sea-cooper-56613.png",
+      "coins": 1
+    },
+    {
+      "id": 52619,
+      "slug": "hip-hop-hen",
+      "name": "Hip-hop tyúk",
+      "enName": "Hip Hop Hen",
+      "file": "hip-hop-hen-52619.png",
+      "coins": 1
+    },
+    {
+      "id": 1479429,
+      "slug": "halloween-idol",
+      "name": "Halloween bálvány",
+      "enName": "Halloween Idol",
+      "file": "halloween-idol-1479429.png",
+      "coins": 1
+    },
+    {
+      "id": 17955,
+      "slug": "look-up",
+      "name": "Nézz fel",
+      "enName": "Look Up",
+      "file": "look-up-17955.png",
+      "coins": 1
+    },
+    {
+      "id": 17956,
+      "slug": "dream-big",
+      "name": "Álmodj nagyot",
+      "enName": "Dream Big",
+      "file": "dream-big-17956.png",
+      "coins": 1
+    },
+    {
+      "id": 9149,
+      "slug": "giant",
+      "name": "Óriás",
+      "enName": "Giant",
+      "file": "giant-9149.png",
+      "coins": 1
+    },
+    {
+      "id": 1542544,
+      "slug": "snowball-game",
+      "name": "Hógolyócsata",
+      "enName": "Snowball Game",
+      "file": "snowball-game-1542544.png",
+      "coins": 1
+    },
+    {
+      "id": 1462723,
+      "slug": "spark-stage-earth",
+      "name": "Szikraszínpad a Földön",
+      "enName": "Spark Stage Earth",
+      "file": "spark-stage-earth-1462723.png",
+      "coins": 1
+    },
+    {
+      "id": 10396,
+      "slug": "gaming-keyboard",
+      "name": "Gamer billentyűzet",
+      "enName": "Gaming Keyboard",
+      "file": "gaming-keyboard-10396.png",
+      "coins": 1
+    },
+    {
+      "id": 1321071,
+      "slug": "live-ranking-party",
+      "name": "Ranglistás buli",
+      "enName": "Live Ranking Party",
+      "file": "live-ranking-party-1321071.png",
+      "coins": 1
+    },
+    {
+      "id": 1322363,
+      "slug": "compact-ev",
+      "name": "Kompakt elektromos autó",
+      "enName": "Compact Ev",
+      "file": "compact-ev-1322363.png",
+      "coins": 1
+    },
+    {
+      "id": 9532,
+      "slug": "shine-bright",
+      "name": "Ragyogj fényesen",
+      "enName": "Shine Bright",
+      "file": "shine-bright-9532.png",
+      "coins": 1
+    },
+    {
+      "id": 16899,
+      "slug": "magic-world",
+      "name": "Varázsvilág",
+      "enName": "Magic World",
+      "file": "magic-world-16899.png",
+      "coins": 1
+    },
+    {
+      "id": 15696,
+      "slug": "next-level",
+      "name": "Következő szint",
+      "enName": "Next Level",
+      "file": "next-level-15696.png",
+      "coins": 1
+    },
+    {
+      "id": 8564,
+      "slug": "tractor",
+      "name": "Traktor",
+      "enName": "Tractor",
+      "file": "tractor-8564.png",
+      "coins": 1
+    },
+    {
+      "id": 11810,
+      "slug": "your-concert",
+      "name": "A te koncerted",
+      "enName": "Your Concert",
+      "file": "your-concert-11810.png",
+      "coins": 1
+    },
+    {
+      "id": 5767,
+      "slug": "private-jet",
+      "name": "Magángép",
+      "enName": "Private Jet",
+      "file": "private-jet-5767.png",
+      "coins": 1
+    },
+    {
+      "id": 13604,
+      "slug": "fiery-dragon",
+      "name": "Tüzes sárkány",
+      "enName": "Fiery Dragon",
+      "file": "fiery-dragon-13604.png",
+      "coins": 1
+    },
+    {
+      "id": 6646,
+      "slug": "leon-the-kitten",
+      "name": "Leon, a kiscica",
+      "enName": "Leon The Kitten",
+      "file": "leon-the-kitten-6646.png",
+      "coins": 1
+    },
+    {
+      "id": 7124,
+      "slug": "signature-jet",
+      "name": "Exkluzív repülőgép",
+      "enName": "Signature Jet",
+      "file": "signature-jet-7124.png",
+      "coins": 1
+    },
+    {
+      "id": 17823,
+      "slug": "benny-the-calf",
+      "name": "Benny, a borjú",
+      "enName": "Benny The Calf",
+      "file": "benny-the-calf-17823.png",
+      "coins": 1
+    },
+    {
+      "id": 17957,
+      "slug": "sugar-whiskers",
+      "name": "Cukros bajusz",
+      "enName": "Sugar Whiskers",
+      "file": "sugar-whiskers-17957.png",
+      "coins": 1
+    },
+    {
+      "id": 14769,
+      "slug": "hero-space-ship",
+      "name": "Hős űrhajó",
+      "enName": "Hero Space Ship",
+      "file": "hero-space-ship-14769.png",
+      "coins": 1
+    },
+    {
+      "id": 1143821,
+      "slug": "the-trial-of-sea",
+      "name": "A tenger próbája",
+      "enName": "The Trial Of Sea",
+      "file": "the-trial-of-sea-1143821.png",
+      "coins": 1
+    },
+    {
+      "id": 105810,
+      "slug": "guardian-s-pledge",
+      "name": "Az őrző fogadalma",
+      "enName": "Guardian's Pledge",
+      "file": "guardian-s-pledge-105810.png",
+      "coins": 1
+    },
+    {
+      "id": 13061,
+      "slug": "sports-car",
+      "name": "Sportautó",
+      "enName": "Sports Car",
+      "file": "sports-car-13061.png",
+      "coins": 1
+    },
+    {
+      "id": 14384,
+      "slug": "sage-s-venture",
+      "name": "Sage kalandja",
+      "enName": "Sage's Venture",
+      "file": "sage-s-venture-14384.png",
+      "coins": 1
+    },
+    {
+      "id": 1465470,
+      "slug": "sage-s-venture",
+      "name": "Sage kalandja",
+      "enName": "Sage's Venture",
+      "file": "sage-s-venture-1465470.png",
+      "coins": 1
+    },
+    {
+      "id": 1350866,
+      "slug": "squitchy-morph",
+      "name": "Nyúlós átváltozás",
+      "enName": "Squitchy Morph",
+      "file": "squitchy-morph-1350866.png",
+      "coins": 1
+    },
+    {
+      "id": 5338,
+      "slug": "unicorn-fantasy",
+      "name": "Egyszarvú fantázia",
+      "enName": "Unicorn Fantasy",
+      "file": "unicorn-fantasy-5338.png",
+      "coins": 1
+    },
+    {
+      "id": 1514726,
+      "slug": "black-reindeer",
+      "name": "Fekete rénszarvas",
+      "enName": "Black Reindeer",
+      "file": "black-reindeer-1514726.png",
+      "coins": 1
+    },
+    {
+      "id": 1347190,
+      "slug": "seaside-romance",
+      "name": "Tengerparti románc",
+      "enName": "Seaside Romance",
+      "file": "seaside-romance-1347190.png",
+      "coins": 1
+    },
+    {
+      "id": 973116,
+      "slug": "mystic-rod",
+      "name": "Misztikus bot",
+      "enName": "Mystic Rod",
+      "file": "mystic-rod-973116.png",
+      "coins": 1
+    },
+    {
+      "id": 167005,
+      "slug": "seaside-romance",
+      "name": "Tengerparti románc",
+      "enName": "Seaside Romance",
+      "file": "seaside-romance-167005.png",
+      "coins": 1
+    },
+    {
+      "id": 14768,
+      "slug": "diamond-gun",
+      "name": "Gyémánt fegyver",
+      "enName": "Diamond Gun",
+      "file": "diamond-gun-14768.png",
+      "coins": 1
+    },
+    {
+      "id": 9500,
+      "slug": "flying-jets",
+      "name": "Repülő sugárhajtású gépek",
+      "enName": "Flying Jets",
+      "file": "flying-jets-9500.png",
+      "coins": 1
+    },
+    {
+      "id": 8988,
+      "slug": "dj-alien",
+      "name": "DJ űrlény",
+      "enName": "Dj Alien",
+      "file": "dj-alien-8988.png",
+      "coins": 1
+    },
+    {
+      "id": 17713,
+      "slug": "community-power",
+      "name": "Közösségi erő",
+      "enName": "Community Power",
+      "file": "community-power-17713.png",
+      "coins": 1
+    },
+    {
+      "id": 6942,
+      "slug": "unicorn-fantasy",
+      "name": "Egyszarvú fantázia",
+      "enName": "Unicorn Fantasy",
+      "file": "unicorn-fantasy-6942.png",
+      "coins": 1
+    },
+    {
+      "id": 15464,
+      "slug": "arcane-card",
+      "name": "Misztikus kártya",
+      "enName": "Arcane Card",
+      "file": "arcane-card-15464.png",
+      "coins": 1
+    },
+    {
+      "id": 11838,
+      "slug": "diamond-gun",
+      "name": "Gyémánt fegyver",
+      "enName": "Diamond Gun",
+      "file": "diamond-gun-11838.png",
+      "coins": 1
+    },
+    {
+      "id": 10588,
+      "slug": "diamond-gun",
+      "name": "Gyémánt fegyver",
+      "enName": "Diamond Gun",
+      "file": "diamond-gun-10588.png",
+      "coins": 1
+    },
+    {
+      "id": 547121,
+      "slug": "desert-wolf",
+      "name": "Sivatagi farkas",
+      "enName": "Desert Wolf",
+      "file": "desert-wolf-547121.png",
+      "coins": 1
+    },
+    {
+      "id": 10175,
+      "slug": "1st-anniversary",
+      "name": "1. évforduló",
+      "enName": "1st Anniversary",
+      "file": "1st-anniversary-10175.png",
+      "coins": 1
+    },
+    {
+      "id": 15680,
+      "slug": "live-on-holiday",
+      "name": "Élőben nyaralásból",
+      "enName": "Live On Holiday",
+      "file": "live-on-holiday-15680.png",
+      "coins": 1
+    },
+    {
+      "id": 56861,
+      "slug": "leon-s-sigil-cape",
+      "name": "Leon pecsétes köpenye",
+      "enName": "Leon's Sigil Cape",
+      "file": "leon-s-sigil-cape-56861.png",
+      "coins": 1
+    },
+    {
+      "id": 1342741,
+      "slug": "creator-survives",
+      "name": "Alkotói túlélés",
+      "enName": "Creator Survives",
+      "file": "creator-survives-1342741.png",
+      "coins": 1
+    },
+    {
+      "id": 1342745,
+      "slug": "creator-travels",
+      "name": "Alkotói utazás",
+      "enName": "Creator Travels",
+      "file": "creator-travels-1342745.png",
+      "coins": 1
+    },
+    {
+      "id": 1342749,
+      "slug": "creator-picnics",
+      "name": "Alkotói piknik",
+      "enName": "Creator Picnics",
+      "file": "creator-picnics-1342749.png",
+      "coins": 1
+    },
+    {
+      "id": 1342752,
+      "slug": "creator-dazzles",
+      "name": "Alkotói ragyogás",
+      "enName": "Creator Dazzles",
+      "file": "creator-dazzles-1342752.png",
+      "coins": 1
+    },
+    {
+      "id": 1342755,
+      "slug": "creator-adores",
+      "name": "Alkotói imádat",
+      "enName": "Creator Adores",
+      "file": "creator-adores-1342755.png",
+      "coins": 1
+    },
+    {
+      "id": 1342756,
+      "slug": "creator-serenades",
+      "name": "Alkotói szerenád",
+      "enName": "Creator Serenades",
+      "file": "creator-serenades-1342756.png",
+      "coins": 1
+    },
+    {
+      "id": 232366,
+      "slug": "ice-cream-machine",
+      "name": "Fagyigép",
+      "enName": "Ice Cream Machine",
+      "file": "ice-cream-machine-232366.png",
+      "coins": 1
+    },
+    {
+      "id": 8778,
+      "slug": "wolf",
+      "name": "Farkas",
+      "enName": "Wolf",
+      "file": "wolf-8778.png",
+      "coins": 1
+    },
+    {
+      "id": 17958,
+      "slug": "fluffy-buddies",
+      "name": "Pihe-puha cimborák",
+      "enName": "Fluffy Buddies",
+      "file": "fluffy-buddies-17958.png",
+      "coins": 1
+    },
+    {
+      "id": 8469,
+      "slug": "wolf",
+      "name": "Farkas",
+      "enName": "Wolf",
+      "file": "wolf-8469.png",
+      "coins": 1
+    },
+    {
+      "id": 10517,
+      "slug": "desert-wolf",
+      "name": "Sivatagi farkas",
+      "enName": "Desert Wolf",
+      "file": "desert-wolf-10517.png",
+      "coins": 1
+    },
+    {
+      "id": 17959,
+      "slug": "cub-on-clouds",
+      "name": "Kölyök a felhőkön",
+      "enName": "Cub On Clouds",
+      "file": "cub-on-clouds-17959.png",
+      "coins": 1
+    },
+    {
+      "id": 17960,
+      "slug": "valiant-odyssey",
+      "name": "Bátor odüsszeia",
+      "enName": "Valiant Odyssey",
+      "file": "valiant-odyssey-17960.png",
+      "coins": 1
+    },
+    {
+      "id": 133123,
+      "slug": "my-dream-stage",
+      "name": "Álmaim színpada",
+      "enName": "My Dream Stage",
+      "file": "my-dream-stage-133123.png",
+      "coins": 1
+    },
+    {
+      "id": 14659,
+      "slug": "devoted-heart",
+      "name": "Hűséges szív",
+      "enName": "Devoted Heart",
+      "file": "devoted-heart-14659.png",
+      "coins": 1
+    },
+    {
+      "id": 59884,
+      "slug": "rust-reforged",
+      "name": "Újrakovácsolt rozsda",
+      "enName": "Rust Reforged",
+      "file": "rust-reforged-59884.png",
+      "coins": 1
+    },
+    {
+      "id": 15066,
+      "slug": "strong-finish",
+      "name": "Erős befutó",
+      "enName": "Strong Finish",
+      "file": "strong-finish-15066.png",
+      "coins": 1
+    },
+    {
+      "id": 11585,
+      "slug": "work-hard-play-harder",
+      "name": "Kemény munka, még keményebb buli",
+      "enName": "Work Hard Play Harder",
+      "file": "work-hard-play-harder-11585.png",
+      "coins": 1
+    },
+    {
+      "id": 10669,
+      "slug": "future-city",
+      "name": "Jövő városa",
+      "enName": "Future City",
+      "file": "future-city-10669.png",
+      "coins": 1
+    },
+    {
+      "id": 946664,
+      "slug": "strike-a-pose",
+      "name": "Vegyél fel pózt",
+      "enName": "Strike A Pose",
+      "file": "strike-a-pose-946664.png",
+      "coins": 1
+    },
+    {
+      "id": 1296819,
+      "slug": "night-of-yokai",
+      "name": "Yokai éjszakája",
+      "enName": "Night Of Yokai",
+      "file": "night-of-yokai-1296819.png",
+      "coins": 1
+    },
+    {
+      "id": 1374228,
+      "slug": "lovely-to-have-you",
+      "name": "Örülök, hogy itt vagy",
+      "enName": "Lovely To Have You",
+      "file": "lovely-to-have-you-1374228.png",
+      "coins": 1
+    },
+    {
+      "id": 7841,
+      "slug": "with-you",
+      "name": "Veled",
+      "enName": "With You",
+      "file": "with-you-7841.png",
+      "coins": 1
+    },
+    {
+      "id": 10672,
+      "slug": "sam-in-new-city",
+      "name": "Sam az új városban",
+      "enName": "Sam In New City",
+      "file": "sam-in-new-city-10672.png",
+      "coins": 1
+    },
+    {
+      "id": 9467,
+      "slug": "lili-the-leopard",
+      "name": "Lili, a leopárd",
+      "enName": "Lili The Leopard",
+      "file": "lili-the-leopard-9467.png",
+      "coins": 1
+    },
+    {
+      "id": 17989,
+      "slug": "tiktok-red-carpet",
+      "name": "TikTok vörös szőnyeg",
+      "enName": "Tiktok Red Carpet",
+      "file": "tiktok-red-carpet-17989.png",
+      "coins": 1
+    },
+    {
+      "id": 1137712,
+      "slug": "last-riff-roar",
+      "name": "Utolsó riff ordítás",
+      "enName": "Last Riff Roar",
+      "file": "last-riff-roar-1137712.png",
+      "coins": 1
+    },
+    {
+      "id": 6790,
+      "slug": "celebration-time",
+      "name": "Ünneplés ideje",
+      "enName": "Celebration Time",
+      "file": "celebration-time-6790.png",
+      "coins": 1
+    },
+    {
+      "id": 6089,
+      "slug": "sports-car",
+      "name": "Sportautó",
+      "enName": "Sports Car",
+      "file": "sports-car-6089.png",
+      "coins": 1
+    },
+    {
+      "id": 8247,
+      "slug": "happy-party",
+      "name": "Vidám buli",
+      "enName": "Happy Party",
+      "file": "happy-party-8247.png",
+      "coins": 1
+    },
+    {
+      "id": 47645,
+      "slug": "black-swan",
+      "name": "Fekete hattyú",
+      "enName": "Black Swan",
+      "file": "black-swan-47645.png",
+      "coins": 1
+    },
+    {
+      "id": 1322365,
+      "slug": "rally-car",
+      "name": "Rally autó",
+      "enName": "Rally Car",
+      "file": "rally-car-1322365.png",
+      "coins": 1
+    },
+    {
+      "id": 10176,
+      "slug": "2nd-anniversary",
+      "name": "2. évforduló",
+      "enName": "2nd Anniversary",
+      "file": "2nd-anniversary-10176.png",
+      "coins": 1
+    },
+    {
+      "id": 17961,
+      "slug": "majestic-hearts",
+      "name": "Fenséges szívek",
+      "enName": "Majestic Hearts",
+      "file": "majestic-hearts-17961.png",
+      "coins": 1
+    },
+    {
+      "id": 16206,
+      "slug": "go-big-alpha-drifter",
+      "name": "Alfa driftmester",
+      "enName": "Go Big Alpha Drifter",
+      "file": "go-big-alpha-drifter-16206.png",
+      "coins": 1
+    },
+    {
+      "id": 7764,
+      "slug": "star-throne",
+      "name": "Csillagtrón",
+      "enName": "Star Throne",
+      "file": "star-throne-7764.png",
+      "coins": 1
+    },
+    {
+      "id": 8420,
+      "slug": "star-throne",
+      "name": "Csillagtrón",
+      "enName": "Star Throne",
+      "file": "star-throne-8420.png",
+      "coins": 1
+    },
+    {
+      "id": 1350870,
+      "slug": "jack-o-morph",
+      "name": "Tökös átváltozás",
+      "enName": "Jack O Morph",
+      "file": "jack-o-morph-1350870.png",
+      "coins": 1
+    },
+    {
+      "id": 15048,
+      "slug": "bird-of-paradise",
+      "name": "Paradicsommadár",
+      "enName": "Bird Of Paradise",
+      "file": "bird-of-paradise-15048.png",
+      "coins": 1
+    },
+    {
+      "id": 1143822,
+      "slug": "stormwave-armor",
+      "name": "Viharhullám páncél",
+      "enName": "Stormwave Armor",
+      "file": "stormwave-armor-1143822.png",
+      "coins": 1
+    },
+    {
+      "id": 9486,
+      "slug": "saxophone",
+      "name": "Szaxofon",
+      "enName": "Saxophone",
+      "file": "saxophone-9486.png",
+      "coins": 1
+    },
+    {
+      "id": 8916,
+      "slug": "leon-and-lili",
+      "name": "Leon és Lili",
+      "enName": "Leon And Lili",
+      "file": "leon-and-lili-8916.png",
+      "coins": 1
+    },
+    {
+      "id": 1444208,
+      "slug": "fest-world",
+      "name": "Feszt világ",
+      "enName": "Fest World",
+      "file": "fest-world-1444208.png",
+      "coins": 1
+    },
+    {
+      "id": 6149,
+      "slug": "interstellar",
+      "name": "Csillagközi",
+      "enName": "Interstellar",
+      "file": "interstellar-6149.png",
+      "coins": 1
+    },
+    {
+      "id": 1402980,
+      "slug": "you-are-wanted",
+      "name": "Keresett személy",
+      "enName": "You Are Wanted",
+      "file": "you-are-wanted-1402980.png",
+      "coins": 1
+    },
+    {
+      "id": 973132,
+      "slug": "crystal-rod",
+      "name": "Kristálybot",
+      "enName": "Crystal Rod",
+      "file": "crystal-rod-973132.png",
+      "coins": 1
+    },
+    {
+      "id": 6203,
+      "slug": "sunset-speedway",
+      "name": "Naplemente versenypálya",
+      "enName": "Sunset Speedway",
+      "file": "sunset-speedway-6203.png",
+      "coins": 1
+    },
+    {
+      "id": 8417,
+      "slug": "octopus",
+      "name": "Polip",
+      "enName": "Octopus",
+      "file": "octopus-8417.png",
+      "coins": 1
+    },
+    {
+      "id": 13469,
+      "slug": "henry",
+      "name": "Henry",
+      "enName": "Henry",
+      "file": "henry-13469.png",
+      "coins": 1
+    },
+    {
+      "id": 7627,
+      "slug": "falcon",
+      "name": "Sólyom",
+      "enName": "Falcon",
+      "file": "falcon-7627.png",
+      "coins": 1
+    },
+    {
+      "id": 16194,
+      "slug": "falcon",
+      "name": "Sólyom",
+      "enName": "Falcon",
+      "file": "falcon-16194.png",
+      "coins": 1
+    },
+    {
+      "id": 8503,
+      "slug": "falcon",
+      "name": "Sólyom",
+      "enName": "Falcon",
+      "file": "falcon-8503.png",
+      "coins": 1
+    },
+    {
+      "id": 11068,
+      "slug": "falcon",
+      "name": "Sólyom",
+      "enName": "Falcon",
+      "file": "falcon-11068.png",
+      "coins": 1
+    },
+    {
+      "id": 169261,
+      "slug": "verified-glider",
+      "name": "Hitelesített sikló",
+      "enName": "Verified Glider",
+      "file": "verified-glider-169261.png",
+      "coins": 1
+    },
+    {
+      "id": 1350876,
+      "slug": "glampire-morph",
+      "name": "Csillogó vámpír átváltozás",
+      "enName": "Glampire Morph",
+      "file": "glampire-morph-1350876.png",
+      "coins": 1
+    },
+    {
+      "id": 15751,
+      "slug": "superstar",
+      "name": "Szupersztár",
+      "enName": "Superstar",
+      "file": "superstar-15751.png",
+      "coins": 1
+    },
+    {
+      "id": 1350872,
+      "slug": "fangster-morph",
+      "name": "Agyaras átváltozás",
+      "enName": "Fangster Morph",
+      "file": "fangster-morph-1350872.png",
+      "coins": 1
+    },
+    {
+      "id": 10177,
+      "slug": "3rd-anniversary",
+      "name": "3. évforduló",
+      "enName": "3rd Anniversary",
+      "file": "3rd-anniversary-10177.png",
+      "coins": 1
+    },
+    {
+      "id": 10101,
+      "slug": "ice-queen",
+      "name": "Jégkirálynő",
+      "enName": "Ice Queen",
+      "file": "ice-queen-10101.png",
+      "coins": 1
+    },
+    {
+      "id": 8599,
+      "slug": "convertible-car",
+      "name": "Kabrió",
+      "enName": "Convertible Car",
+      "file": "convertible-car-8599.png",
+      "coins": 1
+    },
+    {
+      "id": 1322366,
+      "slug": "hot-rods",
+      "name": "Hot rodok",
+      "enName": "Hot Rods",
+      "file": "hot-rods-1322366.png",
+      "coins": 1
+    },
+    {
+      "id": 8419,
+      "slug": "red-lightning",
+      "name": "Piros villám",
+      "enName": "Red Lightning",
+      "file": "red-lightning-8419.png",
+      "coins": 1
+    },
+    {
+      "id": 127022,
+      "slug": "legend-rider",
+      "name": "Legenda lovas",
+      "enName": "Legend Rider",
+      "file": "legend-rider-127022.png",
+      "coins": 1
+    },
+    {
+      "id": 12680,
+      "slug": "level-up-spectacle",
+      "name": "Szintlépő látványosság",
+      "enName": "Level Up Spectacle",
+      "file": "level-up-spectacle-12680.png",
+      "coins": 1
+    },
+    {
+      "id": 15542,
+      "slug": "summer-pass-xl",
+      "name": "Nyári bérlet XL",
+      "enName": "Summer Pass Xl",
+      "file": "summer-pass-xl-15542.png",
+      "coins": 1
+    },
+    {
+      "id": 6588,
+      "slug": "spaceship",
+      "name": "Űrhajó",
+      "enName": "Spaceship",
+      "file": "spaceship-6588.png",
+      "coins": 1
+    },
+    {
+      "id": 1190501,
+      "slug": "daylight-debut",
+      "name": "Nappali debütálás",
+      "enName": "Daylight Debut",
+      "file": "daylight-debut-1190501.png",
+      "coins": 1
+    },
+    {
+      "id": 946670,
+      "slug": "daylight-debut",
+      "name": "Nappali debütálás",
+      "enName": "Daylight Debut",
+      "file": "daylight-debut-946670.png",
+      "coins": 1
+    },
+    {
+      "id": 1322369,
+      "slug": "monster-truck",
+      "name": "Monster Truck",
+      "enName": "Monster Truck",
+      "file": "monster-truck-1322369.png",
+      "coins": 1
+    },
+    {
+      "id": 972120,
+      "slug": "snowmoon-parasol",
+      "name": "Hóhold napernyő",
+      "enName": "Snowmoon Parasol",
+      "file": "snowmoon-parasol-972120.png",
+      "coins": 1
+    },
+    {
+      "id": 1377331,
+      "slug": "iron-resolve",
+      "name": "Vasakarat",
+      "enName": "Iron Resolve",
+      "file": "iron-resolve-1377331.png",
+      "coins": 1
+    },
+    {
+      "id": 1143825,
+      "slug": "proof-of-the-king",
+      "name": "A király bizonyítéka",
+      "enName": "Proof Of The King",
+      "file": "proof-of-the-king-1143825.png",
+      "coins": 1
+    },
+    {
+      "id": 1470918,
+      "slug": "trident-of-life",
+      "name": "Az élet szigonya",
+      "enName": "Trident Of Life",
+      "file": "trident-of-life-1470918.png",
+      "coins": 1
+    },
+    {
+      "id": 14660,
+      "slug": "crystal-heart",
+      "name": "Kristályszív",
+      "enName": "Crystal Heart",
+      "file": "crystal-heart-14660.png",
+      "coins": 1
+    },
+    {
+      "id": 8912,
+      "slug": "rosa-nebula",
+      "name": "Rosa köd",
+      "enName": "Rosa Nebula",
+      "file": "rosa-nebula-8912.png",
+      "coins": 1
+    },
+    {
+      "id": 47644,
+      "slug": "black-wolf",
+      "name": "Fekete farkas",
+      "enName": "Black Wolf",
+      "file": "black-wolf-47644.png",
+      "coins": 1
+    },
+    {
+      "id": 16203,
+      "slug": "go-big-stallion",
+      "name": "Vágtató mén",
+      "enName": "Go Big Stallion",
+      "file": "go-big-stallion-16203.png",
+      "coins": 1
+    },
+    {
+      "id": 18189,
+      "slug": "time-for-family",
+      "name": "Családi idő",
+      "enName": "Time For Family",
+      "file": "time-for-family-18189.png",
+      "coins": 1
+    },
+    {
+      "id": 11586,
+      "slug": "party-on-on",
+      "name": "Buli tovább",
+      "enName": "Party On On",
+      "file": "party-on-on-11586.png",
+      "coins": 1
+    },
+    {
+      "id": 11091,
+      "slug": "gaming-console",
+      "name": "Játékkonzol",
+      "enName": "Gaming Console",
+      "file": "gaming-console-11091.png",
+      "coins": 1
+    },
+    {
+      "id": 14690,
+      "slug": "community-support",
+      "name": "Közösségi támogatás",
+      "enName": "Community Support",
+      "file": "community-support-14690.png",
+      "coins": 1
+    },
+    {
+      "id": 10670,
+      "slug": "future-journey",
+      "name": "Jövőbeli utazás",
+      "enName": "Future Journey",
+      "file": "future-journey-10670.png",
+      "coins": 1
+    },
+    {
+      "id": 8970,
+      "slug": "pyramids",
+      "name": "Piramisok",
+      "enName": "Pyramids",
+      "file": "pyramids-8970.png",
+      "coins": 1
+    },
+    {
+      "id": 8739,
+      "slug": "leopard",
+      "name": "Leopárd",
+      "enName": "Leopard",
+      "file": "leopard-8739.png",
+      "coins": 1
+    },
+    {
+      "id": 547119,
+      "slug": "black-wolf",
+      "name": "Fekete farkas",
+      "enName": "Black Wolf",
+      "file": "black-wolf-547119.png",
+      "coins": 1
+    },
+    {
+      "id": 9193,
+      "slug": "riyadh",
+      "name": "Rijád",
+      "enName": "Riyadh",
+      "file": "riyadh-9193.png",
+      "coins": 1
+    },
+    {
+      "id": 1374230,
+      "slug": "a-fun-house",
+      "name": "Vidám ház",
+      "enName": "A Fun House",
+      "file": "a-fun-house-1374230.png",
+      "coins": 1
+    },
+    {
+      "id": 51283,
+      "slug": "dj-peak",
+      "name": "DJ csúcs",
+      "enName": "Dj Peak",
+      "file": "dj-peak-51283.png",
+      "coins": 1
+    },
+    {
+      "id": 17446,
+      "slug": "legendary-aegis",
+      "name": "Legendás pajzs",
+      "enName": "Legendary Aegis",
+      "file": "legendary-aegis-17446.png",
+      "coins": 1
+    },
+    {
+      "id": 53761,
+      "slug": "arabian-cheetah",
+      "name": "Arábiai gepárd",
+      "enName": "Arabian Cheetah",
+      "file": "arabian-cheetah-53761.png",
+      "coins": 1
+    },
+    {
+      "id": 16115,
+      "slug": "firelight-kingdom",
+      "name": "Tűzfény királyság",
+      "enName": "Firelight Kingdom",
+      "file": "firelight-kingdom-16115.png",
+      "coins": 1
+    },
+    {
+      "id": 1484518,
+      "slug": "gobble-grab",
+      "name": "Falatozó markolás",
+      "enName": "Gobble Grab",
+      "file": "gobble-grab-1484518.png",
+      "coins": 1
+    },
+    {
+      "id": 1322371,
+      "slug": "vintage-car",
+      "name": "Veterán autó",
+      "enName": "Vintage Car",
+      "file": "vintage-car-1322371.png",
+      "coins": 1
+    },
+    {
+      "id": 8603,
+      "slug": "leopard",
+      "name": "Leopárd",
+      "enName": "Leopard",
+      "file": "leopard-8603.png",
+      "coins": 1
+    },
+    {
+      "id": 1321083,
+      "slug": "corgi-s-happy-chuseok",
+      "name": "Corgi boldog Chuseokja",
+      "enName": "Corgi's Happy Chuseok",
+      "file": "corgi-s-happy-chuseok-1321083.png",
+      "coins": 1
+    },
+    {
+      "id": 105817,
+      "slug": "stadium",
+      "name": "Stadion",
+      "enName": "Stadium",
+      "file": "stadium-105817.png",
+      "coins": 1
+    },
+    {
+      "id": 1322377,
+      "slug": "jet-car",
+      "name": "Sugárhajtású autó",
+      "enName": "Jet Car",
+      "file": "jet-car-1322377.png",
+      "coins": 1
+    },
+    {
+      "id": 14440,
+      "slug": "white-tiger",
+      "name": "Fehér tigris",
+      "enName": "White Tiger",
+      "file": "white-tiger-14440.png",
+      "coins": 1
+    },
+    {
+      "id": 9466,
+      "slug": "amusement-park",
+      "name": "Vidámpark",
+      "enName": "Amusement Park",
+      "file": "amusement-park-9466.png",
+      "coins": 1
+    },
+    {
+      "id": 1347187,
+      "slug": "shell-castle",
+      "name": "Kagylóvár",
+      "enName": "Shell Castle",
+      "file": "shell-castle-1347187.png",
+      "coins": 1
+    },
+    {
+      "id": 1322378,
+      "slug": "super-car",
+      "name": "Szuperautó",
+      "enName": "Super Car",
+      "file": "super-car-1322378.png",
+      "coins": 1
+    },
+    {
+      "id": 59885,
+      "slug": "rust-vs-world",
+      "name": "Rozsda a világ ellen",
+      "enName": "Rust Vs World",
+      "file": "rust-vs-world-59885.png",
+      "coins": 1
+    },
+    {
+      "id": 8248,
+      "slug": "fly-love",
+      "name": "Repülő szerelem",
+      "enName": "Fly Love",
+      "file": "fly-love-8248.png",
+      "coins": 1
+    },
+    {
+      "id": 6751,
+      "slug": "tiktok-shuttle",
+      "name": "TikTok űrsikló",
+      "enName": "Tiktok Shuttle",
+      "file": "tiktok-shuttle-6751.png",
+      "coins": 1
+    },
+    {
+      "id": 223802,
+      "slug": "mount-olympus",
+      "name": "Olümposz hegy",
+      "enName": "Mount Olympus",
+      "file": "mount-olympus-223802.png",
+      "coins": 1
+    },
+    {
+      "id": 1296826,
+      "slug": "masquerade",
+      "name": "Álarcosbál",
+      "enName": "Masquerade",
+      "file": "masquerade-1296826.png",
+      "coins": 1
+    },
+    {
+      "id": 10398,
+      "slug": "spark",
+      "name": "Szikra",
+      "enName": "Spark",
+      "file": "spark-10398.png",
+      "coins": 1
+    },
+    {
+      "id": 9803,
+      "slug": "ice-kingdom",
+      "name": "Jégkirályság",
+      "enName": "Ice Kingdom",
+      "file": "ice-kingdom-9803.png",
+      "coins": 1
+    },
+    {
+      "id": 7125,
+      "slug": "premium-shuttle",
+      "name": "Prémium űrsikló",
+      "enName": "Premium Shuttle",
+      "file": "premium-shuttle-7125.png",
+      "coins": 1
+    },
+    {
+      "id": 6833,
+      "slug": "castle-fantasy",
+      "name": "Varázskastély",
+      "enName": "Castle Fantasy",
+      "file": "castle-fantasy-6833.png",
+      "coins": 1
+    },
+    {
+      "id": 12853,
+      "slug": "level-ship",
+      "name": "Szintlépő hajó",
+      "enName": "Level Ship",
+      "file": "level-ship-12853.png",
+      "coins": 1
+    },
+    {
+      "id": 10022,
+      "slug": "gyeongbokgung",
+      "name": "Gyeongbokgung",
+      "enName": "Gyeongbokgung",
+      "file": "gyeongbokgung-10022.png",
+      "coins": 1
+    },
+    {
+      "id": 1462725,
+      "slug": "legacy-in-bloom",
+      "name": "Virágzó örökség",
+      "enName": "Legacy In Bloom",
+      "file": "legacy-in-bloom-1462725.png",
+      "coins": 1
+    },
+    {
+      "id": 1322386,
+      "slug": "pop-out",
+      "name": "Bukkanj elő",
+      "enName": "Pop Out",
+      "file": "pop-out-1322386.png",
+      "coins": 1
+    },
+    {
+      "id": 47646,
+      "slug": "black-tiger",
+      "name": "Fekete tigris",
+      "enName": "Black Tiger",
+      "file": "black-tiger-47646.png",
+      "coins": 1
+    },
+    {
+      "id": 1241070,
+      "slug": "siren-s-aria",
+      "name": "Szirén áriája",
+      "enName": "Siren's Aria",
+      "file": "siren-s-aria-1241070.png",
+      "coins": 1
+    },
+    {
+      "id": 1542546,
+      "slug": "rookie-tiger",
+      "name": "Újonc tigris",
+      "enName": "Rookie Tiger",
+      "file": "rookie-tiger-1542546.png",
+      "coins": 1
+    },
+    {
+      "id": 14661,
+      "slug": "infinite-heart",
+      "name": "Végtelen szív",
+      "enName": "Infinite Heart",
+      "file": "infinite-heart-14661.png",
+      "coins": 1
+    },
+    {
+      "id": 7319,
+      "slug": "phoenix",
+      "name": "Főnix",
+      "enName": "Phoenix",
+      "file": "phoenix-7319.png",
+      "coins": 1
+    },
+    {
+      "id": 59800,
+      "slug": "t-rex",
+      "name": "T-Rex",
+      "enName": "T Rex",
+      "file": "t-rex-59800.png",
+      "coins": 1
+    },
+    {
+      "id": 7400,
+      "slug": "adam-s-dream",
+      "name": "Ádám álma",
+      "enName": "Adam's Dream",
+      "file": "adam-s-dream-7400.png",
+      "coins": 1
+    },
+    {
+      "id": 972130,
+      "slug": "rin-the-snowborn",
+      "name": "Rin, a hószülött",
+      "enName": "Rin The Snowborn",
+      "file": "rin-the-snowborn-972130.png",
+      "coins": 1
+    },
+    {
+      "id": 1377335,
+      "slug": "villainy-slain",
+      "name": "Gonoszság legyőzve",
+      "enName": "Villainy Slain",
+      "file": "villainy-slain-1377335.png",
+      "coins": 1
+    },
+    {
+      "id": 1470919,
+      "slug": "mother-s-call",
+      "name": "Anya hívása",
+      "enName": "Mother's Call",
+      "file": "mother-s-call-1470919.png",
+      "coins": 1
+    },
+    {
+      "id": 7610,
+      "slug": "dragon-flame",
+      "name": "Sárkányláng",
+      "enName": "Dragon Flame",
+      "file": "dragon-flame-7610.png",
+      "coins": 1
+    },
+    {
+      "id": 6369,
+      "slug": "lion",
+      "name": "Oroszlán",
+      "enName": "Lion",
+      "file": "lion-6369.png",
+      "coins": 1
+    },
+    {
+      "id": 8563,
+      "slug": "golden-car",
+      "name": "Arany autó",
+      "enName": "Golden Car",
+      "file": "golden-car-8563.png",
+      "coins": 1
+    },
+    {
+      "id": 15438,
+      "slug": "live-legends",
+      "name": "Élő legendák",
+      "enName": "Live Legends",
+      "file": "live-legends-15438.png",
+      "coins": 1
+    },
+    {
+      "id": 1514427,
+      "slug": "winter-king",
+      "name": "Téli király",
+      "enName": "Winter King",
+      "file": "winter-king-1514427.png",
+      "coins": 1
+    },
+    {
+      "id": 973150,
+      "slug": "magic-rod",
+      "name": "Varázspálca",
+      "enName": "Magic Rod",
+      "file": "magic-rod-973150.png",
+      "coins": 1
+    },
+    {
+      "id": 8602,
+      "slug": "gorilla",
+      "name": "Gorilla",
+      "enName": "Gorilla",
+      "file": "gorilla-8602.png",
+      "coins": 1
+    },
+    {
+      "id": 8391,
+      "slug": "sam-the-whale",
+      "name": "Sam, a bálna",
+      "enName": "Sam The Whale",
+      "file": "sam-the-whale-8391.png",
+      "coins": 1
+    },
+    {
+      "id": 17710,
+      "slug": "community-legends",
+      "name": "Közösségi legendák",
+      "enName": "Community Legends",
+      "file": "community-legends-17710.png",
+      "coins": 1
+    },
+    {
+      "id": 17824,
+      "slug": "guardian-rhino",
+      "name": "Őrző orrszarvú",
+      "enName": "Guardian Rhino",
+      "file": "guardian-rhino-17824.png",
+      "coins": 1
+    },
+    {
+      "id": 7823,
+      "slug": "leon-and-lion",
+      "name": "Leon és az oroszlán",
+      "enName": "Leon And Lion",
+      "file": "leon-and-lion-7823.png",
+      "coins": 1
+    },
+    {
+      "id": 8624,
+      "slug": "zeus",
+      "name": "Zeusz",
+      "enName": "Zeus",
+      "file": "zeus-8624.png",
+      "coins": 1
+    },
+    {
+      "id": 8456,
+      "slug": "zeus",
+      "name": "Zeusz",
+      "enName": "Zeus",
+      "file": "zeus-8456.png",
+      "coins": 1
+    },
+    {
+      "id": 16284,
+      "slug": "zeus",
+      "name": "Zeusz",
+      "enName": "Zeus",
+      "file": "zeus-16284.png",
+      "coins": 1
+    },
+    {
+      "id": 7312,
+      "slug": "tiktok-universe",
+      "name": "TikTok Univerzum",
+      "enName": "Tiktok Universe",
+      "file": "tiktok-universe-7312.png",
+      "coins": 1
+    },
+    {
+      "id": 8651,
+      "slug": "thunder-falcon",
+      "name": "Mennydörgés sólyom",
+      "enName": "Thunder Falcon",
+      "file": "thunder-falcon-8651.png",
+      "coins": 1
+    },
+    {
+      "id": 8582,
+      "slug": "tiktok-stars",
+      "name": "TikTok csillagok",
+      "enName": "Tiktok Stars",
+      "file": "tiktok-stars-8582.png",
+      "coins": 1
+    },
+    {
+      "id": 9092,
+      "slug": "fire-phoenix",
+      "name": "Tűzfőnix",
+      "enName": "Fire Phoenix",
+      "file": "fire-phoenix-9092.png",
+      "coins": 1
+    },
+    {
+      "id": 9427,
+      "slug": "pegasus",
+      "name": "Pegazus",
+      "enName": "Pegasus",
+      "file": "pegasus-9427.png",
+      "coins": 1
+    },
+    {
+      "id": 972138,
+      "slug": "yuki-s-vigilance",
+      "name": "Yuki ébersége",
+      "enName": "Yuki's Vigilance",
+      "file": "yuki-s-vigilance-972138.png",
+      "coins": 1
+    },
+    {
+      "id": 1377342,
+      "slug": "the-fair-king",
+      "name": "Az igazságos király",
+      "enName": "The Fair King",
+      "file": "the-fair-king-1377342.png",
+      "coins": 1
+    },
+    {
+      "id": 1470920,
+      "slug": "scion-of-the-sea",
+      "name": "A tenger sarja",
+      "enName": "Scion Of The Sea",
+      "file": "scion-of-the-sea-1470920.png",
+      "coins": 1
+    },
+    {
+      "id": 9072,
+      "slug": "tiktok-universe",
+      "name": "TikTok Univerzum",
+      "enName": "Tiktok Universe",
+      "file": "tiktok-universe-9072.png",
+      "coins": 1
+    },
+    {
+      "id": 1514428,
+      "slug": "tiktok-wonderland",
+      "name": "TikTok Csodaország",
+      "enName": "Tiktok Wonderland",
+      "file": "tiktok-wonderland-1514428.png",
+      "coins": 1
+    },
+    {
+      "id": 9101,
+      "slug": "tiktok-universe",
+      "name": "TikTok Univerzum",
+      "enName": "Tiktok Universe",
+      "file": "tiktok-universe-9101.png",
+      "coins": 1
+    }
+  ]
+}

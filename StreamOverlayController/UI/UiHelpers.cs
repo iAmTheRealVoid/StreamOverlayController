@@ -1,0 +1,62 @@
+﻿namespace StreamOverlayController.UI;
+
+internal static class UiHelpers
+{
+    internal static WpfColor ParseColor(string? hex, WpfColor fallback = default)
+    {
+        if (fallback == default)
+            fallback = WpfColor.FromRgb(145, 0, 255);
+
+        if (!string.IsNullOrWhiteSpace(hex))
+        {
+            try
+            {
+                return (WpfColor)WpfColorConverter.ConvertFromString(hex.Trim());
+            }
+            catch
+            {
+            }
+        }
+        return fallback;
+    }
+
+    internal static WpfBrush ParseBrushOrDefault(string? hex, WpfColor fallback)
+        => new SolidColorBrush(ParseColor(hex, fallback));
+
+    internal static IEnumerable<T> FindVisualChildren<T>(DependencyObject? depObj) where T : DependencyObject
+    {
+        if (depObj is null)
+            yield break;
+
+        int count = VisualTreeHelper.GetChildrenCount(depObj);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(depObj, i);
+            if (child is T t)
+                yield return t;
+
+            foreach (var childOfChild in FindVisualChildren<T>(child))
+                yield return childOfChild;
+        }
+    }
+
+    internal static void ApplyRoundedButtonTemplate(WpfButton btn, double cornerRadius = 8)
+    {
+        var borderFactory = new FrameworkElementFactory(typeof(Border));
+        borderFactory.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(WpfControl.BackgroundProperty));
+        borderFactory.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(WpfControl.BorderBrushProperty));
+        borderFactory.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(WpfControl.BorderThicknessProperty));
+        borderFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(cornerRadius));
+        borderFactory.SetValue(Border.PaddingProperty, new TemplateBindingExtension(WpfControl.PaddingProperty));
+
+        var contentFactory = new FrameworkElementFactory(typeof(ContentPresenter));
+        contentFactory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        contentFactory.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        borderFactory.AppendChild(contentFactory);
+
+        btn.Template = new ControlTemplate(typeof(WpfButton)) { VisualTree = borderFactory };
+    }
+
+    internal static string? ResolveAssetFilePath(string fileName)
+        => AssetCatalog.ResolvePath(fileName);
+}
