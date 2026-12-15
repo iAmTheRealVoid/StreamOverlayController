@@ -1,4 +1,5 @@
-﻿using System.Windows.Navigation;
+﻿using System.Text.RegularExpressions;
+using System.Windows.Navigation;
 
 namespace StreamOverlayController.UI;
 
@@ -17,6 +18,14 @@ public partial class OverlaysView : WpfUserControl
         "Anton",
         "Segoe UI"
     ];
+
+    private static readonly string[] HybridPresetColors =
+    [
+        "#F59E0B", "#EF4444", "#38BDF8", "#22C55E"
+    ];
+
+    private static readonly Regex AlertTokenRegex =
+        new(@"(\[\[USER:[^\]]+\]\]|\[\[VAL:[^\]]+\]\]|\[\[GIFTICON\]\])", RegexOptions.Compiled);
 
     private readonly MyInstantsService _myInstants = new();
     private CancellationTokenSource? _myInstantsDebounceCts;
@@ -199,61 +208,39 @@ public partial class OverlaysView : WpfUserControl
     {
         try
         {
-            string? coinPath = UiHelpers.ResolveAssetFilePath("coin.png");
-            if (!string.IsNullOrEmpty(coinPath) && File.Exists(coinPath))
+            var coinBmp = LoadFrozenBitmap("coin.png");
+            if (coinBmp is not null)
             {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.UriSource = new Uri(coinPath, UriKind.Absolute);
-                bmp.EndInit();
-                bmp.Freeze();
-
-                if (DrawerPreviewCoin1 is not null) DrawerPreviewCoin1.Source = bmp;
-                if (DrawerPreviewCoin2 is not null) DrawerPreviewCoin2.Source = bmp;
-                if (DrawerPreviewCoin3 is not null) DrawerPreviewCoin3.Source = bmp;
+                if (DrawerPreviewCoin1 is not null) DrawerPreviewCoin1.Source = coinBmp;
+                if (DrawerPreviewCoin2 is not null) DrawerPreviewCoin2.Source = coinBmp;
+                if (DrawerPreviewCoin3 is not null) DrawerPreviewCoin3.Source = coinBmp;
             }
 
-            string? giftBoxPath = UiHelpers.ResolveAssetFilePath("gift-box.png");
-            if (!string.IsNullOrEmpty(giftBoxPath) && File.Exists(giftBoxPath))
-            {
-                var boxBmp = new BitmapImage();
-                boxBmp.BeginInit();
-                boxBmp.CacheOption = BitmapCacheOption.OnLoad;
-                boxBmp.UriSource = new Uri(giftBoxPath, UriKind.Absolute);
-                boxBmp.EndInit();
-                boxBmp.Freeze();
-                _giftBoxPreviewBitmap = boxBmp;
-                if (DrawerAlertMainImg is not null) DrawerAlertMainImg.Source = boxBmp;
-            }
+            _giftBoxPreviewBitmap = LoadFrozenBitmap("gift-box.png");
+            if (_giftBoxPreviewBitmap is not null && DrawerAlertMainImg is not null)
+                DrawerAlertMainImg.Source = _giftBoxPreviewBitmap;
 
-            string? followPath = UiHelpers.ResolveAssetFilePath("follow.png");
-            if (!string.IsNullOrEmpty(followPath) && File.Exists(followPath))
-            {
-                var followBmp = new BitmapImage();
-                followBmp.BeginInit();
-                followBmp.CacheOption = BitmapCacheOption.OnLoad;
-                followBmp.UriSource = new Uri(followPath, UriKind.Absolute);
-                followBmp.EndInit();
-                followBmp.Freeze();
-                _followPreviewBitmap = followBmp;
-            }
-
-            string? likePath = UiHelpers.ResolveAssetFilePath("like.png");
-            if (!string.IsNullOrEmpty(likePath) && File.Exists(likePath))
-            {
-                var likeBmp = new BitmapImage();
-                likeBmp.BeginInit();
-                likeBmp.CacheOption = BitmapCacheOption.OnLoad;
-                likeBmp.UriSource = new Uri(likePath, UriKind.Absolute);
-                likeBmp.EndInit();
-                likeBmp.Freeze();
-                _likePreviewBitmap = likeBmp;
-            }
+            _followPreviewBitmap = LoadFrozenBitmap("follow.png");
+            _likePreviewBitmap = LoadFrozenBitmap("like.png");
         }
         catch
         {
         }
+    }
+
+    private static BitmapImage? LoadFrozenBitmap(string assetFileName)
+    {
+        string? path = UiHelpers.ResolveAssetFilePath(assetFileName);
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            return null;
+
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.UriSource = new Uri(path, UriKind.Absolute);
+        bmp.EndInit();
+        bmp.Freeze();
+        return bmp;
     }
 
     private void StartDrawerPreviewAnimations()
@@ -383,32 +370,143 @@ public partial class OverlaysView : WpfUserControl
 
     public void ApplyLanguage()
     {
+        string urlTip = AppLocalization.Get("card_url_tooltip");
+        if (CardCoinsUrlBtn is not null) CardCoinsUrlBtn.ToolTip = urlTip;
+        if (CardLikesUrlBtn is not null) CardLikesUrlBtn.ToolTip = urlTip;
+        if (CardAlertUrlBtn is not null) CardAlertUrlBtn.ToolTip = urlTip;
+        if (CardFrameUrlBtn is not null) CardFrameUrlBtn.ToolTip = urlTip;
+
         if (GalleryTitleText is not null) GalleryTitleText.Text = AppLocalization.Get("gallery_title");
         if (GallerySubtitleText is not null) GallerySubtitleText.Text = AppLocalization.Get("gallery_subtitle");
 
         if (CardCoinsTitle is not null) CardCoinsTitle.Text = AppLocalization.Get("mod_coins_title");
+        if (CardCoinsDesc is not null) CardCoinsDesc.Text = AppLocalization.Get("mod_coins_desc");
         if (CardCoinsCustomizeBtn is not null) CardCoinsCustomizeBtn.Content = AppLocalization.Get("btn_customize");
 
         if (CardLikesTitle is not null) CardLikesTitle.Text = AppLocalization.Get("mod_likes_title");
+        if (CardLikesDesc is not null) CardLikesDesc.Text = AppLocalization.Get("mod_likes_desc");
         if (CardLikesCustomizeBtn is not null) CardLikesCustomizeBtn.Content = AppLocalization.Get("btn_customize");
 
         if (CardAlertTitle is not null) CardAlertTitle.Text = AppLocalization.Get("mod_alert_title");
+        if (CardAlertDesc is not null) CardAlertDesc.Text = AppLocalization.Get("mod_alert_desc");
         if (CardAlertCustomizeBtn is not null) CardAlertCustomizeBtn.Content = AppLocalization.Get("btn_customize");
 
         if (CardTtsTitle is not null) CardTtsTitle.Text = AppLocalization.Get("mod_tts_title");
+        if (CardTtsDesc is not null) CardTtsDesc.Text = AppLocalization.Get("mod_tts_desc");
         if (CardTtsCustomizeBtn is not null) CardTtsCustomizeBtn.Content = AppLocalization.Get("btn_customize");
 
         if (CardFrameTitle is not null) CardFrameTitle.Text = AppLocalization.Get("mod_frame_title");
+        if (CardFrameDesc is not null) CardFrameDesc.Text = AppLocalization.Get("mod_frame_desc");
         if (CardFrameUploadBtn is not null) CardFrameUploadBtn.Content = AppLocalization.Get("btn_upload_img");
         if (CardFrameRemoveBtn is not null) CardFrameRemoveBtn.Content = AppLocalization.Get("btn_delete");
         if (DrawerResetModuleBtn is not null) DrawerResetModuleBtn.Content = AppLocalization.Get("btn_reset");
+
+        if (DrawerHeaderEditLabel is not null) DrawerHeaderEditLabel.Text = AppLocalization.Get("drawer_header_label");
+        if (DrawerFontLabel is not null) DrawerFontLabel.Text = AppLocalization.Get("drawer_font_label");
+        if (DrawerThemeLabel is not null) DrawerThemeLabel.Text = AppLocalization.Get("drawer_theme_label");
+        if (DrawerPodiumColorsCheckBox is not null) DrawerPodiumColorsCheckBox.Content = AppLocalization.Get("drawer_podium_colors");
+
+        if (AlertTplGiftLabel is not null) AlertTplGiftLabel.Text = AppLocalization.Get("alert_tpl_gift");
+        if (AlertTplFollowLabel is not null) AlertTplFollowLabel.Text = AppLocalization.Get("alert_tpl_follow");
+        if (AlertTplLikeLabel is not null) AlertTplLikeLabel.Text = AppLocalization.Get("alert_tpl_like");
+        if (AlertPlaceholdersLabel is not null) AlertPlaceholdersLabel.Text = AppLocalization.Get("alert_placeholders");
+        if (AlertTestHeaderLabel is not null) AlertTestHeaderLabel.Text = AppLocalization.Get("alert_test_header");
+        if (AlertTestGiftBtnText is not null) AlertTestGiftBtnText.Text = AppLocalization.Get("alert_test_gift");
+        if (AlertTestFollowBtnText is not null) AlertTestFollowBtnText.Text = AppLocalization.Get("alert_test_follow");
+        if (AlertTestLikeBtnText is not null) AlertTestLikeBtnText.Text = AppLocalization.Get("alert_test_like");
+        if (GiftSoundTitleLabel is not null) GiftSoundTitleLabel.Text = AppLocalization.Get("sound_gift_title");
+        if (FollowSoundTitleLabel is not null) FollowSoundTitleLabel.Text = AppLocalization.Get("sound_follow_title");
+        if (LikeSoundTitleLabel is not null) LikeSoundTitleLabel.Text = AppLocalization.Get("sound_like_title");
+        if (DrawerVolumeLabel is not null) DrawerVolumeLabel.Text = AppLocalization.Get("drawer_volume_label");
+
+        if (DrawerTtsPreviewHeaderText is not null) DrawerTtsPreviewHeaderText.Text = AppLocalization.Get("tts_preview_title");
+        if (DrawerTtsVoicePreviewText is not null) DrawerTtsVoicePreviewText.Text = AppLocalization.Format("drawer_active_voice", SelectedTtsVoiceId);
+        if (SettingsTtsVoiceLabel is not null) SettingsTtsVoiceLabel.Text = AppLocalization.Get("tts_voice_label");
+        if (TtsRateLabel is not null) TtsRateLabel.Text = AppLocalization.Get("tts_rate_label");
+        if (TtsPitchLabel is not null) TtsPitchLabel.Text = AppLocalization.Get("tts_pitch_label");
+        if (LocalAudioPreviewText is not null) LocalAudioPreviewText.Text = AppLocalization.Get("tts_local_preview");
+        if (TtsTestInputLabel is not null) TtsTestInputLabel.Text = AppLocalization.Get("tts_test_label");
+        if (DrawerTtsTestTextBox is not null) DrawerTtsTestTextBox.Text = AppLocalization.Get("test_tts_message");
+        if (SendTestChatBtn is not null) SendTestChatBtn.Content = AppLocalization.Get("tts_test_btn");
+
+        if (AudioUploadTitleText is not null) AudioUploadTitleText.Text = AppLocalization.Get("audio_upload_title");
+        if (AudioUploadDescText is not null) AudioUploadDescText.Text = AppLocalization.Get("audio_upload_desc");
+        if (AudioChooseFileBtnText is not null) AudioChooseFileBtnText.Text = AppLocalization.Get("audio_choose_file");
 
         RefreshCardThemeOptions();
 
         if (OverlayCustomizerDrawer is not null && OverlayCustomizerDrawer.Visibility == Visibility.Visible)
             OpenDrawerForModule(_activeDrawerModule);
 
+        SyncDefaultTextsToCurrentLanguage();
         UpdateSliderReadouts();
+    }
+
+    private static bool IsAnyDefaultValue(string? current, string key)
+    {
+        if (string.IsNullOrWhiteSpace(current))
+            return true;
+
+        string trimmed = current.Trim();
+        return trimmed.Equals(AppLocalization.GetForLang("hu", key), StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals(AppLocalization.GetForLang("en", key), StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals(AppLocalization.GetForLang("de", key), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void SyncDefaultTextsToCurrentLanguage()
+    {
+        bool prev = _isInitializingUi;
+        _isInitializingUi = true;
+        try
+        {
+            if (_activeBoxes.TryGetValue("coins", out var coinsBox) &&
+                IsAnyDefaultValue(coinsBox.HeaderText, "default_header_coins"))
+            {
+                coinsBox.HeaderText = AppLocalization.Get("default_header_coins");
+            }
+
+            if (_activeBoxes.TryGetValue("likes", out var likesBox) &&
+                IsAnyDefaultValue(likesBox.HeaderText, "default_header_likes"))
+            {
+                likesBox.HeaderText = AppLocalization.Get("default_header_likes");
+            }
+
+            if (_activeDrawerModule is "coins" or "likes" &&
+                DrawerHeaderTextBox is not null &&
+                _activeBoxes.TryGetValue(_activeDrawerModule, out var activeEditBox))
+            {
+                DrawerHeaderTextBox.Text = activeEditBox.HeaderText;
+            }
+
+            bool tplChanged = false;
+            if (DrawerGiftAlertTemplateTextBox is not null &&
+                IsAnyDefaultValue(DrawerGiftAlertTemplateTextBox.Text, "default_tpl_gift"))
+            {
+                DrawerGiftAlertTemplateTextBox.Text = AppLocalization.Get("default_tpl_gift");
+                tplChanged = true;
+            }
+
+            if (DrawerFollowAlertTemplateTextBox is not null &&
+                IsAnyDefaultValue(DrawerFollowAlertTemplateTextBox.Text, "default_tpl_follow"))
+            {
+                DrawerFollowAlertTemplateTextBox.Text = AppLocalization.Get("default_tpl_follow");
+                tplChanged = true;
+            }
+
+            if (DrawerLikeAlertTemplateTextBox is not null &&
+                IsAnyDefaultValue(DrawerLikeAlertTemplateTextBox.Text, "default_tpl_like"))
+            {
+                DrawerLikeAlertTemplateTextBox.Text = AppLocalization.Get("default_tpl_like");
+                tplChanged = true;
+            }
+
+            if (tplChanged)
+                AlertTemplatesChanged?.Invoke(GiftAlertTemplate, FollowAlertTemplate, LikeAlertTemplate);
+        }
+        finally
+        {
+            _isInitializingUi = prev;
+        }
     }
 
     private void RefreshCardThemeOptions()
@@ -425,11 +523,11 @@ public partial class OverlaysView : WpfUserControl
             {
                 opt.Name = opt.Id.ToLowerInvariant() switch
                 {
-                    "glass" => "Üveg (Glass)",
-                    "neon" => "Neon keret",
-                    "dark" => "Sötét HUD kártya",
-                    "gold" => "Arany Prémium",
-                    _ => "Átlátszó"
+                    "glass" => AppLocalization.Get("theme_glass"),
+                    "neon" => AppLocalization.Get("theme_neon"),
+                    "dark" => AppLocalization.Get("theme_dark"),
+                    "gold" => AppLocalization.Get("theme_gold"),
+                    _ => AppLocalization.Get("theme_transparent")
                 };
             }
 
@@ -510,17 +608,19 @@ public partial class OverlaysView : WpfUserControl
         DrawerAddToCanvasBtn.Visibility = !isTts ? Visibility.Visible : Visibility.Collapsed;
 
         if (Palette1Label is not null)
-            Palette1Label.Text = isAlert ? "Kiemelt név színe:" : "Fejléc színe:";
+            Palette1Label.Text = isAlert ? AppLocalization.Get("palette_alert_name") : AppLocalization.Get("palette_lb_header");
         if (Palette2Label is not null)
-            Palette2Label.Text = isAlert ? "Főszöveg színe:" : "Nevek színe:";
+            Palette2Label.Text = isAlert ? AppLocalization.Get("palette_alert_body") : AppLocalization.Get("palette_lb_user");
         if (Palette3Label is not null)
-            Palette3Label.Text = isAlert ? "Érték / Ajándék színe:" : "Számláló színe:";
+            Palette3Label.Text = isAlert ? AppLocalization.Get("palette_alert_val") : AppLocalization.Get("palette_lb_val");
 
         if (!isTts && _activeBoxes.TryGetValue(_activeDrawerModule, out var box))
         {
             if (string.IsNullOrWhiteSpace(box.HeaderText))
             {
-                box.HeaderText = _activeDrawerModule == "coins" ? "Ajándékozók" : "Kedvelők";
+                box.HeaderText = _activeDrawerModule == "coins"
+                    ? AppLocalization.Get("default_header_coins")
+                    : AppLocalization.Get("default_header_likes");
             }
             if (string.IsNullOrWhiteSpace(box.ValueColorHex))
             {
@@ -553,11 +653,6 @@ public partial class OverlaysView : WpfUserControl
 
         UpdateDrawerLivePreview();
     }
-
-    private static readonly string[] HybridPresetColors =
-    [
-        "#F59E0B", "#EF4444", "#38BDF8", "#22C55E"
-    ];
 
     private void RebuildColorPalettes(BoxLayoutItem box)
     {
@@ -616,7 +711,7 @@ public partial class OverlaysView : WpfUserControl
                     : new SolidColorBrush(WpfColor.FromRgb(51, 65, 85)),
                 BorderThickness = isSelected ? new Thickness(2.4) : new Thickness(1.2),
                 ToolTip = hex,
-                Cursor = System.Windows.Input.Cursors.Hand
+                Cursor = WpfCursors.Hand
             };
 
             var borderFactory = new FrameworkElementFactory(typeof(Border));
@@ -647,7 +742,7 @@ public partial class OverlaysView : WpfUserControl
                 Background = hasCustomColor
                     ? UiHelpers.ParseBrushOrDefault(slotHex, WpfColor.FromRgb(30, 41, 59))
                     : new SolidColorBrush(WpfColor.FromRgb(15, 23, 42)),
-                Cursor = System.Windows.Input.Cursors.Hand,
+                Cursor = WpfCursors.Hand,
                 ToolTip = hasCustomColor
                     ? $"{slotHex} (Bal klikk: kiválasztás, Jobb klikk: átszínezés)"
                     : "Egyedi szín beállítása (ceruza)"
@@ -674,7 +769,7 @@ public partial class OverlaysView : WpfUserControl
                 Text = "✎",
                 FontSize = 12,
                 FontWeight = FontWeights.Bold,
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false,
                 Foreground = hasCustomColor
@@ -841,13 +936,13 @@ public partial class OverlaysView : WpfUserControl
 
         if (mod == "coins")
         {
-            box.HeaderText = "Ajándékozók";
+            box.HeaderText = AppLocalization.Get("default_header_coins");
             box.ColorHex = "#F59E0B";
             box.ValueColorHex = "#F59E0B";
         }
         else if (mod == "likes")
         {
-            box.HeaderText = "Kedvelők";
+            box.HeaderText = AppLocalization.Get("default_header_likes");
             box.ColorHex = "#EF4444";
             box.ValueColorHex = "#EF4444";
         }
@@ -864,9 +959,9 @@ public partial class OverlaysView : WpfUserControl
             if (ActiveLikeSoundNameText is not null)
                 ActiveLikeSoundNameText.Text = AppLocalization.Get("sound_default");
 
-            string gTpl = "{username} {repeatcount} db {giftname} {gift} küldött!";
-            string fTpl = "{username} mostantól a közösség tagja!";
-            string lTpl = "{totallikecount} lájk mérföldkő elérve!";
+            string gTpl = AppLocalization.Get("default_tpl_gift");
+            string fTpl = AppLocalization.Get("default_tpl_follow");
+            string lTpl = AppLocalization.Get("default_tpl_like");
 
             _isInitializingUi = true;
             try
@@ -951,13 +1046,13 @@ public partial class OverlaysView : WpfUserControl
             DrawerPreviewHeart2.Visibility = isCoins ? Visibility.Collapsed : Visibility.Visible;
             DrawerPreviewHeart3.Visibility = isCoins ? Visibility.Collapsed : Visibility.Visible;
 
-            ApplyFontFamily(DrawerLeaderboardPreviewBox, box.FontFamily);
+            UiHelpers.ApplyFontFamily(DrawerLeaderboardPreviewBox, box.FontFamily);
         }
         else if (_activeDrawerModule == "alert")
         {
             ApplyCardThemeToBorder(DrawerAlertPreviewBox, box.CardTheme);
             RenderAlertTemplatePreview();
-            ApplyFontFamily(DrawerAlertPreviewBox, box.FontFamily);
+            UiHelpers.ApplyFontFamily(DrawerAlertPreviewBox, box.FontFamily);
         }
     }
 
@@ -1017,20 +1112,16 @@ public partial class OverlaysView : WpfUserControl
 
         DrawerAlertPreviewTokensPanel.Children.Clear();
 
-        var regex = new System.Text.RegularExpressions.Regex(@"(\[\[USER:[^\]]+\]\]|\[\[VAL:[^\]]+\]\]|\[\[GIFTICON\]\])");
-        string[] parts = regex.Split(tokenized);
-
-        foreach (string part in parts)
+        foreach (string part in AlertTokenRegex.Split(tokenized))
         {
             if (string.IsNullOrEmpty(part))
                 continue;
 
             if (part.StartsWith("[[USER:", StringComparison.Ordinal))
             {
-                string val = part[7..^2];
                 DrawerAlertPreviewTokensPanel.Children.Add(new TextBlock
                 {
-                    Text = val,
+                    Text = part[7..^2],
                     FontWeight = FontWeights.Bold,
                     FontSize = 14,
                     Foreground = nameBrush,
@@ -1039,10 +1130,9 @@ public partial class OverlaysView : WpfUserControl
             }
             else if (part.StartsWith("[[VAL:", StringComparison.Ordinal))
             {
-                string val = part[6..^2];
                 DrawerAlertPreviewTokensPanel.Children.Add(new TextBlock
                 {
-                    Text = val,
+                    Text = part[6..^2],
                     FontWeight = FontWeights.Bold,
                     FontSize = 14,
                     Foreground = valBrush,
@@ -1053,7 +1143,7 @@ public partial class OverlaysView : WpfUserControl
             {
                 if (mode == "gift" && sampleGift?.PreviewImage is not null)
                 {
-                    DrawerAlertPreviewTokensPanel.Children.Add(new System.Windows.Controls.Image
+                    DrawerAlertPreviewTokensPanel.Children.Add(new WpfImage
                     {
                         Source = sampleGift.PreviewImage,
                         Width = 24,
@@ -1161,20 +1251,13 @@ public partial class OverlaysView : WpfUserControl
 
         _activeAlertPreviewMode = "gift";
 
-        GiftCatalogEntry sample;
-        if (_giftCatalog.Count > 0)
-        {
-            int idx = Random.Shared.Next(_giftCatalog.Count);
-            sample = _giftCatalog[idx];
-        }
-        else
-        {
-            sample = new GiftCatalogEntry { Name = "Rózsa", Coins = 1 };
-        }
+        GiftCatalogEntry sample = _giftCatalog.Count > 0
+            ? _giftCatalog[Random.Shared.Next(_giftCatalog.Count)]
+            : new GiftCatalogEntry { Name = "Rózsa", Coins = 1 };
 
         RenderAlertTemplatePreview(sample);
         if (_activeBoxes.TryGetValue("alert", out var box))
-            ApplyFontFamily(DrawerAlertPreviewBox, box.FontFamily);
+            UiHelpers.ApplyFontFamily(DrawerAlertPreviewBox, box.FontFamily);
 
         string viewer = AppLocalization.Get("test_viewer_name");
         _engine.RegisterGift(viewer, sample.Name, 5, Math.Max(1, sample.Coins), sample.WebImageUrl);
@@ -1266,10 +1349,7 @@ public partial class OverlaysView : WpfUserControl
 
     private async void OpenAudioPickerModal_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.Tag is string slot)
-            _activeAudioSlot = slot;
-        else
-            _activeAudioSlot = "gift";
+        _activeAudioSlot = (sender as FrameworkElement)?.Tag as string ?? "gift";
 
         if (AudioPickerModalTitle is not null)
             AudioPickerModalTitle.Text = _activeAudioSlot switch
@@ -1304,19 +1384,49 @@ public partial class OverlaysView : WpfUserControl
 
     private void MyInstantsLink_RequestNavigate(object sender, RequestNavigateEventArgs e)
     {
-        Process.Start(new ProcessStartInfo
+        try
         {
-            FileName = e.Uri.AbsoluteUri,
-            UseShellExecute = true
-        });
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = e.Uri.AbsoluteUri,
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+        }
         e.Handled = true;
+    }
+
+    private void ApplySelectedAudioSlot(string slot, string displayName, string assetUrl)
+    {
+        switch (slot)
+        {
+            case "follow":
+                if (ActiveFollowSoundNameText is not null)
+                    ActiveFollowSoundNameText.Text = displayName;
+                CustomFollowSoundChanged?.Invoke(assetUrl);
+                break;
+
+            case "like":
+                if (ActiveLikeSoundNameText is not null)
+                    ActiveLikeSoundNameText.Text = displayName;
+                CustomLikeSoundChanged?.Invoke(assetUrl);
+                break;
+
+            default:
+                if (ActiveAlertSoundNameText is not null)
+                    ActiveAlertSoundNameText.Text = displayName;
+                CustomAlertSoundChanged?.Invoke(assetUrl);
+                break;
+        }
     }
 
     private void InspectorUploadAlertSound_Click(object sender, RoutedEventArgs e)
     {
         string? pickedFile = CustomFilePickerDialog.ShowPicker(
             Window.GetWindow(this),
-            "Hangfájl kiválasztása (MP3, WAV, OGG)",
+            AppLocalization.Get("picker_title_audio"),
             [".mp3", ".wav", ".ogg"]);
 
         if (string.IsNullOrWhiteSpace(pickedFile))
@@ -1333,25 +1443,7 @@ public partial class OverlaysView : WpfUserControl
             if (AudioPickerModalOverlay is not null)
                 AudioPickerModalOverlay.Visibility = Visibility.Collapsed;
 
-            if (_activeAudioSlot == "follow")
-            {
-                if (ActiveFollowSoundNameText is not null)
-                    ActiveFollowSoundNameText.Text = fileName;
-                CustomFollowSoundChanged?.Invoke("/assets/" + fileName);
-            }
-            else if (_activeAudioSlot == "like")
-            {
-                if (ActiveLikeSoundNameText is not null)
-                    ActiveLikeSoundNameText.Text = fileName;
-                CustomLikeSoundChanged?.Invoke("/assets/" + fileName);
-            }
-            else
-            {
-                if (ActiveAlertSoundNameText is not null)
-                    ActiveAlertSoundNameText.Text = fileName;
-                CustomAlertSoundChanged?.Invoke("/assets/" + fileName);
-            }
-
+            ApplySelectedAudioSlot(_activeAudioSlot, fileName, "/assets/" + fileName);
             LogRequested?.Invoke(AppLocalization.Format("log_alert_sound_set", fileName));
         }
         catch (Exception ex)
@@ -1363,25 +1455,7 @@ public partial class OverlaysView : WpfUserControl
     private void InspectorResetAlertSound_Click(object sender, RoutedEventArgs e)
     {
         string slot = (sender as FrameworkElement)?.Tag as string ?? "gift";
-        if (slot == "follow")
-        {
-            if (ActiveFollowSoundNameText is not null)
-                ActiveFollowSoundNameText.Text = AppLocalization.Get("sound_default");
-            CustomFollowSoundChanged?.Invoke("");
-        }
-        else if (slot == "like")
-        {
-            if (ActiveLikeSoundNameText is not null)
-                ActiveLikeSoundNameText.Text = AppLocalization.Get("sound_default");
-            CustomLikeSoundChanged?.Invoke("");
-        }
-        else
-        {
-            if (ActiveAlertSoundNameText is not null)
-                ActiveAlertSoundNameText.Text = AppLocalization.Get("sound_default");
-            CustomAlertSoundChanged?.Invoke("");
-        }
-
+        ApplySelectedAudioSlot(slot, AppLocalization.Get("sound_default"), "");
         LogRequested?.Invoke(AppLocalization.Get("log_alert_sound_reset"));
     }
 
@@ -1447,9 +1521,7 @@ public partial class OverlaysView : WpfUserControl
     private async void MyInstantsPreview_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement fe && fe.Tag is string mp3Url && !string.IsNullOrWhiteSpace(mp3Url))
-        {
             await _myInstants.PreviewAsync(mp3Url, 0.8);
-        }
     }
 
     private async void MyInstantsSelect_Click(object sender, RoutedEventArgs e)
@@ -1465,49 +1537,12 @@ public partial class OverlaysView : WpfUserControl
             if (AudioPickerModalOverlay is not null)
                 AudioPickerModalOverlay.Visibility = Visibility.Collapsed;
 
-            if (_activeAudioSlot == "follow")
-            {
-                if (ActiveFollowSoundNameText is not null)
-                    ActiveFollowSoundNameText.Text = item.Title;
-                CustomFollowSoundChanged?.Invoke("/assets/" + fileName);
-            }
-            else if (_activeAudioSlot == "like")
-            {
-                if (ActiveLikeSoundNameText is not null)
-                    ActiveLikeSoundNameText.Text = item.Title;
-                CustomLikeSoundChanged?.Invoke("/assets/" + fileName);
-            }
-            else
-            {
-                if (ActiveAlertSoundNameText is not null)
-                    ActiveAlertSoundNameText.Text = item.Title;
-                CustomAlertSoundChanged?.Invoke("/assets/" + fileName);
-            }
-
+            ApplySelectedAudioSlot(_activeAudioSlot, item.Title, "/assets/" + fileName);
             LogRequested?.Invoke(AppLocalization.Format("log_alert_myinstants_set", item.Title));
         }
         catch (Exception ex)
         {
             LogRequested?.Invoke($"[Alert] {ex.Message}");
-        }
-    }
-
-    private static void ApplyFontFamily(DependencyObject root, string? fontName)
-    {
-        if (string.IsNullOrWhiteSpace(fontName))
-            return;
-
-        try
-        {
-            var ff = new System.Windows.Media.FontFamily(fontName);
-            foreach (var tb in UiHelpers.FindVisualChildren<TextBlock>(root))
-            {
-                if (tb.Text != "👑" && tb.Text != "❤" && tb.Text != "🎁")
-                    tb.FontFamily = ff;
-            }
-        }
-        catch
-        {
         }
     }
 

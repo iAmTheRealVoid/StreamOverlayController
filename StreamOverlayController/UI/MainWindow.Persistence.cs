@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 
 namespace StreamOverlayController;
+
 public partial class MainWindow
 {
     private const string WindowsRunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";

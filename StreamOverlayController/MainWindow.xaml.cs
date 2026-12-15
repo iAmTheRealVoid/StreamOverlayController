@@ -1,8 +1,4 @@
-﻿using System.Drawing;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
-
-namespace StreamOverlayController;
+﻿namespace StreamOverlayController;
 
 public partial class MainWindow : Window
 {
@@ -76,20 +72,6 @@ public partial class MainWindow : Window
     private string _likeAlertTemplate = "{totallikecount} lájk mérföldkő elérve!";
     private DispatcherTimer? _settingsFeedbackTimer;
 
-    private sealed class GiftCatalogJsonRoot
-    {
-        public List<GiftCatalogJsonItem>? Gifts { get; set; }
-    }
-
-    private sealed class GiftCatalogJsonItem
-    {
-        public long Id { get; set; }
-        public string Slug { get; set; } = "";
-        public string Name { get; set; } = "";
-        public string EnName { get; set; } = "";
-        public string File { get; set; } = "";
-        public int Coins { get; set; } = 1;
-    }
     public bool ShouldStartMinimized => SettingsStartMinimizedCheckBox?.IsChecked == true;
     public MainWindow()
     {
@@ -111,11 +93,17 @@ public partial class MainWindow : Window
         InitializeSystemTrayIcon();
 
         _engine = new LiveEngine(AppendLog);
-        _engine.StartOverlayServer(DefaultOverlayPort);
 
         InitializeComboOptions();
         InitializeDefaultBoxLayouts();
+
+        LoadSettings();
+        string loadedLang = (SettingsLanguageComboBox?.SelectedItem as LanguageOption)?.Code ?? "hu";
+        AppLocalization.SetLanguage(loadedLang);
+        ApplyUiLanguage(loadedLang);
         LoadGiftCatalog();
+
+        _engine.StartOverlayServer(DefaultOverlayPort);
 
         OverlaysViewControl.Initialize(
             _engine,
@@ -126,10 +114,6 @@ public partial class MainWindow : Window
             _giftCatalog);
         WireOverlaysViewEvents();
 
-        LoadSettings();
-        string loadedLang = (SettingsLanguageComboBox?.SelectedItem as LanguageOption)?.Code ?? "hu";
-        ApplyUiLanguage(loadedLang);
-        LoadGiftCatalog();
         LoadLayout();
 
         InitializeEnhancedFeatures();
@@ -269,14 +253,7 @@ public partial class MainWindow : Window
             Padding = new Padding(2, 4, 2, 4)
         };
 
-        menu.HandleCreated += (_, _) => TryApplyWin11RoundedCorner(menu.Handle);
-        menu.Opened += (_, _) =>
-        {
-            TryApplyWin11RoundedCorner(menu.Handle);
-            ApplyRoundedRegionFallback((System.Windows.Forms.ContextMenuStrip)menu, 10);
-        };
-
-        var openItem = new ToolStripMenuItem("Megnyitás", null, (_, _) => RestoreFromSystemTray())
+        var openItem = new ToolStripMenuItem(AppLocalization.Get("tray_open"), null, (_, _) => RestoreFromSystemTray())
         {
             ForeColor = System.Drawing.Color.FromArgb(248, 250, 252),
             Font = new Font("Segoe UI", 10f, System.Drawing.FontStyle.Regular),
@@ -284,12 +261,24 @@ public partial class MainWindow : Window
             Padding = new Padding(12, 6, 12, 6)
         };
 
-        var exitItem = new ToolStripMenuItem("Kilépés", null, (_, _) => ExitApplicationCompletely())
+        var exitItem = new ToolStripMenuItem(AppLocalization.Get("tray_exit"), null, (_, _) => ExitApplicationCompletely())
         {
             ForeColor = System.Drawing.Color.FromArgb(248, 113, 113),
             Font = new Font("Segoe UI", 10f, System.Drawing.FontStyle.Regular),
             TextAlign = ContentAlignment.MiddleCenter,
             Padding = new Padding(12, 6, 12, 6)
+        };
+
+        menu.HandleCreated += (_, _) => TryApplyWin11RoundedCorner(menu.Handle);
+        menu.Opening += (_, _) =>
+        {
+            openItem.Text = AppLocalization.Get("tray_open");
+            exitItem.Text = AppLocalization.Get("tray_exit");
+        };
+        menu.Opened += (_, _) =>
+        {
+            TryApplyWin11RoundedCorner(menu.Handle);
+            ApplyRoundedRegionFallback((System.Windows.Forms.ContextMenuStrip)menu, 10);
         };
 
         menu.Items.Add(openItem);
@@ -472,7 +461,7 @@ public partial class MainWindow : Window
     {
         UpdateCanvasZoom();
 
-        if (TryFindResource("PulseHeartStoryboard") is System.Windows.Media.Animation.Storyboard heartSb)
+        if (TryFindResource("PulseHeartStoryboard") is Storyboard heartSb)
         {
             heartSb.Begin(HeartIcon1, true);
             heartSb.Begin(HeartIcon2, true);
@@ -785,7 +774,7 @@ public partial class MainWindow : Window
             {
                 "activity" => AppLocalization.Get("logs_desc_act"),
                 "uisettings" => AppLocalization.Get("logs_desc_ui"),
-                "debug" => "Nyers TikTok / Node.js bridge csomagok és diagnosztikai üzenetek (automatikusan mentve a logs mappába).",
+                "debug" => AppLocalization.Get("logs_desc_raw"),
                 _ => AppLocalization.Get("logs_desc_conn")
             };
         }
@@ -1086,6 +1075,24 @@ public partial class MainWindow : Window
         if (ResetDesignerBtn is not null) ResetDesignerBtn.Content = AppLocalization.Get("canvas_reset");
         if (SaveDesignerBtn is not null) SaveDesignerBtn.Content = AppLocalization.Get("canvas_save");
 
+        if (AddSourceCoinsMenuItem is not null) AddSourceCoinsMenuItem.Header = AppLocalization.Get("mod_coins_title");
+        if (AddSourceLikesMenuItem is not null) AddSourceLikesMenuItem.Header = AppLocalization.Get("mod_likes_title");
+        if (AddSourceAlertMenuItem is not null) AddSourceAlertMenuItem.Header = AppLocalization.Get("mod_alert_title");
+        if (AddSourceFrameMenuItem is not null) AddSourceFrameMenuItem.Header = AppLocalization.Get("canvas_menu_upload_frame");
+
+        if (InspectorRotLeftBtn is not null) InspectorRotLeftBtn.ToolTip = AppLocalization.Get("inspector_rot_left_tip");
+        if (InspectorRotResetBtn is not null) InspectorRotResetBtn.ToolTip = AppLocalization.Get("inspector_rot_reset_tip");
+        if (InspectorRotRightBtn is not null) InspectorRotRightBtn.ToolTip = AppLocalization.Get("inspector_rot_right_tip");
+        if (InspectorLockBtn is not null) InspectorLockBtn.ToolTip = AppLocalization.Get("inspector_lock_tip");
+        if (InspectorHideBtn is not null) InspectorHideBtn.ToolTip = AppLocalization.Get("inspector_hide_tip");
+        if (InspectorSettingsBtn is not null) InspectorSettingsBtn.Content = AppLocalization.Get("inspector_settings_btn");
+
+        if (CanvasTestLabelText is not null) CanvasTestLabelText.Text = AppLocalization.Get("canvas_test_label");
+        if (CanvasTestGiftBtn is not null) CanvasTestGiftBtn.Content = AppLocalization.Get("canvas_test_gift");
+        if (CanvasTestFollowBtn is not null) CanvasTestFollowBtn.Content = AppLocalization.Get("canvas_test_follow");
+        if (CanvasTestLikeBtn is not null) CanvasTestLikeBtn.Content = AppLocalization.Get("canvas_test_like");
+        if (CanvasResetTestBtn is not null) CanvasResetTestBtn.ToolTip = AppLocalization.Get("canvas_test_reset_tip");
+
         if (SettingsTitleText is not null) SettingsTitleText.Text = AppLocalization.Get("settings_title");
         if (SettingsChannelLabel is not null) SettingsChannelLabel.Text = AppLocalization.Get("settings_channel");
         if (SettingsLanguageLabel is not null) SettingsLanguageLabel.Text = AppLocalization.Get("settings_lang");
@@ -1102,6 +1109,10 @@ public partial class MainWindow : Window
         if (ResetModalCancelBtn is not null) ResetModalCancelBtn.Content = AppLocalization.Get("btn_cancel");
         if (ResetModalConfirmBtn is not null) ResetModalConfirmBtn.Content = AppLocalization.Get("reset_modal_confirm");
 
+        if (WinMinimizeBtn is not null) WinMinimizeBtn.ToolTip = AppLocalization.Get("win_min_tip");
+        if (WinMaximizeBtn is not null) WinMaximizeBtn.ToolTip = AppLocalization.Get("win_max_tip");
+        if (WinCloseTrayBtn is not null) WinCloseTrayBtn.ToolTip = AppLocalization.Get("win_hide_tray_tip");
+        if (TabDebugLogButton is not null) TabDebugLogButton.Content = AppLocalization.Get("logs_tab_raw");
         if (TabConnectionLogButton is not null) TabConnectionLogButton.Content = AppLocalization.Get("logs_tab_conn");
         if (TabActivityLogButton is not null) TabActivityLogButton.Content = AppLocalization.Get("logs_tab_act");
         if (TabUiSettingsLogButton is not null) TabUiSettingsLogButton.Content = AppLocalization.Get("logs_tab_ui");
@@ -1159,6 +1170,45 @@ public partial class MainWindow : Window
         SaveSettings();
     }
 
+    private static bool IsAnyDefaultLocalization(string? value, string key)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return true;
+
+        string trimmed = value.Trim();
+        return trimmed.Equals(AppLocalization.GetForLang("hu", key), StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals(AppLocalization.GetForLang("en", key), StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals(AppLocalization.GetForLang("de", key), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void SyncOverlayDefaultTextsToLanguage()
+    {
+        string coinsHeader = AppLocalization.Get("default_header_coins");
+        string likesHeader = AppLocalization.Get("default_header_likes");
+
+        foreach (var dict in new[] { _activeBoxes, _landscapeBoxes, _portraitBoxes })
+        {
+            if (dict.TryGetValue("coins", out var cBox) && IsAnyDefaultLocalization(cBox.HeaderText, "default_header_coins"))
+                cBox.HeaderText = coinsHeader;
+
+            if (dict.TryGetValue("likes", out var lBox) && IsAnyDefaultLocalization(lBox.HeaderText, "default_header_likes"))
+                lBox.HeaderText = likesHeader;
+        }
+
+        if (IsAnyDefaultLocalization(_giftAlertTemplate, "default_tpl_gift"))
+            _giftAlertTemplate = AppLocalization.Get("default_tpl_gift");
+
+        if (IsAnyDefaultLocalization(_followAlertTemplate, "default_tpl_follow"))
+            _followAlertTemplate = AppLocalization.Get("default_tpl_follow");
+
+        if (IsAnyDefaultLocalization(_likeAlertTemplate, "default_tpl_like"))
+            _likeAlertTemplate = AppLocalization.Get("default_tpl_like");
+
+        OverlaysViewControl.GiftAlertTemplate = _giftAlertTemplate;
+        OverlaysViewControl.FollowAlertTemplate = _followAlertTemplate;
+        OverlaysViewControl.LikeAlertTemplate = _likeAlertTemplate;
+    }
+
     private void SettingsLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isInitializingUi)
@@ -1167,29 +1217,12 @@ public partial class MainWindow : Window
         string lang = (SettingsLanguageComboBox?.SelectedItem as LanguageOption)?.Code ?? "hu";
         ApplyUiLanguage(lang);
         LoadGiftCatalog();
+        SyncOverlayDefaultTextsToLanguage();
 
-        if (lang == "en")
-        {
-            _giftAlertTemplate = "{username} sent {repeatcount}x {giftname} {gift}!";
-            _followAlertTemplate = "{username} just followed!";
-            _likeAlertTemplate = "{totallikecount} likes milestone reached!";
-        }
-        else if (lang == "de")
-        {
-            _giftAlertTemplate = "{username} hat {repeatcount}x {giftname} {gift} gesendet!";
-            _followAlertTemplate = "{username} folgt jetzt!";
-            _likeAlertTemplate = "{totallikecount} Likes-Meilenstein erreicht!";
-        }
-        else
-        {
-            _giftAlertTemplate = "{username} {repeatcount} db {giftname} {gift} küldött!";
-            _followAlertTemplate = "{username} mostantól a közösség tagja!";
-            _likeAlertTemplate = "{totallikecount} lájk mérföldkő elérve!";
-        }
-
-        OverlaysViewControl.GiftAlertTemplate = _giftAlertTemplate;
-        OverlaysViewControl.FollowAlertTemplate = _followAlertTemplate;
-        OverlaysViewControl.LikeAlertTemplate = _likeAlertTemplate;
+        ApplyAllBoxLayoutsToCanvas();
+        RefreshCanvasTestDisplay();
+        RefreshSourcesList();
+        PushLayoutAndAssetsToEngine();
 
         SaveSettings();
         SaveLayout();

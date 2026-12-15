@@ -1,4 +1,5 @@
 ﻿namespace StreamOverlayController.UI;
+
 internal sealed class CustomFilePickerDialog : Window
 {
     private sealed class FileEntryItem
@@ -77,7 +78,7 @@ internal sealed class CustomFilePickerDialog : Window
 
         // Navigációs sáv
         var navPanel = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var upBtn = CreateRoundedButton("⬆ Feljebb", "#1E293B", "#334155", 8);
+        var upBtn = CreateRoundedButton(AppLocalization.Get("picker_up"), "#1E293B", "#334155", 8);
         upBtn.Margin = new Thickness(0, 0, 6, 0);
         upBtn.Click += (_, _) =>
         {
@@ -114,11 +115,11 @@ internal sealed class CustomFilePickerDialog : Window
         midGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var placesStack = new StackPanel();
-        AddQuickPlace(placesStack, "🖥", "Asztal", Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
-        AddQuickPlace(placesStack, "⬇", "Letöltések", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
-        AddQuickPlace(placesStack, "📄", "Dokumentumok", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        AddQuickPlace(placesStack, "🖼", "Képek", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
-        AddQuickPlace(placesStack, "🎵", "Zene", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
+        AddQuickPlace(placesStack, "🖥", AppLocalization.Get("picker_desktop"), Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
+        AddQuickPlace(placesStack, "⬇", AppLocalization.Get("picker_downloads"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+        AddQuickPlace(placesStack, "📄", AppLocalization.Get("picker_documents"), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        AddQuickPlace(placesStack, "🖼", AppLocalization.Get("picker_pictures"), Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+        AddQuickPlace(placesStack, "🎵", AppLocalization.Get("picker_music"), Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
 
         var placesBorder = new Border
         {
@@ -209,11 +210,11 @@ internal sealed class CustomFilePickerDialog : Window
 
         // Alsó sáv
         var bottomPanel = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
-        var cancelBtn = CreateRoundedButton("Mégse", "#1E293B", "#334155", 8);
+        var cancelBtn = CreateRoundedButton(AppLocalization.Get("btn_cancel"), "#1E293B", "#334155", 8);
         cancelBtn.Click += (_, _) => { DialogResult = false; Close(); };
         DockPanel.SetDock(cancelBtn, Dock.Right);
 
-        var openBtn = CreateRoundedButton("Kiválasztás", "#166534", "#22864B", 8);
+        var openBtn = CreateRoundedButton(AppLocalization.Get("picker_select"), "#166534", "#22864B", 8);
         openBtn.Margin = new Thickness(0, 0, 8, 0);
         openBtn.Click += (_, _) =>
         {

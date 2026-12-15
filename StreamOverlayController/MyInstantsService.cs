@@ -1,20 +1,26 @@
-﻿using System.Net.Http;
+﻿namespace StreamOverlayController.Services;
 
-namespace StreamOverlayController.Services;
 public sealed class MyInstantSearchResult
 {
     public string Title { get; set; } = "";
     public string Mp3Url { get; set; } = "";
 }
 
-public sealed class MyInstantsService
+public sealed class MyInstantsService : IDisposable
 {
-    private static readonly HttpClient Http = new()
-    {
-        Timeout = TimeSpan.FromSeconds(12)
-    };
+    private static readonly HttpClient Http = CreateHttpClient();
 
     private CancellationTokenSource? _previewCts;
+
+    private static HttpClient CreateHttpClient()
+    {
+        var client = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(12)
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+        return client;
+    }
 
     public async Task<List<MyInstantSearchResult>> SearchAsync(string query, CancellationToken ct = default)
     {
@@ -23,12 +29,7 @@ public sealed class MyInstantsService
             ? "https://www.myinstants.com/en/index/hu/"
             : $"https://www.myinstants.com/en/search/?name={Uri.EscapeDataString(trimmed)}";
 
-        using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        req.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
-
-        using var resp = await Http.SendAsync(req, ct);
-        resp.EnsureSuccessStatusCode();
-        string html = await resp.Content.ReadAsStringAsync(ct);
+        string html = await Http.GetStringAsync(url, ct);
 
         var matches = Regex.Matches(
             html,
@@ -98,5 +99,17 @@ public sealed class MyInstantsService
 
         await File.WriteAllBytesAsync(destFile, bytes, ct);
         return fileName;
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            _previewCts?.Cancel();
+            _previewCts?.Dispose();
+        }
+        catch
+        {
+        }
     }
 }

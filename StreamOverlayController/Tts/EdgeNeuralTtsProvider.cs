@@ -1,6 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿namespace StreamOverlayController.Tts;
 
-namespace StreamOverlayController.Tts;
 public sealed class EdgeNeuralTtsProvider : ITtsProvider
 {
     private const string TrustedClientToken = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
@@ -82,7 +81,7 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
         string muid = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         string timestamp = DateTime.UtcNow.ToString(
             "ddd MMM dd yyyy HH:mm:ss 'GMT+0000 (Coordinated Universal Time)'",
-            System.Globalization.CultureInfo.InvariantCulture);
+            CultureInfo.InvariantCulture);
 
         string secMsGec = GenerateSecMsGec();
         string wsUrl =

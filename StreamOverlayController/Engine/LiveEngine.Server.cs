@@ -6,6 +6,7 @@ public sealed partial class LiveEngine
     {
         PropertyNameCaseInsensitive = true
     };
+
     private sealed class BridgeEventPayload
     {
         public string Type { get; set; } = "";
@@ -21,7 +22,6 @@ public sealed partial class LiveEngine
         public long TotalLikes { get; set; }
         public string UserId { get; set; } = "";
         public long GiftId { get; set; }
-
     }
 
     public void StartOverlayServer(int port = 8787)
@@ -39,7 +39,7 @@ public sealed partial class LiveEngine
         listener.Start();
         _httpListener = listener;
 
-        _log($"[Overlay] Helyi szerver elindítva: {LocalOverlayUrl}");
+        _log(AppLocalization.Format("log_overlay_started", LocalOverlayUrl));
 
         _serverTask = Task.Run(() => ServerLoopAsync(listener, ct), ct);
     }
@@ -76,6 +76,7 @@ public sealed partial class LiveEngine
             }
         }
     }
+
     private static bool IsLoopbackName(string host) =>
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
         || host == "127.0.0.1"
@@ -94,6 +95,7 @@ public sealed partial class LiveEngine
 
         return Uri.TryCreate(origin, UriKind.Absolute, out var uri) && IsLoopbackName(uri.Host);
     }
+
     private async Task HandleHttpContextAsync(HttpListenerContext ctx, CancellationToken ct)
     {
         try
@@ -148,17 +150,16 @@ public sealed partial class LiveEngine
     }
 
     private static readonly HashSet<string> WebExtensions = new(StringComparer.OrdinalIgnoreCase)
-{
-    ".html", ".htm", ".css", ".js", ".json",
-    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg",
-    ".mp3", ".wav", ".ogg", ".woff2"
-};
+    {
+        ".html", ".htm", ".css", ".js", ".json",
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg",
+        ".mp3", ".wav", ".ogg", ".woff2"
+    };
 
-    // Az AppData mappából csak média szolgálható ki (settings.json, layout.json nem)
     private static readonly HashSet<string> MediaExtensions = new(StringComparer.OrdinalIgnoreCase)
-{
-    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp3", ".wav", ".ogg"
-};
+    {
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp3", ".wav", ".ogg"
+    };
 
     private string? ResolveServedFilePath(string relPath)
     {
@@ -170,11 +171,11 @@ public sealed partial class LiveEngine
             return null;
 
         var roots = new List<(string Path, bool MediaOnly)>
-    {
-        (_overlayRoot, false),
-        (Path.Combine(AppContext.BaseDirectory, "Assets"), false),
-        (_appDataDir, true)
-    };
+        {
+            (_overlayRoot, false),
+            (Path.Combine(AppContext.BaseDirectory, "Assets"), false),
+            (_appDataDir, true)
+        };
 
         string? devAssets = AssetCatalog.AssetsRoot;
         if (devAssets is not null)
@@ -189,7 +190,7 @@ public sealed partial class LiveEngine
             {
                 string fullRoot = Path.GetFullPath(root);
                 if (!fullRoot.EndsWith(Path.DirectorySeparatorChar))
-                    fullRoot += Path.DirectorySeparatorChar;   // "Overlay2" ne illeszkedjen "Overlay"-re
+                    fullRoot += Path.DirectorySeparatorChar;
 
                 string candidate = Path.GetFullPath(Path.Combine(fullRoot, relPath));
                 if (candidate.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase) && File.Exists(candidate))
@@ -303,7 +304,7 @@ public sealed partial class LiveEngine
         }
 
         foreach (var c in targets)
-            c.Outbox.Writer.TryWrite(bytes);   // kliensenként egyetlen író → nincs párhuzamos SendAsync, sorrend megmarad
+            c.Outbox.Writer.TryWrite(bytes);
     }
 
     public async Task RunBridgeAsync(
@@ -314,36 +315,36 @@ public sealed partial class LiveEngine
         string cleanChannel = (channel ?? "").Trim().TrimStart('@');
         if (string.IsNullOrWhiteSpace(cleanChannel))
         {
-            onStatusChanged("offline", "Hiányzó csatornanév.");
+            onStatusChanged("offline", AppLocalization.Get("status_missing_channel"));
             return;
         }
 
         if (!File.Exists(_bridgeScriptPath))
         {
-            _log($"[Bridge] A tiktok-bridge.js nem található: {_bridgeScriptPath}");
-            onStatusChanged("offline", "Hiányzó tiktok-bridge.js");
+            _log(AppLocalization.Format("log_bridge_missing_js", _bridgeScriptPath));
+            onStatusChanged("offline", AppLocalization.Get("status_missing_js"));
             return;
         }
 
         if (!IsNodeAvailable())
         {
-            _log("[Bridge] A Node.js nem található. Telepítsd a Node.js 20+ verziót: https://nodejs.org");
-            onStatusChanged("offline", "Hiányzó Node.js");
+            _log(AppLocalization.Get("log_bridge_missing_node"));
+            onStatusChanged("offline", AppLocalization.Get("status_missing_node"));
             return;
         }
 
         if (!HasBridgeDependencies())
         {
-            _log("[Bridge] Hiányzik a tiktok-live-connector. Futtasd a bridge mappájában: npm install");
-            onStatusChanged("offline", "Hiányzó node_modules");
+            _log(AppLocalization.Get("log_bridge_missing_deps"));
+            onStatusChanged("offline", AppLocalization.Get("status_missing_deps"));
             return;
         }
 
         string apiKey = (ApiKey ?? "").Trim();
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            _log("[Bridge] Hiányzik az EulerStream API kulcs. Add meg a Beállítások fülön!");
-            onStatusChanged("offline", "Hiányzó API kulcs");
+            _log(AppLocalization.Get("log_bridge_missing_key"));
+            onStatusChanged("offline", AppLocalization.Get("status_missing_key"));
             return;
         }
 
@@ -367,6 +368,7 @@ public sealed partial class LiveEngine
         psi.ArgumentList.Add(_bridgeScriptPath);
         psi.ArgumentList.Add(cleanChannel);
         psi.Environment["EULERSTREAM_API_KEY"] = apiKey;
+        psi.Environment["APP_LANG"] = AppLocalization.CurrentLanguage;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         lock (_stateLock)
@@ -378,12 +380,12 @@ public sealed partial class LiveEngine
         {
             if (!process.Start())
             {
-                _log("[Bridge] Nem sikerült elindítani a Node.js folyamatot.");
-                onStatusChanged("offline", "Node indítási hiba");
+                _log(AppLocalization.Get("log_bridge_start_fail"));
+                onStatusChanged("offline", AppLocalization.Get("status_node_error"));
                 return;
             }
 
-            onStatusChanged("waiting", $"Csatorna figyelése: @{cleanChannel}");
+            onStatusChanged("waiting", AppLocalization.Format("status_watching_channel", cleanChannel));
 
             var errTask = Task.Run(async () =>
             {
@@ -427,7 +429,7 @@ public sealed partial class LiveEngine
         finally
         {
             StopBridgeProcess();
-            onStatusChanged("offline", "Kapcsolat lezárva");
+            onStatusChanged("offline", AppLocalization.Get("status_connection_closed"));
         }
     }
 
@@ -487,7 +489,7 @@ public sealed partial class LiveEngine
                 case "error":
                     if (!string.IsNullOrWhiteSpace(payload.Message))
                     {
-                        _log($"[Bridge hiba] {payload.Message}");
+                        _log(AppLocalization.Format("log_bridge_error_prefix", payload.Message));
                     }
                     break;
             }
@@ -523,7 +525,6 @@ public sealed partial class LiveEngine
 
     private bool HasBridgeDependencies()
     {
-        // Ugyanúgy keres, mint a Node: a script mappájától felfelé
         var dir = new DirectoryInfo(Path.GetDirectoryName(_bridgeScriptPath) ?? _bridgeWorkingDir);
         for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
         {

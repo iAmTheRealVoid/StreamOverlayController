@@ -28,99 +28,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Styles/OverlayTheme.xaml" />
             </ResourceDictionary.MergedDictionaries>
-
-            <Storyboard x:Key="SpinCoinStoryboard"
-                        RepeatBehavior="Forever">
-                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                 From="1.0"
-                                 To="-1.0"
-                                 Duration="0:0:0.9"
-                                 AutoReverse="True" />
-            </Storyboard>
-
-            <Storyboard x:Key="PulseHeartStoryboard"
-                        RepeatBehavior="Forever">
-                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                 From="1.0"
-                                 To="1.22"
-                                 Duration="0:0:0.48"
-                                 AutoReverse="True" />
-                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                 From="1.0"
-                                 To="1.22"
-                                 Duration="0:0:0.48"
-                                 AutoReverse="True" />
-            </Storyboard>
-
-            <Style x:Key="SidebarNavButtonStyle"
-                   TargetType="Button">
-                <Setter Property="Background"
-                        Value="Transparent" />
-                <Setter Property="Foreground"
-                        Value="#E2E8F0" />
-                <Setter Property="BorderBrush"
-                        Value="Transparent" />
-                <Setter Property="BorderThickness"
-                        Value="1.5" />
-                <Setter Property="Padding"
-                        Value="6,10" />
-                <Setter Property="Margin"
-                        Value="0,4" />
-                <Setter Property="Cursor"
-                        Value="Hand" />
-                <Setter Property="HorizontalContentAlignment"
-                        Value="Center" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="8"
-                                    Padding="{TemplateBinding Padding}">
-                                <ContentPresenter HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver"
-                                         Value="True">
-                                    <Setter TargetName="Bd"
-                                            Property="BorderBrush"
-                                            Value="#38BDF8" />
-                                    <Setter TargetName="Bd"
-                                            Property="Background"
-                                            Value="#1E293B" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-            <Style x:Key="CanvasResizeHandleStyle"
-                   TargetType="Border">
-                <Setter Property="Width"
-                        Value="11" />
-                <Setter Property="Height"
-                        Value="11" />
-                <Setter Property="CornerRadius"
-                        Value="5.5" />
-                <Setter Property="Background"
-                        Value="#38BDF8" />
-                <Setter Property="BorderBrush"
-                        Value="#090D16" />
-                <Setter Property="BorderThickness"
-                        Value="2" />
-                <Style.Triggers>
-                    <Trigger Property="IsMouseOver"
-                             Value="True">
-                        <Setter Property="Background"
-                                Value="#F8FAFC" />
-                        <Setter Property="BorderBrush"
-                                Value="#38BDF8" />
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -162,7 +69,8 @@
                         VerticalAlignment="Center"
                         Margin="0,0,6,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <Button Width="36"
+                <Button x:Name="WinMinimizeBtn"
+                        Width="36"
                         Height="28"
                         Margin="2,0"
                         Background="Transparent"
@@ -203,7 +111,8 @@
                     </Button.Style>
                 </Button>
 
-                <Button Width="36"
+                <Button x:Name="WinMaximizeBtn"
+                        Width="36"
                         Height="28"
                         Margin="2,0"
                         Background="Transparent"
@@ -262,7 +171,8 @@
                     </Button.Style>
                 </Button>
 
-                <Button Width="36"
+                <Button x:Name="WinCloseTrayBtn"
+                        Width="36"
                         Height="28"
                         Margin="2,0"
                         Background="Transparent"
@@ -990,17 +900,21 @@
                                         Click="AddSourceMenuBtn_Click">
                                     <Button.ContextMenu>
                                         <ContextMenu x:Name="AddSourceContextMenu">
-                                            <MenuItem Header="Top Ajándékozók"
+                                            <MenuItem x:Name="AddSourceCoinsMenuItem"
+                                                      Header="Top Ajándékozók"
                                                       Tag="coins"
                                                       Click="AddSourceFromMenu_Click" />
-                                            <MenuItem Header="Top Lájkolók"
+                                            <MenuItem x:Name="AddSourceLikesMenuItem"
+                                                      Header="Top Lájkolók"
                                                       Tag="likes"
                                                       Click="AddSourceFromMenu_Click" />
-                                            <MenuItem Header="Esemény Alert Box"
+                                            <MenuItem x:Name="AddSourceAlertMenuItem"
+                                                      Header="Esemény Alert Box"
                                                       Tag="alert"
                                                       Click="AddSourceFromMenu_Click" />
                                             <Separator />
-                                            <MenuItem Header="Egyedi Keret / Kép feltöltése"
+                                            <MenuItem x:Name="AddSourceFrameMenuItem"
+                                                      Header="Egyedi Keret / Kép feltöltése"
                                                       Click="UploadCustomFrame_Click" />
                                         </ContextMenu>
                                     </Button.ContextMenu>
@@ -1192,19 +1106,22 @@
                                                        Foreground="#F8FAFC"
                                                        VerticalAlignment="Center"
                                                        Margin="0,0,10,0" />
-                                            <Button Content="↺"
+                                            <Button x:Name="InspectorRotLeftBtn"
+                                                    Content="↺"
                                                     ToolTip="Forgatás -15°"
                                                     Padding="6,2"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Margin="0,0,3,0"
                                                     Click="InspectorRotateLeft_Click" />
-                                            <Button Content="0°"
+                                            <Button x:Name="InspectorRotResetBtn"
+                                                    Content="0°"
                                                     ToolTip="Forgatás alaphelyzet"
                                                     Padding="6,2"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Margin="0,0,3,0"
                                                     Click="InspectorRotateReset_Click" />
-                                            <Button Content="↻"
+                                            <Button x:Name="InspectorRotRightBtn"
+                                                    Content="↻"
                                                     ToolTip="Forgatás +15°"
                                                     Padding="6,2"
                                                     Style="{StaticResource ActionButtonStyle}"
@@ -1217,13 +1134,15 @@
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Margin="0,0,4,0"
                                                     Click="InspectorToggleLock_Click" />
-                                            <Button Content="👁"
+                                            <Button x:Name="InspectorHideBtn"
+                                                    Content="👁"
                                                     ToolTip="Elrejtés"
                                                     Padding="6,2"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Margin="0,0,6,0"
                                                     Click="InspectorHideSelected_Click" />
-                                            <Button Content="⚙ Beállítások"
+                                            <Button x:Name="InspectorSettingsBtn"
+                                                    Content="⚙ Beállítások"
                                                     Padding="8,2"
                                                     Background="#1E40AF"
                                                     Foreground="#EFF6FF"
@@ -1260,25 +1179,29 @@
                                             VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal"
                                                     VerticalAlignment="Center">
-                                            <TextBlock Text="Teszt:"
+                                            <TextBlock x:Name="CanvasTestLabelText"
+                                                       Text="Teszt:"
                                                        FontSize="11.5"
                                                        FontWeight="SemiBold"
                                                        Foreground="#94A3B8"
                                                        VerticalAlignment="Center"
                                                        Margin="0,0,6,0" />
-                                            <Button Content="🎁 Ajándék"
+                                            <Button x:Name="CanvasTestGiftBtn"
+                                                    Content="🎁 Ajándék"
                                                     Padding="7,2"
                                                     FontSize="11.5"
                                                     Margin="0,0,4,0"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Click="CanvasTestGift_Click" />
-                                            <Button Content="👤 Követés"
+                                            <Button x:Name="CanvasTestFollowBtn"
+                                                    Content="👤 Követés"
                                                     Padding="7,2"
                                                     FontSize="11.5"
                                                     Margin="0,0,4,0"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Click="CanvasTestFollow_Click" />
-                                            <Button Content="❤ Lájk"
+                                            <Button x:Name="CanvasTestLikeBtn"
+                                                    Content="❤ Lájk"
                                                     Padding="7,2"
                                                     FontSize="11.5"
                                                     Margin="0,0,4,0"

@@ -1,4 +1,5 @@
 ﻿namespace StreamOverlayController.Tts;
+
 internal interface ITtsProvider
 {
     string ProviderId { get; }

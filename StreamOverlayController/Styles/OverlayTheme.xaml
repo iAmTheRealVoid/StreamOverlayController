@@ -653,6 +653,42 @@
         </Setter>
     </Style>
 
+    <!-- MODERN SÖTÉT, LEKEREKÍTETT TOOLTIP -->
+    <Style TargetType="ToolTip">
+        <Setter Property="OverridesDefaultStyle"
+                Value="True" />
+        <Setter Property="HasDropShadow"
+                Value="True" />
+        <Setter Property="Foreground"
+                Value="#F8FAFC" />
+        <Setter Property="FontSize"
+                Value="12" />
+        <Setter Property="FontFamily"
+                Value="Segoe UI" />
+        <Setter Property="VerticalOffset"
+                Value="6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="#111827"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,6"
+                            Margin="4">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12"
+                                              ShadowDepth="3"
+                                              Opacity="0.6"
+                                              Color="Black" />
+                        </Border.Effect>
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- GLOBÁLIS STORYBOARDOK ÉS GOMB / KÁRTYA STÍLUSOK -->
     <Storyboard x:Key="SpinCoinStoryboard"
                 RepeatBehavior="Forever">
@@ -822,6 +858,31 @@
         <Style.Triggers>
             <Trigger Property="IsMouseOver"
                      Value="True">
+                <Setter Property="BorderBrush"
+                        Value="#38BDF8" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="CanvasResizeHandleStyle"
+           TargetType="Border">
+        <Setter Property="Width"
+                Value="11" />
+        <Setter Property="Height"
+                Value="11" />
+        <Setter Property="CornerRadius"
+                Value="5.5" />
+        <Setter Property="Background"
+                Value="#38BDF8" />
+        <Setter Property="BorderBrush"
+                Value="#090D16" />
+        <Setter Property="BorderThickness"
+                Value="2" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="#F8FAFC" />
                 <Setter Property="BorderBrush"
                         Value="#38BDF8" />
             </Trigger>

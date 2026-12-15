@@ -1,6 +1,7 @@
 ﻿using NAudio.Wave;
 
 namespace StreamOverlayController.Audio;
+
 internal static class LocalSoundPlayer
 {
     private static readonly SemaphoreSlim PlaybackLock = new(1, 1);

@@ -1,6 +1,7 @@
 ﻿using System.Windows.Shapes;
 
 namespace StreamOverlayController.UI;
+
 internal sealed class CustomColorPickerDialog : Window
 {
     private readonly Border _svArea;

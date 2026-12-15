@@ -57,7 +57,8 @@
                                                FontWeight="Bold"
                                                Foreground="#F59E0B"
                                                VerticalAlignment="Center" />
-                                    <Button Content="🔗 URL"
+                                    <Button x:Name="CardCoinsUrlBtn"
+                                            Content="🔗 URL"
                                             Tag="coins"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
@@ -100,7 +101,8 @@
                                                FontWeight="Bold"
                                                Foreground="#EF4444"
                                                VerticalAlignment="Center" />
-                                    <Button Content="🔗 URL"
+                                    <Button x:Name="CardLikesUrlBtn"
+                                            Content="🔗 URL"
                                             Tag="likes"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
@@ -143,7 +145,8 @@
                                                FontWeight="Bold"
                                                Foreground="#38BDF8"
                                                VerticalAlignment="Center" />
-                                    <Button Content="🔗 URL"
+                                    <Button x:Name="CardAlertUrlBtn"
+                                            Content="🔗 URL"
                                             Tag="alert"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
@@ -220,7 +223,8 @@
                                                FontWeight="Bold"
                                                Foreground="#A855F7"
                                                VerticalAlignment="Center" />
-                                    <Button Content="🔗 URL"
+                                    <Button x:Name="CardFrameUrlBtn"
+                                            Content="🔗 URL"
                                             Tag="frame"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
@@ -543,7 +547,8 @@
                                     <StackPanel x:Name="DrawerTtsPreviewBox"
                                                 Visibility="Collapsed"
                                                 HorizontalAlignment="Center">
-                                        <TextBlock Text="🔊 Edge Neural TTS Előnézet"
+                                        <TextBlock x:Name="DrawerTtsPreviewHeaderText"
+                                                   Text="🔊 Edge Neural TTS Előnézet"
                                                    FontWeight="Bold"
                                                    FontSize="14"
                                                    Foreground="#22C55E"
@@ -564,7 +569,8 @@
                             <!-- ÁTÍRHATÓ FEJLÉC (RANGLISTÁKNÁL) -->
                             <StackPanel x:Name="DrawerHeaderEditSection"
                                         Margin="0,0,0,10">
-                                <TextBlock Text="Fejléc felirat:"
+                                <TextBlock x:Name="DrawerHeaderEditLabel"
+                                           Text="Fejléc felirat:"
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            Margin="0,0,0,4" />
@@ -575,7 +581,8 @@
                                          TextChanged="DrawerHeaderTextBox_TextChanged" />
                             </StackPanel>
 
-                            <TextBlock Text="Betűtípus:"
+                            <TextBlock x:Name="DrawerFontLabel"
+                                       Text="Betűtípus:"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,4" />
@@ -591,7 +598,8 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
 
-                            <TextBlock Text="Kártya stílus:"
+                            <TextBlock x:Name="DrawerThemeLabel"
+                                       Text="Kártya stílus:"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,4" />
@@ -640,7 +648,8 @@
                         <!-- ALERT SPECIFIKUS BEÁLLÍTÁSOK & TESZTELÉS -->
                         <StackPanel x:Name="DrawerAlertOptions"
                                     Visibility="Collapsed">
-                            <TextBlock Text="Alert szöveg sablon (Ajándék):"
+                            <TextBlock x:Name="AlertTplGiftLabel"
+                                       Text="Alert szöveg sablon (Ajándék):"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,3" />
@@ -652,7 +661,8 @@
                                      Margin="0,0,0,7"
                                      TextChanged="AlertTemplate_TextChanged" />
 
-                            <TextBlock Text="Alert szöveg sablon (Követés):"
+                            <TextBlock x:Name="AlertTplFollowLabel"
+                                       Text="Alert szöveg sablon (Követés):"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,3" />
@@ -664,7 +674,8 @@
                                      Margin="0,0,0,7"
                                      TextChanged="AlertTemplate_TextChanged" />
 
-                            <TextBlock Text="Alert szöveg sablon (Lájk mérföldkő):"
+                            <TextBlock x:Name="AlertTplLikeLabel"
+                                       Text="Alert szöveg sablon (Lájk mérföldkő):"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,3" />
@@ -676,7 +687,8 @@
                                      Margin="0,0,0,8"
                                      TextChanged="AlertTemplate_TextChanged" />
 
-                            <TextBlock Text="Placeholder paraméterek (kattints a beszúráshoz):"
+                            <TextBlock x:Name="AlertPlaceholdersLabel"
+                                       Text="Placeholder paraméterek (kattints a beszúráshoz):"
                                        FontSize="11.5"
                                        Foreground="#94A3B8"
                                        Margin="0,0,0,4" />
@@ -739,7 +751,8 @@
                                         Click="InsertPlaceholder_Click" />
                             </WrapPanel>
 
-                            <TextBlock Text="Alert tesztelése:"
+                            <TextBlock x:Name="AlertTestHeaderLabel"
+                                       Text="Alert tesztelése:"
                                        FontSize="12"
                                        FontWeight="SemiBold"
                                        Foreground="#CBD5E1"
@@ -760,7 +773,8 @@
                                               Stretch="Uniform"
                                               Margin="0,0,5,0"
                                               VerticalAlignment="Center" />
-                                        <TextBlock Text="Ajándék"
+                                        <TextBlock x:Name="AlertTestGiftBtnText"
+                                                   Text="Ajándék"
                                                    VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
@@ -778,7 +792,8 @@
                                               Stretch="Uniform"
                                               Margin="0,0,5,0"
                                               VerticalAlignment="Center" />
-                                        <TextBlock Text="Követés"
+                                        <TextBlock x:Name="AlertTestFollowBtnText"
+                                                   Text="Követés"
                                                    VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
@@ -796,7 +811,8 @@
                                               Stretch="Uniform"
                                               Margin="0,0,5,0"
                                               VerticalAlignment="Center" />
-                                        <TextBlock Text="Lájk"
+                                        <TextBlock x:Name="AlertTestLikeBtnText"
+                                                   Text="Lájk"
                                                    VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
@@ -857,7 +873,8 @@
                                     </Border>
 
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Ajándék alert hang"
+                                        <TextBlock x:Name="GiftSoundTitleLabel"
+                                                   Text="Ajándék alert hang"
                                                    Foreground="#94A3B8"
                                                    FontSize="11.5" />
                                         <TextBlock x:Name="ActiveAlertSoundNameText"
@@ -925,7 +942,8 @@
                                     </Border>
 
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Követés alert hang"
+                                        <TextBlock x:Name="FollowSoundTitleLabel"
+                                                   Text="Követés alert hang"
                                                    Foreground="#94A3B8"
                                                    FontSize="11.5" />
                                         <TextBlock x:Name="ActiveFollowSoundNameText"
@@ -993,7 +1011,8 @@
                                     </Border>
 
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Lájk mérföldkő alert hang"
+                                        <TextBlock x:Name="LikeSoundTitleLabel"
+                                                   Text="Lájk mérföldkő alert hang"
                                                    Foreground="#94A3B8"
                                                    FontSize="11.5" />
                                         <TextBlock x:Name="ActiveLikeSoundNameText"
@@ -1048,7 +1067,8 @@
                                            FontSize="12"
                                            FontWeight="SemiBold"
                                            Foreground="#38BDF8" />
-                                <TextBlock Text="Hangsebesség:"
+                                <TextBlock x:Name="TtsRateLabel"
+                                           Text="Hangsebesség:"
                                            FontSize="12"
                                            Foreground="#CBD5E1" />
                             </DockPanel>
@@ -1069,7 +1089,8 @@
                                            FontSize="12"
                                            FontWeight="SemiBold"
                                            Foreground="#38BDF8" />
-                                <TextBlock Text="Hangmagasság:"
+                                <TextBlock x:Name="TtsPitchLabel"
+                                           Text="Hangmagasság:"
                                            FontSize="12"
                                            Foreground="#CBD5E1" />
                             </DockPanel>
@@ -1094,7 +1115,8 @@
                                            Foreground="#E2E8F0" />
                             </CheckBox>
 
-                            <TextBlock Text="Teszt üzenet felolvasása:"
+                            <TextBlock x:Name="TtsTestInputLabel"
+                                       Text="Teszt üzenet felolvasása:"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,4" />
@@ -1105,7 +1127,8 @@
                                      Text="Szia! Ez egy élő TTS teszt üzenet."
                                      Margin="0,0,0,8"
                                      KeyDown="TestChatTextBox_KeyDown" />
-                            <Button Content="▶ Szöveg felolvasása (TTS)"
+                            <Button x:Name="SendTestChatBtn"
+                                    Content="▶ Szöveg felolvasása (TTS)"
                                     Background="#166534"
                                     Foreground="#F0FDF4"
                                     BorderBrush="#22864B"
@@ -1217,7 +1240,8 @@
                                           Height="13"
                                           Stretch="Uniform"
                                           Margin="0,0,6,0" />
-                                    <TextBlock Text="Fájl kiválasztása"
+                                    <TextBlock x:Name="AudioChooseFileBtnText"
+                                               Text="Fájl kiválasztása"
                                                FontWeight="SemiBold" />
                                 </StackPanel>
                             </Button>
@@ -1236,11 +1260,13 @@
                                       VerticalAlignment="Center" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Saját hang feltöltése"
+                                <TextBlock x:Name="AudioUploadTitleText"
+                                           Text="Saját hang feltöltése"
                                            Foreground="#F8FAFC"
                                            FontSize="13.5"
                                            FontWeight="SemiBold" />
-                                <TextBlock Text="Válassz egy MP3/WAV fájlt vagy keress az alábbi listából."
+                                <TextBlock x:Name="AudioUploadDescText"
+                                           Text="Válassz egy MP3/WAV fájlt vagy keress az alábbi listából."
                                            Foreground="#94A3B8"
                                            FontSize="11.5" />
                             </StackPanel>

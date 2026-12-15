@@ -24,32 +24,66 @@ public partial class MainWindow
     private string _canvasTestGiftName = "Rózsa";
     private int _canvasTestGiftStreak;
     private BitmapImage? _canvasTestGiftImage;
+    private BitmapImage? _canvasGiftBoxBitmap;
     private BitmapImage? _canvasFollowIconBitmap;
+    private BitmapImage? _canvasLikeIconBitmap;
+    private double _lastAlertBoxWidth;
 
     private void InitializeEnhancedFeatures()
     {
         if (SourcesItemsControl is not null)
             SourcesItemsControl.ItemsSource = _sourceLayers;
 
+        if (DesignerAlertBox is not null)
+        {
+            DesignerAlertBox.SizeChanged += DesignerAlertBox_SizeChanged;
+        }
+
         SetupCanvasPreviewAnimations();
         RefreshSourcesList();
+    }
+
+    private void DesignerAlertBox_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (DesignerAlertBox is null || !_activeBoxes.TryGetValue("alert", out var alertBox))
+            return;
+
+        if (_canvasDragMode == "move" || _canvasDragMode == "resize")
+        {
+            _lastAlertBoxWidth = e.NewSize.Width;
+            return;
+        }
+
+        if (_lastAlertBoxWidth > 1 && e.NewSize.Width > 1 && Math.Abs(e.NewSize.Width - _lastAlertBoxWidth) > 0.5)
+        {
+            double deltaW = (e.NewSize.Width - _lastAlertBoxWidth) * alertBox.Scale;
+            alertBox.Left = Math.Round(alertBox.Left - (deltaW / 2.0), 1);
+            Canvas.SetLeft(DesignerAlertBox, alertBox.Left);
+        }
+
+        _lastAlertBoxWidth = e.NewSize.Width;
+    }
+
+    private static BitmapImage? LoadCanvasAssetBitmap(string fileName)
+    {
+        string? path = UiHelpers.ResolveAssetFilePath(fileName);
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            return null;
+
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.UriSource = new Uri(path, UriKind.Absolute);
+        bmp.EndInit();
+        bmp.Freeze();
+        return bmp;
     }
 
     private void SetupCanvasPreviewAnimations()
     {
         try
         {
-            string? coinPath = UiHelpers.ResolveAssetFilePath("coin.png");
-            BitmapImage? coinBmp = null;
-            if (!string.IsNullOrEmpty(coinPath) && File.Exists(coinPath))
-            {
-                coinBmp = new BitmapImage();
-                coinBmp.BeginInit();
-                coinBmp.CacheOption = BitmapCacheOption.OnLoad;
-                coinBmp.UriSource = new Uri(coinPath, UriKind.Absolute);
-                coinBmp.EndInit();
-                coinBmp.Freeze();
-            }
+            BitmapImage? coinBmp = LoadCanvasAssetBitmap("coin.png");
 
             var spinAnim = new DoubleAnimation
             {
@@ -73,43 +107,12 @@ public partial class MainWindow
                 }
             }
 
-            var pulseAnim = new DoubleAnimation
-            {
-                From = 1.0,
-                To = 1.28,
-                Duration = TimeSpan.FromMilliseconds(520),
-                AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever
-            };
+            _canvasGiftBoxBitmap = LoadCanvasAssetBitmap("gift-box.png");
+            if (DesignerGiftBoxImage is not null && _canvasGiftBoxBitmap is not null)
+                DesignerGiftBoxImage.Source = _canvasGiftBoxBitmap;
 
-            if (DesignerLikesBox is not null)
-            {
-                foreach (var tb in UiHelpers.FindVisualChildren<TextBlock>(DesignerLikesBox))
-                {
-                    if (tb.Text.Contains('❤'))
-                    {
-                        tb.RenderTransformOrigin = new WpfPoint(0.5, 0.5);
-                        var st = new ScaleTransform(1, 1);
-                        tb.RenderTransform = st;
-                        st.BeginAnimation(ScaleTransform.ScaleXProperty, pulseAnim);
-                        st.BeginAnimation(ScaleTransform.ScaleYProperty, pulseAnim);
-                    }
-                }
-            }
-            if (DesignerGiftBoxImage is not null)
-            {
-                string? giftBoxPath = UiHelpers.ResolveAssetFilePath("gift-box.png");
-                if (!string.IsNullOrEmpty(giftBoxPath) && File.Exists(giftBoxPath))
-                {
-                    var boxBmp = new BitmapImage();
-                    boxBmp.BeginInit();
-                    boxBmp.CacheOption = BitmapCacheOption.OnLoad;
-                    boxBmp.UriSource = new Uri(giftBoxPath, UriKind.Absolute);
-                    boxBmp.EndInit();
-                    boxBmp.Freeze();
-                    DesignerGiftBoxImage.Source = boxBmp;
-                }
-            }
+            _canvasFollowIconBitmap = LoadCanvasAssetBitmap("follow.png");
+            _canvasLikeIconBitmap = LoadCanvasAssetBitmap("like.png");
 
             if (DesignerGiftItemImage is not null)
             {
@@ -120,23 +123,13 @@ public partial class MainWindow
 
                 if (roseEntry?.PreviewImage is not null)
                     DesignerGiftItemImage.Source = roseEntry.PreviewImage;
-                string? followPath = UiHelpers.ResolveAssetFilePath("follow.png");
-                if (!string.IsNullOrEmpty(followPath) && File.Exists(followPath))
-                {
-                    var fBmp = new BitmapImage();
-                    fBmp.BeginInit();
-                    fBmp.CacheOption = BitmapCacheOption.OnLoad;
-                    fBmp.UriSource = new Uri(followPath, UriKind.Absolute);
-                    fBmp.EndInit();
-                    fBmp.Freeze();
-                    _canvasFollowIconBitmap = fBmp;
-                }
             }
         }
         catch
         {
         }
     }
+
     private void InitializeDefaultBoxLayouts()
     {
         _landscapeBoxes.Clear();
@@ -465,7 +458,7 @@ public partial class MainWindow
             if (DesignerCoinsVal2Text is not null) DesignerCoinsVal2Text.Foreground = valBrush;
             if (DesignerCoinsVal3Text is not null) DesignerCoinsVal3Text.Foreground = valBrush;
 
-            ApplyFontFamilyToDesignerBox(border, item.FontFamily);
+            UiHelpers.ApplyFontFamily(border, item.FontFamily);
         }
         else if (key == "likes")
         {
@@ -486,37 +479,17 @@ public partial class MainWindow
             if (DesignerLikesVal2Text is not null) DesignerLikesVal2Text.Foreground = valBrush;
             if (DesignerLikesVal3Text is not null) DesignerLikesVal3Text.Foreground = valBrush;
 
-            ApplyFontFamilyToDesignerBox(border, item.FontFamily);
+            UiHelpers.ApplyFontFamily(border, item.FontFamily);
         }
         else if (key == "alert")
         {
             var userBrush = UiHelpers.ParseBrushOrDefault(item.ColorHex, WpfColor.FromRgb(56, 189, 248));
             var bodyBrush = UiHelpers.ParseBrushOrDefault(item.UserColorHex, WpfColor.FromRgb(248, 250, 252));
-            var valBrush = UiHelpers.ParseBrushOrDefault(item.ValueColorHex, WpfColor.FromRgb(245, 158, 11));
 
             if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Foreground = userBrush;
             if (DesignerAlertSuffixText is not null) DesignerAlertSuffixText.Foreground = bodyBrush;
 
-            ApplyFontFamilyToDesignerBox(border, item.FontFamily);
-        }
-    }
-
-    private static void ApplyFontFamilyToDesignerBox(DependencyObject root, string? fontName)
-    {
-        if (string.IsNullOrWhiteSpace(fontName))
-            return;
-
-        try
-        {
-            var ff = new System.Windows.Media.FontFamily(fontName);
-            foreach (var tb in UiHelpers.FindVisualChildren<TextBlock>(root))
-            {
-                if (tb.Text != "👑" && tb.Text != "❤")
-                    tb.FontFamily = ff;
-            }
-        }
-        catch
-        {
+            UiHelpers.ApplyFontFamily(border, item.FontFamily);
         }
     }
 
@@ -628,6 +601,7 @@ public partial class MainWindow
 
         border.CaptureMouse();
     }
+
     private void DesignerBox_MouseMove(object sender, WpfMouseEventArgs e)
     {
         if (OverlayDesignerCanvas is null || string.IsNullOrEmpty(_canvasDragMode) || string.IsNullOrEmpty(_canvasDragKey))
@@ -657,12 +631,12 @@ public partial class MainWindow
 
             var vTargets = new List<(double TargetX, double LineX)>
             {
-                (cw / 2.0 - bw / 2.0, cw / 2.0) // Vászon vízszintes közepe
+                (cw / 2.0 - bw / 2.0, cw / 2.0)
             };
 
             var hTargets = new List<(double TargetY, double LineY)>
             {
-                (ch / 2.0 - bh / 2.0, ch / 2.0) // Vászon függőleges közepe
+                (ch / 2.0 - bh / 2.0, ch / 2.0)
             };
 
             foreach (var kv in _activeBoxes)
@@ -682,18 +656,15 @@ public partial class MainWindow
                 double oBottom = oTop + oh;
                 double oCenterY = oTop + oh / 2.0;
 
-                // X igazítás más elemhez (bal-bal, jobb-jobb, közép-közép)
                 vTargets.Add((oLeft, oLeft));
                 vTargets.Add((oRight - bw, oRight));
                 vTargets.Add((oCenterX - bw / 2.0, oCenterX));
 
-                // Y igazítás más elemhez (felső-felső, alsó-alsó, közép-közép)
                 hTargets.Add((oTop, oTop));
                 hTargets.Add((oBottom - bh, oBottom));
                 hTargets.Add((oCenterY - bh / 2.0, oCenterY));
             }
 
-            // Legközelebbi X mágnes keresése
             double bestDistX = snapThreshold;
             double? snappedLineX = null;
             foreach (var t in vTargets)
@@ -707,7 +678,6 @@ public partial class MainWindow
                 }
             }
 
-            // Legközelebbi Y mágnes keresése
             double bestDistY = snapThreshold;
             double? snappedLineY = null;
             foreach (var t in hTargets)
@@ -759,23 +729,133 @@ public partial class MainWindow
         }
         else if (_canvasDragMode == "resize")
         {
-            if (SnapVerticalGuide is not null) SnapVerticalGuide.Visibility = Visibility.Collapsed;
-            if (SnapHorizontalGuide is not null) SnapHorizontalGuide.Visibility = Visibility.Collapsed;
-
             double signX = _canvasResizeCorner.Contains('w') ? -1 : 1;
             double signY = _canvasResizeCorner.Contains('n') ? -1 : 1;
             double delta = (dx * signX + dy * signY) / 220.0;
-            double nextScale = Math.Round(Math.Clamp(_canvasDragStartScale + delta, 0.25, 3.0), 2);
-            double scaleDiff = nextScale - _canvasDragStartScale;
+            double nextScale = Math.Clamp(_canvasDragStartScale + delta, 0.25, 3.0);
 
-            double nextLeft = _canvasDragStartLeft;
-            double nextTop = _canvasDragStartTop;
+            double baseW = Math.Max(20, _canvasDragStartWidth);
+            double baseH = Math.Max(20, _canvasDragStartHeight);
 
-            if (_canvasResizeCorner.Contains('w'))
-                nextLeft = Math.Round(_canvasDragStartLeft - (_canvasDragStartWidth * scaleDiff), 1);
+            double startRight = _canvasDragStartLeft + baseW * _canvasDragStartScale;
+            double startBottom = _canvasDragStartTop + baseH * _canvasDragStartScale;
 
-            if (_canvasResizeCorner.Contains('n'))
-                nextTop = Math.Round(_canvasDragStartTop - (_canvasDragStartHeight * scaleDiff), 1);
+            var xLines = new List<double> { cw / 2.0 };
+            var yLines = new List<double> { ch / 2.0 };
+
+            foreach (var kv in _activeBoxes)
+            {
+                if (kv.Key.Equals(_canvasDragKey, StringComparison.OrdinalIgnoreCase) || !kv.Value.Visible)
+                    continue;
+
+                var otherBorder = GetDesignerBorder(kv.Key);
+                if (otherBorder is null) continue;
+
+                double ow = Math.Max(20, otherBorder.ActualWidth) * kv.Value.Scale;
+                double oh = Math.Max(20, otherBorder.ActualHeight) * kv.Value.Scale;
+                double oLeft = kv.Value.Left;
+                double oRight = oLeft + ow;
+                double oTop = kv.Value.Top;
+                double oBottom = oTop + oh;
+
+                xLines.Add(oLeft);
+                xLines.Add(oRight);
+                yLines.Add(oTop);
+                yLines.Add(oBottom);
+            }
+
+            double curW = baseW * nextScale;
+            double curH = baseH * nextScale;
+            double curLeft = _canvasResizeCorner.Contains('w') ? startRight - curW : _canvasDragStartLeft;
+            double curRight = _canvasResizeCorner.Contains('w') ? startRight : _canvasDragStartLeft + curW;
+            double curTop = _canvasResizeCorner.Contains('n') ? startBottom - curH : _canvasDragStartTop;
+            double curBottom = _canvasResizeCorner.Contains('n') ? startBottom : _canvasDragStartTop + curH;
+
+            double activeEdgeX = _canvasResizeCorner.Contains('w') ? curLeft : curRight;
+            double activeEdgeY = _canvasResizeCorner.Contains('n') ? curTop : curBottom;
+
+            double bestDist = snapThreshold;
+            double? snappedLineX = null;
+            double? snappedLineY = null;
+            double snappedScale = nextScale;
+
+            foreach (double lx in xLines)
+            {
+                double dist = Math.Abs(activeEdgeX - lx);
+                if (dist < bestDist)
+                {
+                    double targetW = _canvasResizeCorner.Contains('w') ? (startRight - lx) : (lx - _canvasDragStartLeft);
+                    double candidateScale = targetW / baseW;
+                    if (candidateScale >= 0.25 && candidateScale <= 3.0)
+                    {
+                        bestDist = dist;
+                        snappedScale = candidateScale;
+                        snappedLineX = lx;
+                        snappedLineY = null;
+                    }
+                }
+            }
+
+            foreach (double ly in yLines)
+            {
+                double dist = Math.Abs(activeEdgeY - ly);
+                if (dist < bestDist)
+                {
+                    double targetH = _canvasResizeCorner.Contains('n') ? (startBottom - ly) : (ly - _canvasDragStartTop);
+                    double candidateScale = targetH / baseH;
+                    if (candidateScale >= 0.25 && candidateScale <= 3.0)
+                    {
+                        bestDist = dist;
+                        snappedScale = candidateScale;
+                        snappedLineY = ly;
+                        snappedLineX = null;
+                    }
+                }
+            }
+
+            nextScale = Math.Round(snappedScale, 3);
+            double finalW = baseW * nextScale;
+            double finalH = baseH * nextScale;
+
+            double nextLeft = _canvasResizeCorner.Contains('w')
+                ? Math.Round(startRight - finalW, 1)
+                : _canvasDragStartLeft;
+
+            double nextTop = _canvasResizeCorner.Contains('n')
+                ? Math.Round(startBottom - finalH, 1)
+                : _canvasDragStartTop;
+
+            if (SnapVerticalGuide is not null)
+            {
+                if (snappedLineX.HasValue)
+                {
+                    SnapVerticalGuide.X1 = snappedLineX.Value;
+                    SnapVerticalGuide.X2 = snappedLineX.Value;
+                    SnapVerticalGuide.Y1 = 0;
+                    SnapVerticalGuide.Y2 = ch;
+                    SnapVerticalGuide.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    SnapVerticalGuide.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            if (SnapHorizontalGuide is not null)
+            {
+                if (snappedLineY.HasValue)
+                {
+                    SnapHorizontalGuide.X1 = 0;
+                    SnapHorizontalGuide.X2 = cw;
+                    SnapHorizontalGuide.Y1 = snappedLineY.Value;
+                    SnapHorizontalGuide.Y2 = snappedLineY.Value;
+                    SnapHorizontalGuide.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    SnapHorizontalGuide.Visibility = Visibility.Collapsed;
+                }
+            }
 
             item.Scale = nextScale;
             item.Left = nextLeft;
@@ -914,7 +994,7 @@ public partial class MainWindow
     {
         string? pickedFile = CustomFilePickerDialog.ShowPicker(
             this,
-            "Egyedi keret / grafika kiválasztása",
+            AppLocalization.Get("picker_title_image"),
             [".png", ".jpg", ".jpeg", ".gif", ".webp"]);
 
         if (string.IsNullOrWhiteSpace(pickedFile))
@@ -1191,6 +1271,7 @@ public partial class MainWindow
         PushLayoutAndAssetsToEngine();
         SaveLayout();
     }
+
     // --- VÁSZON FÖLÖTTI TARTÓS TESZT SÁV ---
 
     private void CanvasTestGift_Click(object sender, RoutedEventArgs e)
@@ -1204,15 +1285,9 @@ public partial class MainWindow
             _canvasTestGiftStreak = 0;
         }
 
-        GiftCatalogEntry sample;
-        if (_giftCatalog.Count > 0)
-        {
-            sample = _giftCatalog[Random.Shared.Next(_giftCatalog.Count)];
-        }
-        else
-        {
-            sample = new GiftCatalogEntry { Name = "Rózsa", Coins = 1 };
-        }
+        GiftCatalogEntry sample = _giftCatalog.Count > 0
+            ? _giftCatalog[Random.Shared.Next(_giftCatalog.Count)]
+            : new GiftCatalogEntry { Name = "Rózsa", Coins = 1 };
 
         string[] testNames = ["TesztNéző", "Bence", "Kitti"];
         string viewer = _canvasTestGiftStreak > 0 && _canvasTestAlertMode == "gift"
@@ -1294,7 +1369,6 @@ public partial class MainWindow
         if (CanvasResetTestBtn is not null)
             CanvasResetTestBtn.Visibility = Visibility.Collapsed;
 
-        // Mintaadatok visszaállítása
         if (DesignerCoinsRow1 is not null) DesignerCoinsRow1.Visibility = Visibility.Visible;
         if (DesignerCoinsRow2 is not null) DesignerCoinsRow2.Visibility = Visibility.Visible;
         if (DesignerCoinsRow3 is not null) DesignerCoinsRow3.Visibility = Visibility.Visible;
@@ -1315,7 +1389,12 @@ public partial class MainWindow
         if (DesignerLikesUser3Text is not null) DesignerLikesUser3Text.Text = "Eszter";
         if (DesignerLikesVal3Text is not null) DesignerLikesVal3Text.Text = "310";
 
-        if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Visible;
+        if (DesignerGiftBoxImage is not null)
+        {
+            if (_canvasGiftBoxBitmap is not null)
+                DesignerGiftBoxImage.Source = _canvasGiftBoxBitmap;
+            DesignerGiftBoxImage.Visibility = Visibility.Visible;
+        }
         if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
         if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
         if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = "TesztNéző 1 db Rózsa ";
@@ -1340,19 +1419,16 @@ public partial class MainWindow
         if (CanvasResetTestBtn is not null)
             CanvasResetTestBtn.Visibility = Visibility.Visible;
 
-        // 1. Ajándékozók ranglista frissítése
         var topCoins = _canvasTestCoins.OrderByDescending(kv => kv.Value).Take(3).ToList();
         UpdateLeaderboardRow(DesignerCoinsRow1, DesignerCoinsUser1Text, DesignerCoinsVal1Text, topCoins.ElementAtOrDefault(0), topCoins.Count >= 1);
         UpdateLeaderboardRow(DesignerCoinsRow2, DesignerCoinsUser2Text, DesignerCoinsVal2Text, topCoins.ElementAtOrDefault(1), topCoins.Count >= 2);
         UpdateLeaderboardRow(DesignerCoinsRow3, DesignerCoinsUser3Text, DesignerCoinsVal3Text, topCoins.ElementAtOrDefault(2), topCoins.Count >= 3);
 
-        // 2. Kedvelők ranglista frissítése
         var topLikes = _canvasTestLikes.OrderByDescending(kv => kv.Value).Take(3).ToList();
         UpdateLeaderboardRow(DesignerLikesRow1, DesignerLikesUser1Text, DesignerLikesVal1Text, topLikes.ElementAtOrDefault(0), topLikes.Count >= 1);
         UpdateLeaderboardRow(DesignerLikesRow2, DesignerLikesUser2Text, DesignerLikesVal2Text, topLikes.ElementAtOrDefault(1), topLikes.Count >= 2);
         UpdateLeaderboardRow(DesignerLikesRow3, DesignerLikesUser3Text, DesignerLikesVal3Text, topLikes.ElementAtOrDefault(2), topLikes.Count >= 3);
 
-        // 3. Alert Box frissítése a beállított szövegsablonnal
         if (_canvasTestAlertMode == "follow")
         {
             if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Collapsed;
@@ -1379,9 +1455,19 @@ public partial class MainWindow
         }
         else if (_canvasTestAlertMode == "like")
         {
-            if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Visible;
-            if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
-            if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+            if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Collapsed;
+            if (_canvasLikeIconBitmap is not null && DesignerCustomFollowImage is not null)
+            {
+                DesignerCustomFollowImage.Source = _canvasLikeIconBitmap;
+                DesignerCustomFollowImage.Visibility = Visibility.Visible;
+                if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
+                if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Visible;
+            }
+
             if (DesignerGiftItemImage is not null) DesignerGiftItemImage.Visibility = Visibility.Collapsed;
             if (DesignerAlertSuffixText is not null) DesignerAlertSuffixText.Visibility = Visibility.Collapsed;
 
@@ -1394,7 +1480,12 @@ public partial class MainWindow
         }
         else
         {
-            if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Visible;
+            if (DesignerGiftBoxImage is not null)
+            {
+                if (_canvasGiftBoxBitmap is not null)
+                    DesignerGiftBoxImage.Source = _canvasGiftBoxBitmap;
+                DesignerGiftBoxImage.Visibility = Visibility.Visible;
+            }
             if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
             if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
 

@@ -8,6 +8,12 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<ApplicationIcon>app.ico</ApplicationIcon>
+		<AssemblyName>StreamOverlayController</AssemblyName>
+		<RootNamespace>StreamOverlayController</RootNamespace>
+		<Product>Stream Overlay Controller</Product>
+		<Version>1.0.0</Version>
+		<Authors>void.hu</Authors>
+		<Description>Lightweight TikTok Live Overlay Controller &amp; Neural TTS</Description>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -17,22 +23,35 @@
 	<ItemGroup>
 		<Content Include="app.ico">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</Content>
 	</ItemGroup>
 
 	<ItemGroup>
 		<None Update="Overlay\**\*">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
 		<None Update="Assets\**\*">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
 		<None Update="tiktok-bridge.js">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
 		<None Update="package.json">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+		</None>
+		<None Update="node.exe" Condition="Exists('node.exe')">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+		</None>
+		<None Update="node_modules\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
 	</ItemGroup>
 
-				</Project>
+</Project>

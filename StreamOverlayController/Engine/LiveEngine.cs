@@ -1,4 +1,5 @@
 ﻿namespace StreamOverlayController;
+
 public sealed partial class LiveEngine : IDisposable
 {
     private sealed class OverlayClient(WebSocket socket)
@@ -82,6 +83,8 @@ public sealed partial class LiveEngine : IDisposable
             "StreamOverlayController");
         Directory.CreateDirectory(_appDataDir);
 
+        CleanupOldTtsFiles();
+
         _overlayRoot = ResolveOverlayDirectory()
                        ?? Path.Combine(AppContext.BaseDirectory, "Overlay");
         Directory.CreateDirectory(_overlayRoot);
@@ -152,6 +155,7 @@ public sealed partial class LiveEngine : IDisposable
     {
         string[] candidates =
         [
+            Path.Combine(AppContext.BaseDirectory, "node.exe"),
             @"C:\Program Files\nodejs\node.exe",
             @"C:\Program Files (x86)\nodejs\node.exe"
         ];
@@ -165,53 +169,29 @@ public sealed partial class LiveEngine : IDisposable
         return "node";
     }
 
-    private static string? ResolveDotEnvValue(string key, string bridgeWorkingDir)
+    private void CleanupOldTtsFiles()
     {
-        string[] searchDirs =
-        [
-            bridgeWorkingDir,
-            AppContext.BaseDirectory,
-            Directory.GetCurrentDirectory()
-        ];
-
-        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var start in searchDirs)
+        try
         {
-            var dir = new DirectoryInfo(start);
-            for (int depth = 0; depth < 6 && dir is not null; depth++, dir = dir.Parent)
-            {
-                string envFile = Path.Combine(dir.FullName, ".env");
-                if (!visited.Add(envFile) || !File.Exists(envFile))
-                    continue;
+            if (!Directory.Exists(_appDataDir))
+                return;
 
+            DateTime cutoff = DateTime.UtcNow.AddMinutes(-1);
+            foreach (string file in Directory.EnumerateFiles(_appDataDir, "tts_*.mp3"))
+            {
                 try
                 {
-                    foreach (var rawLine in File.ReadAllLines(envFile, Encoding.UTF8))
-                    {
-                        string line = rawLine.Trim();
-                        if (string.IsNullOrEmpty(line) || line.StartsWith('#'))
-                            continue;
-
-                        int eq = line.IndexOf('=');
-                        if (eq <= 0)
-                            continue;
-
-                        string k = line[..eq].Trim();
-                        if (!k.Equals(key, StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        string v = line[(eq + 1)..].Trim().Trim('"', '\'');
-                        if (!string.IsNullOrWhiteSpace(v))
-                            return v;
-                    }
+                    if (File.GetCreationTimeUtc(file) < cutoff)
+                        File.Delete(file);
                 }
                 catch
                 {
                 }
             }
         }
-
-        return Environment.GetEnvironmentVariable(key);
+        catch
+        {
+        }
     }
 
     public void UpdateTtsSettings(bool enabled, string voice, double volume, double? rate = null, int? pitchHz = null)
@@ -252,6 +232,7 @@ public sealed partial class LiveEngine : IDisposable
         _customLikeSoundUrl = customLikeSoundUrl ?? "";
         BroadcastStateSnapshot();
     }
+
     private static string NormalizeAssetUrl(string? url)
     {
         string t = (url ?? "").Trim();
@@ -267,7 +248,7 @@ public sealed partial class LiveEngine : IDisposable
             .Split('/', StringSplitOptions.RemoveEmptyEntries)
             .Select(Uri.EscapeDataString);
 
-        return "/" + string.Join('/', segments);   // pl. "/assets/Szia%20Vil%C3%A1g%20%231.mp3"
+        return "/" + string.Join('/', segments);
     }
 
     private static object? ParseLayoutElement(string json)
@@ -335,5 +316,7 @@ public sealed partial class LiveEngine : IDisposable
             }
             _clients.Clear();
         }
+
+        CleanupOldTtsFiles();
     }
 }

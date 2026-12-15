@@ -22,9 +22,9 @@ public sealed partial class LiveEngine
 
     public void RegisterGift(string username, string giftName, int repeatCount, int coinsPerGift, string giftImageUrl = "", string userId = "")
     {
-        string cleanUser = string.IsNullOrWhiteSpace(username) ? "Néző" : username.Trim();
+        string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string userKey = ResolveUserKey(cleanUser, userId);
-        string cleanGift = string.IsNullOrWhiteSpace(giftName) ? "Ajándék" : giftName.Trim();
+        string cleanGift = string.IsNullOrWhiteSpace(giftName) ? AppLocalization.Get("default_gift_name") : giftName.Trim();
         int count = Math.Max(1, repeatCount);
         int unitCoins = Math.Max(1, coinsPerGift);
         long totalCoins = (long)count * unitCoins;
@@ -34,7 +34,7 @@ public sealed partial class LiveEngine
             _userCoins[userKey] = _userCoins.GetValueOrDefault(userKey, 0) + totalCoins;
         }
 
-        _log($"[Ajándék] {cleanUser} -> {cleanGift} x{count} ({totalCoins} coin)");
+        _log(AppLocalization.Format("log_gift_received", cleanUser, cleanGift, count, totalCoins));
 
         DateTime now = DateTime.UtcNow;
         bool shouldAlert = false;
@@ -50,6 +50,8 @@ public sealed partial class LiveEngine
         if (shouldAlert)
         {
             string resolvedGiftImg = AssetCatalog.ResolveGiftWebUrl(cleanGift, giftImageUrl);
+            if (string.IsNullOrWhiteSpace(resolvedGiftImg))
+                resolvedGiftImg = "/coin.png";
             BroadcastJson(new
             {
                 type = "alert",
@@ -69,7 +71,7 @@ public sealed partial class LiveEngine
 
     public void RegisterFollow(string username, string avatarUrl = "", bool isTest = false)
     {
-        string cleanUser = string.IsNullOrWhiteSpace(username) ? "Néző" : username.Trim();
+        string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
 
         if (!string.IsNullOrWhiteSpace(avatarUrl))
         {
@@ -96,7 +98,7 @@ public sealed partial class LiveEngine
         if (!allow)
             return;
 
-        _log($"[Követés] {cleanUser}");
+        _log(AppLocalization.Format("log_follow_received", cleanUser));
 
         string resolvedIconUrl = "";
         if (_useFollowerAvatar && !string.IsNullOrWhiteSpace(avatarUrl))
@@ -121,7 +123,7 @@ public sealed partial class LiveEngine
 
     public void RegisterLike(string username, int likeCount, long totalLikeCountFromEvent = 0, string userId = "")
     {
-        string cleanUser = string.IsNullOrWhiteSpace(username) ? "Néző" : username.Trim();
+        string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string userKey = ResolveUserKey(cleanUser, userId);
         int delta = Math.Max(1, likeCount);
 
@@ -145,7 +147,7 @@ public sealed partial class LiveEngine
         if (milestoneReached > 0)
         {
             string likeSound = GetCustomLikeSoundUrl();
-            _log($"[Lájk Mérföldkő] {milestoneReached:N0} lájk ({cleanUser})");
+            _log(AppLocalization.Format("log_like_milestone", milestoneReached.ToString("N0"), cleanUser));
             BroadcastJson(new
             {
                 type = "alert",
@@ -163,7 +165,8 @@ public sealed partial class LiveEngine
     public void TriggerTestLikeMilestone()
     {
         long milestone;
-        string userKey = ResolveUserKey("TesztNéző", "");
+        string testViewer = AppLocalization.Get("test_viewer_name");
+        string userKey = ResolveUserKey(testViewer, "");
         lock (_stateLock)
         {
             _userLikes[userKey] = _userLikes.GetValueOrDefault(userKey, 0) + 50;
@@ -173,12 +176,12 @@ public sealed partial class LiveEngine
         }
 
         string likeSound = GetCustomLikeSoundUrl();
-        _log($"[Teszt Lájk Mérföldkő] {milestone:N0} lájk");
+        _log(AppLocalization.Format("log_test_like_milestone", milestone.ToString("N0")));
         BroadcastJson(new
         {
             type = "alert",
             alertType = "like_milestone",
-            user = "TesztNéző",
+            user = testViewer,
             likeCount = 50,
             totalLikes = milestone,
             soundUrl = likeSound
@@ -208,7 +211,7 @@ public sealed partial class LiveEngine
 
     public void EnqueueChatMessage(string username, string message, bool isTest = false)
     {
-        string cleanUser = string.IsNullOrWhiteSpace(username) ? "Néző" : username.Trim();
+        string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string cleanText = SanitizeForSpeech(message);
         if (string.IsNullOrWhiteSpace(cleanText))
             return;
@@ -313,11 +316,11 @@ public sealed partial class LiveEngine
     private void RequestLeaderboardBroadcast()
     {
         if (Interlocked.Exchange(ref _leaderboardDirty, 1) == 1)
-            return;                                   // már be van ütemezve
+            return;
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(250);                    // ~4 frissítés/mp felső határ
+            await Task.Delay(250);
             Interlocked.Exchange(ref _leaderboardDirty, 0);
             BroadcastLeaderboards();
         });
@@ -370,7 +373,7 @@ public sealed partial class LiveEngine
                 if (ct.IsCancellationRequested || !_ttsEnabled)
                     continue;
 
-                string spokenText = $"{item.User} azt írta: {item.Text}";
+                string spokenText = AppLocalization.Format("tts_spoken_format", item.User, item.Text);
                 try
                 {
                     byte[] mp3Bytes = await NeuralTts.SynthesizeMp3Async(
@@ -382,7 +385,7 @@ public sealed partial class LiveEngine
 
                     if (mp3Bytes is null || mp3Bytes.Length == 0)
                     {
-                        _log($"[TTS] Nem sikerült hangot generálni ({item.User}).");
+                        _log(AppLocalization.Format("log_tts_synth_fail", item.User));
                         continue;
                     }
 
@@ -392,7 +395,7 @@ public sealed partial class LiveEngine
 
                     if (!item.IsTest)
                     {
-                        _log($"[TTS] Felolvasva ({item.User}): {item.Text}");
+                        _log(AppLocalization.Format("log_tts_spoken", item.User, item.Text));
                     }
 
                     BroadcastJson(new
@@ -423,7 +426,7 @@ public sealed partial class LiveEngine
                 }
                 catch (Exception ex)
                 {
-                    _log($"[TTS] Hiba: {ex.Message}");
+                    _log(AppLocalization.Format("log_tts_error", ex.Message));
                 }
             }
         }

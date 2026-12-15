@@ -1,4 +1,5 @@
 ﻿namespace StreamOverlayController;
+
 public enum LiveState
 {
     Offline,

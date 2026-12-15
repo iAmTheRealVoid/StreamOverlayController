@@ -40,6 +40,25 @@ internal static class UiHelpers
         }
     }
 
+    internal static void ApplyFontFamily(DependencyObject? root, string? fontName)
+    {
+        if (root is null || string.IsNullOrWhiteSpace(fontName))
+            return;
+
+        try
+        {
+            var ff = new WpfFontFamily(fontName);
+            foreach (var tb in FindVisualChildren<TextBlock>(root))
+            {
+                if (tb.Text is not ("👑" or "❤" or "🎁"))
+                    tb.FontFamily = ff;
+            }
+        }
+        catch
+        {
+        }
+    }
+
     internal static void ApplyRoundedButtonTemplate(WpfButton btn, double cornerRadius = 8)
     {
         var borderFactory = new FrameworkElementFactory(typeof(Border));
