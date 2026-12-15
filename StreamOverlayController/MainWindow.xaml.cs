@@ -154,6 +154,7 @@ public partial class MainWindow : Window
                 }
             });
         }
+        _ = UpdateCheckerDialog.CheckInBackgroundAsync(this, AppendLog, ExitApplicationCompletely);
     }
 
     private void WireOverlaysViewEvents()

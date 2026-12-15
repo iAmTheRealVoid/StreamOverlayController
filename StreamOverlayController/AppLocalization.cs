@@ -230,7 +230,16 @@ public static class AppLocalization
             ["log_alert_myinstants_set"] = "[Alert] MyInstants hang beállítva: {0}",
             ["log_tts_synth_fail"] = "[TTS] Nem sikerült hangot generálni ({0}).",
             ["log_tts_spoken"] = "[TTS] Felolvasva ({0}): {1}",
-            ["log_tts_error"] = "[TTS] Hiba: {0}"
+            ["log_tts_error"] = "[TTS] Hiba: {0}",
+            ["update_title"] = "Új verzió érhető el!",
+            ["update_body"] = "Elérhető egy új frissítés a Stream Overlay Controllerhez (jelenlegi: v{0} → új: {1}). Szeretnéd most letölteni és telepíteni?",
+            ["update_now"] = "Frissítés most",
+            ["update_later"] = "Később",
+            ["update_downloading"] = "Telepítő letöltése...",
+            ["update_downloading_pct"] = "Telepítő letöltése... {0}%",
+            ["update_installing"] = "Telepítő indítása...",
+            ["log_update_starting"] = "[Frissítés] Telepítő letöltve, frissítés indítása...",
+            ["log_update_error"] = "[Frissítés] Hiba a letöltéskor: {0}"
         },
 
         ["en"] = new(StringComparer.OrdinalIgnoreCase)
@@ -456,7 +465,16 @@ public static class AppLocalization
             ["log_alert_myinstants_set"] = "[Alert] MyInstants sound set: {0}",
             ["log_tts_synth_fail"] = "[TTS] Failed to generate audio ({0}).",
             ["log_tts_spoken"] = "[TTS] Spoken ({0}): {1}",
-            ["log_tts_error"] = "[TTS] Error: {0}"
+            ["log_tts_error"] = "[TTS] Error: {0}",
+            ["update_title"] = "New version available!",
+            ["update_body"] = "An update is available for Stream Overlay Controller (current: v{0} → new: {1}). Would you like to download and install it now?",
+            ["update_now"] = "Update now",
+            ["update_later"] = "Later",
+            ["update_downloading"] = "Downloading installer...",
+            ["update_downloading_pct"] = "Downloading installer... {0}%",
+            ["update_installing"] = "Launching installer...",
+            ["log_update_starting"] = "[Update] Installer downloaded, starting update...",
+            ["log_update_error"] = "[Update] Download failed: {0}"
         },
 
         ["de"] = new(StringComparer.OrdinalIgnoreCase)
@@ -682,7 +700,16 @@ public static class AppLocalization
             ["log_alert_myinstants_set"] = "[Alert] MyInstants-Ton festgelegt: {0}",
             ["log_tts_synth_fail"] = "[TTS] Audio konnte nicht generiert werden ({0}).",
             ["log_tts_spoken"] = "[TTS] Vorgelesen ({0}): {1}",
-            ["log_tts_error"] = "[TTS] Fehler: {0}"
+            ["log_tts_error"] = "[TTS] Fehler: {0}",
+            ["update_title"] = "Neue Version verfügbar!",
+            ["update_body"] = "Ein Update für Stream Overlay Controller ist verfügbar (aktuell: v{0} → neu: {1}). Möchtest du es jetzt herunterladen und installieren?",
+            ["update_now"] = "Jetzt aktualisieren",
+            ["update_later"] = "Später",
+            ["update_downloading"] = "Installer wird heruntergeladen...",
+            ["update_downloading_pct"] = "Installer wird heruntergeladen... {0}%",
+            ["update_installing"] = "Installer wird gestartet...",
+            ["log_update_starting"] = "[Update] Installer heruntergeladen, Update wird gestartet...",
+            ["log_update_error"] = "[Update] Download-Fehler: {0}"
         }
     };
 
