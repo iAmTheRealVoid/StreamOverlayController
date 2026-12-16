@@ -107,3 +107,15 @@ StreamOverlayController/
 ├── Styles/     # XAML stílusok és témák
 └── Assets/     # Alapértelmezett ikonok, hangok és Lottie animációk
 ```
+---
+
+## 🤝 Hozzájárulás és támogatás
+
+A **Stream Overlay Controller** teljesen ingyenes és nyílt forráskódú projekt, amelyet szabadidőmben fejlesztek. Ha hasznosnak találod az adásaidhoz, az alábbi módokon segítheted a további fejlesztést:
+
+* ⭐ **Csillagozd be a repót** a GitHubon, hogy más streamerek is könnyebben rátaláljanak!
+* 🐛 **Hibajelentés és ötletek:** Ha hibát találsz vagy új funkcióra van ötleted, nyiss egy [Issue-t](https://github.com/iAmTheRealVoid/StreamOverlayController/issues).
+* 🛠️ **Kódbeli hozzájárulás:** Szívesen fogadok Pull Requesteket (hibajavítások, új fordítások, vizuális fejlesztések).
+* ☕ **Fejlesztés támogatása:** Ha szeretnéd támogatni a projektet egy kávéval, azt itt teheted meg:
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Támogatás-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamtherealvoid)
