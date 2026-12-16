@@ -56,7 +56,7 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 1. A **Beállítások** fülön másold ki a **Böngészőforrás URL**-t:
    ```text
-   [http://127.0.0.1.nip.io:8787/](http://127.0.0.1.nip.io:8787/)
+   http://127.0.0.1.nip.io:8787/
    ```
 2. A streaming szoftverben adj hozzá egy új **Böngésző (Browser Source)** forrást.
 3. Illeszd be a másolt URL-t, és állítsd be a vászonnak megfelelő felbontást:
@@ -81,7 +81,7 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 1. **Klónozd a repót:**
    ```bash
-   git clone [https://github.com/iAmTheRealVoid/StreamOverlayController.git](https://github.com/iAmTheRealVoid/StreamOverlayController.git)
+   git clone https://github.com/iAmTheRealVoid/StreamOverlayController.git
    cd StreamOverlayController/StreamOverlayController
    ```
 
