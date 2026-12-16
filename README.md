@@ -32,7 +32,7 @@
 Nincs szükség külön .NET vagy Node.js telepítésére — a telepítő minden szükséges összetevőt tartalmaz:
 
 * **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.0.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.0.exe)**
-* **Kiadási jegyzék és korábbi verziók:** **[Releases (Kiadások)](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)**
+* **Kiadási jegyzék és korábbi verziók:** **[`Releases (Kiadások)`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)**
 
 **Telepítés menete:**
 1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.0.exe`** telepítőt.
