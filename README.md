@@ -31,9 +31,13 @@
 
 Nincs szükség külön .NET vagy Node.js telepítésére — a telepítő minden szükséges összetevőt tartalmaz:
 
-1. Nyisd meg a **[Releases (Kiadások)](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)** oldalt.
-2. Töltsd le a **[`StreamOverlayController-Setup-v1.0.0.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.0.exe)** telepítőt.
-3. Futtasd a telepítőt, majd indítsd el a **Stream Overlay Controller** alkalmazást.
+* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.0.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.0.exe)**
+* **Kiadási jegyzék és korábbi verziók:** **[Releases (Kiadások)](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)**
+
+**Telepítés menete:**
+1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.0.exe`** telepítőt.
+2. Kövesd a telepítővarázsló lépéseit (választható asztali ikonnal).
+3. Indítsd el a **Stream Overlay Controller** alkalmazást a Start menüből vagy a telepítés végén.
 
 > [!NOTE]
 > Mivel az alkalmazás nem rendelkezik fizetős digitális aláírással, első indításkor a Windows SmartScreen figyelmeztetést jeleníthet meg. Kattints a **További információk (More info)**, majd a **Futtatás mindenképp (Run anyway)** gombra.
