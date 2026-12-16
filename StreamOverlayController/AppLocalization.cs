@@ -239,7 +239,12 @@ public static class AppLocalization
             ["update_downloading_pct"] = "Telepítő letöltése... {0}%",
             ["update_installing"] = "Telepítő indítása...",
             ["log_update_starting"] = "[Frissítés] Telepítő letöltve, frissítés indítása...",
-            ["log_update_error"] = "[Frissítés] Hiba a letöltéskor: {0}"
+            ["log_update_error"] = "[Frissítés] Hiba a letöltéskor: {0}",
+            ["settings_version_label"] = "Telepített verzió: v{0}",
+            ["settings_check_updates"] = "Frissítések keresése",
+            ["settings_checking_updates"] = "Frissítések keresése...",
+            ["settings_up_to_date"] = "A legfrissebb verziót használod (v{0}).",
+            ["settings_update_check_failed"] = "Nem sikerült ellenőrizni a frissítéseket.",
         },
 
         ["en"] = new(StringComparer.OrdinalIgnoreCase)
@@ -474,7 +479,12 @@ public static class AppLocalization
             ["update_downloading_pct"] = "Downloading installer... {0}%",
             ["update_installing"] = "Launching installer...",
             ["log_update_starting"] = "[Update] Installer downloaded, starting update...",
-            ["log_update_error"] = "[Update] Download failed: {0}"
+            ["log_update_error"] = "[Update] Download failed: {0}",
+            ["settings_version_label"] = "Installed version: v{0}",
+            ["settings_check_updates"] = "Check for updates",
+            ["settings_checking_updates"] = "Checking for updates...",
+            ["settings_up_to_date"] = "You are using the latest version (v{0}).",
+            ["settings_update_check_failed"] = "Failed to check for updates.",
         },
 
         ["de"] = new(StringComparer.OrdinalIgnoreCase)
@@ -709,7 +719,12 @@ public static class AppLocalization
             ["update_downloading_pct"] = "Installer wird heruntergeladen... {0}%",
             ["update_installing"] = "Installer wird gestartet...",
             ["log_update_starting"] = "[Update] Installer heruntergeladen, Update wird gestartet...",
-            ["log_update_error"] = "[Update] Download-Fehler: {0}"
+            ["log_update_error"] = "[Update] Download-Fehler: {0}",
+            ["settings_version_label"] = "Installierte Version: v{0}",
+            ["settings_check_updates"] = "Nach Updates suchen",
+            ["settings_checking_updates"] = "Suche nach Updates...",
+            ["settings_up_to_date"] = "Du verwendest die neueste Version (v{0}).",
+            ["settings_update_check_failed"] = "Update-Prüfung fehlgeschlagen.",
         }
     };
 

@@ -1104,6 +1104,8 @@ public partial class MainWindow : Window
         if (SettingsStartMinimizedCheckBox is not null) SettingsStartMinimizedCheckBox.Content = AppLocalization.Get("settings_start_minimized");
         if (SaveSettingsButton is not null) SaveSettingsButton.Content = AppLocalization.Get("settings_save");
         if (ResetDefaultsButton is not null) ResetDefaultsButton.Content = AppLocalization.Get("settings_defaults");
+        if (SettingsVersionText is not null) SettingsVersionText.Text = AppLocalization.Format("settings_version_label", UpdateCheckerDialog.CurrentVersionString);
+        if (CheckUpdatesButton is not null) CheckUpdatesButton.Content = AppLocalization.Get("settings_check_updates");
 
         if (ResetModalTitleText is not null) ResetModalTitleText.Text = AppLocalization.Get("reset_modal_title");
         if (ResetModalBodyText is not null) ResetModalBodyText.Text = AppLocalization.Get("reset_modal_body");
@@ -1250,7 +1252,31 @@ public partial class MainWindow : Window
         if (ConfirmResetOverlay is not null)
             ConfirmResetOverlay.Visibility = Visibility.Visible;
     }
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (CheckUpdatesButton is not null)
+            CheckUpdatesButton.IsEnabled = false;
 
+        ShowSettingsFeedback(AppLocalization.Get("settings_checking_updates"));
+
+        try
+        {
+            bool? hasUpdate = await UpdateCheckerDialog.CheckManuallyAsync(this, AppendLog, ExitApplicationCompletely);
+            if (hasUpdate == false)
+            {
+                ShowSettingsFeedback(AppLocalization.Format("settings_up_to_date", UpdateCheckerDialog.CurrentVersionString));
+            }
+            else if (hasUpdate is null)
+            {
+                ShowSettingsFeedback(AppLocalization.Get("settings_update_check_failed"));
+            }
+        }
+        finally
+        {
+            if (CheckUpdatesButton is not null)
+                CheckUpdatesButton.IsEnabled = true;
+        }
+    }
     private void CancelAppReset_Click(object sender, RoutedEventArgs e)
     {
         if (ConfirmResetOverlay is not null)

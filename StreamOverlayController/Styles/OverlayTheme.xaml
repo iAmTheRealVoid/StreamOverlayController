@@ -403,6 +403,12 @@
         </Setter>
     </Style>
 
+    <!-- GLOBÁLIS IMPLICIT GÖRGETŐSÁV ÉS SCROLLVIEWER (MINDEN ABLAKBAN) -->
+    <Style TargetType="ScrollBar"
+           BasedOn="{StaticResource DiscordScrollBarStyle}" />
+    <Style TargetType="ScrollViewer"
+           BasedOn="{StaticResource DiscordScrollViewerStyle}" />
+
     <!-- DARK / DISCORD COMBOBOX -->
     <ControlTemplate x:Key="DarkComboBoxToggleButton"
                      TargetType="ToggleButton">

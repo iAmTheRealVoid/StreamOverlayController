@@ -1,4 +1,6 @@
-﻿namespace StreamOverlayController;
+﻿using System.Windows;
+
+namespace StreamOverlayController;
 
 internal static class Program
 {
@@ -9,6 +11,11 @@ internal static class Program
         {
             ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose
         };
+
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Styles/OverlayTheme.xaml", UriKind.Absolute)
+        });
 
         var mainWindow = new MainWindow();
         app.MainWindow = mainWindow;

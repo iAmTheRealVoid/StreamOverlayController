@@ -22,6 +22,7 @@
 | 🔔 **Animált Értesítések (Alerts)** | Testreszabható sablonok, egyedi hangok és ikonok ajándékozáshoz (60 FPS Lottie animációval), új követőkhöz és lájk mérföldkövekhez. |
 | 🗣️ **Neural TTS (Szövegfelolvasó)** | Természetes hangzású élő chat felolvasás állítható hangszínnel, sebességgel és hangerővel. |
 | 🌐 **WebSocket Böngészőforrás** | Alacsony késleltetésű helyi szerver, amely közvetlenül beilleszthető **TikTok Live Studio** vagy **OBS Studio** alá. |
+| 🔄 **Automatikus frissítés** | Beépített verzióellenőrzés (indításkor és kézileg a Beállításokban) egykattintásos letöltéssel és telepítéssel. |
 | 🌍 **Többnyelvű felület** | Beépített magyar, angol és német nyelvi támogatás. |
 
 ---
@@ -31,7 +32,7 @@
 Nincs szükség külön .NET vagy Node.js telepítésére — a telepítő minden szükséges összetevőt tartalmaz:
 
 1. Nyisd meg a **[Releases (Kiadások)](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)** oldalt.
-2. Töltsd le a **`StreamOverlayController-Setup-v1.0.0.exe`** telepítőt (vagy a hordozható `.zip` csomagot).
+2. Töltsd le a **`StreamOverlayController-Setup-v1.0.0.exe`** telepítőt.
 3. Futtasd a telepítőt, majd indítsd el a **Stream Overlay Controller** alkalmazást.
 
 > [!NOTE]
@@ -55,12 +56,12 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 1. A **Beállítások** fülön másold ki a **Böngészőforrás URL**-t:
    ```text
-   http://127.0.0.1.nip.io:8787/
+   [http://127.0.0.1.nip.io:8787/](http://127.0.0.1.nip.io:8787/)
    ```
 2. A streaming szoftverben adj hozzá egy új **Böngésző (Browser Source)** forrást.
 3. Illeszd be a másolt URL-t, és állítsd be a vászonnak megfelelő felbontást:
-   * **Álló (9:16) közvetítéshez:** `1080 × 1920`
-   * **Fekvő (16:9) közvetítéshez:** `1920 × 1080`
+   - **Álló (9:16) közvetítéshez:** `1080 × 1920`
+   - **Fekvő (16:9) közvetítéshez:** `1920 × 1080`
 
 > [!TIP]
 > Ha a modulokat külön-külön szeretnéd elhelyezni a streaming szoftverben, használd az alábbi URL paramétereket:
@@ -80,7 +81,7 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 1. **Klónozd a repót:**
    ```bash
-   git clone https://github.com/iAmTheRealVoid/StreamOverlayController.git
+   git clone [https://github.com/iAmTheRealVoid/StreamOverlayController.git](https://github.com/iAmTheRealVoid/StreamOverlayController.git)
    cd StreamOverlayController/StreamOverlayController
    ```
 
@@ -107,3 +108,15 @@ StreamOverlayController/
 ├── Styles/     # XAML stílusok és témák
 └── Assets/     # Alapértelmezett ikonok, hangok és Lottie animációk
 ```
+
+---
+
+## ☕ Támogatás
+
+Ha hasznosnak találod a **Stream Overlay Controller**-t, megkönnyíti a közvetítéseidet, és szeretnéd támogatni a projekt további fejlesztését, hálásan köszönöm, ha meghívsz egy kávéra:
+
+<div align="center">
+
+[![Ko-fi](https://img.shields.io/badge/Támogass_Ko--fi--n-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamtherealvoid)
+
+</div>

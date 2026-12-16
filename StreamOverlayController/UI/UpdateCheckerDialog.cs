@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Net.Http;
+using System.Reflection;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,7 +12,15 @@ namespace StreamOverlayController.UI;
 
 internal sealed class UpdateCheckerDialog : Window
 {
-    private const string CurrentVersionString = "1.0.0";
+    public static string CurrentVersionString
+    {
+        get
+        {
+            var ver = Assembly.GetExecutingAssembly().GetName().Version;
+            return ver is null ? "1.0.0" : $"{ver.Major}.{ver.Minor}.{ver.Build}";
+        }
+    }
+
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/iAmTheRealVoid/StreamOverlayController/releases/latest";
     private const string LatestReleasePageUrl = "https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest";
 
@@ -32,7 +41,7 @@ internal sealed class UpdateCheckerDialog : Window
 
     static UpdateCheckerDialog()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("StreamOverlayController/1.0.0");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"StreamOverlayController/{CurrentVersionString}");
         Http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
@@ -52,14 +61,13 @@ internal sealed class UpdateCheckerDialog : Window
         Title = AppLocalization.Get("update_title");
         Width = 470;
         SizeToContent = SizeToContent.Height;
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         ResizeMode = ResizeMode.NoResize;
         Background = WpfBrushes.Transparent;
         Foreground = new SolidColorBrush(WpfColor.FromRgb(248, 250, 252));
         ShowInTaskbar = false;
-        Topmost = true;
 
         var outerBorder = new Border
         {
@@ -80,7 +88,6 @@ internal sealed class UpdateCheckerDialog : Window
 
         var stack = new StackPanel();
 
-        // Fejléc (húzható, jobb oldalt ✕ bezáró gomb + verzió badge)
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
         header.MouseLeftButtonDown += (_, e) =>
         {
@@ -137,7 +144,6 @@ internal sealed class UpdateCheckerDialog : Window
         header.Children.Add(titleBlock);
         stack.Children.Add(header);
 
-        // Leírás
         stack.Children.Add(new TextBlock
         {
             Text = AppLocalization.Format("update_body", CurrentVersionString, newVersionTag),
@@ -148,7 +154,6 @@ internal sealed class UpdateCheckerDialog : Window
             Margin = new Thickness(0, 0, 0, 14)
         });
 
-        // Kiadási jegyzetek doboz (ha van leírás a GitHub Release-ben)
         if (!string.IsNullOrWhiteSpace(releaseNotes))
         {
             var notesScroll = new ScrollViewer
@@ -161,11 +166,10 @@ internal sealed class UpdateCheckerDialog : Window
                     Foreground = new SolidColorBrush(WpfColor.FromRgb(148, 163, 184)),
                     FontSize = 12,
                     LineHeight = 17,
-                    TextWrapping = TextWrapping.Wrap
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 8, 0)
                 }
             };
-            if (System.Windows.Application.Current?.TryFindResource("DiscordScrollViewerStyle") is Style discordScrollStyle)
-                notesScroll.Style = discordScrollStyle;
 
             var notesBorder = new Border
             {
@@ -173,7 +177,7 @@ internal sealed class UpdateCheckerDialog : Window
                 BorderBrush = new SolidColorBrush(WpfColor.FromRgb(30, 41, 59)),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(10, 8, 10, 8),
+                Padding = new Thickness(10, 8, 6, 8),
                 MaxHeight = 130,
                 Margin = new Thickness(0, 0, 0, 14),
                 Child = notesScroll
@@ -181,7 +185,6 @@ internal sealed class UpdateCheckerDialog : Window
             stack.Children.Add(notesBorder);
         }
 
-        // Letöltési státusz + folyamatjelző sáv
         _statusText = new TextBlock
         {
             Foreground = new SolidColorBrush(WpfColor.FromRgb(56, 189, 248)),
@@ -205,7 +208,6 @@ internal sealed class UpdateCheckerDialog : Window
         };
         stack.Children.Add(_progressBar);
 
-        // Alsó gombsor (pont mint a ConfirmResetOverlay és CustomFilePickerDialog)
         var btnRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -317,11 +319,19 @@ internal sealed class UpdateCheckerDialog : Window
         }
     }
 
-    public static async Task CheckInBackgroundAsync(Window owner, Action<string>? log, Action requestAppExit)
+    public static Task CheckInBackgroundAsync(Window owner, Action<string>? log, Action requestAppExit)
+        => RunCheckAsync(owner, log, requestAppExit, delayMs: 2500);
+
+    public static Task<bool?> CheckManuallyAsync(Window owner, Action<string>? log, Action requestAppExit)
+        => RunCheckAsync(owner, log, requestAppExit, delayMs: 0);
+
+    private static async Task<bool?> RunCheckAsync(Window owner, Action<string>? log, Action requestAppExit, int delayMs)
     {
         try
         {
-            await Task.Delay(2500);
+            if (delayMs > 0)
+                await Task.Delay(delayMs);
+
             string json = await Http.GetStringAsync(LatestReleaseApiUrl);
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
@@ -330,7 +340,7 @@ internal sealed class UpdateCheckerDialog : Window
             string body = root.TryGetProperty("body", out var bodyProp) ? (bodyProp.GetString() ?? "") : "";
 
             if (!IsNewerVersion(tagName, CurrentVersionString))
-                return;
+                return false;
 
             string installerUrl = "";
             if (root.TryGetProperty("assets", out var assetsProp) && assetsProp.ValueKind == JsonValueKind.Array)
@@ -360,9 +370,12 @@ internal sealed class UpdateCheckerDialog : Window
                     dialog.Owner = owner;
                 dialog.ShowDialog();
             });
+
+            return true;
         }
         catch
         {
+            return null;
         }
     }
 
