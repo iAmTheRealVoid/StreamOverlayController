@@ -28,7 +28,7 @@ html, body {
 }
 
 #module-alert {
-  transform-origin: 50% 0;
+  transform-origin: 0 0;
 }
 
 .hidden-module {
@@ -56,7 +56,7 @@ html, body {
 .theme-glass {
   background: rgba(10, 15, 28, 0.68) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 14px;
+  border-radius: 6px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
 }
@@ -64,37 +64,29 @@ html, body {
 .theme-neon {
   background: rgba(7, 11, 22, 0.82) !important;
   border: 1.5px solid #38bdf8 !important;
-  border-radius: 14px;
+  border-radius: 6px;
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(56, 189, 248, 0.14);
 }
 
 .theme-dark {
   background: rgba(9, 13, 22, 0.92) !important;
   border: 1px solid #334155 !important;
-  border-radius: 12px;
+  border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
 }
 
-.theme-gold {
-  background: rgba(24, 18, 11, 0.90) !important;
-  border: 1.5px solid #f59e0b !important;
-  border-radius: 14px;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
-}
-
 .leaderboard-card {
-  min-width: 158px;
-  max-width: 170px;
-  padding: 10px 14px;
+  min-width: 185px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .lb-header {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
   text-align: center;
   margin-bottom: 2px;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
@@ -103,7 +95,7 @@ html, body {
 .lb-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 
 .lb-row {
@@ -111,8 +103,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 14.5px;
+  gap: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
@@ -121,17 +113,17 @@ html, body {
 .lb-user-group {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
 }
 
 .lb-rank-badge {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: 900;
   line-height: 1;
   text-shadow: none;
@@ -145,7 +137,7 @@ html, body {
 .lb-rank-badge.rank-neutral { background: #334155; color: #f8fafc; border: 1px solid #475569; }
 
 .lb-user {
-  max-width: 140px;
+  max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -154,7 +146,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 4px;
   font-weight: 800;
 }
 
@@ -170,8 +162,8 @@ html, body {
 }
 
 .coin-icon {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   object-fit: contain;
   vertical-align: middle;
   animation: coinSpin3D 1.8s ease-in-out infinite;
@@ -179,7 +171,7 @@ html, body {
 
 .heart-icon {
   display: inline-block;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1;
   color: #ef4444;
   animation: heartPulse 1.05s ease-in-out infinite;
@@ -187,15 +179,13 @@ html, body {
 
 .alert-card {
   width: max-content;
-  min-width: 310px;
-  max-width: 560px;
-  padding: 10px 16px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 8px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.28s ease;
@@ -213,42 +203,43 @@ html, body {
 }
 
 #alert-main-img {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
   display: none;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
 }
 
 #alert-main-img.avatar-round {
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #38bdf8;
 }
 
 #alert-lottie-box {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   display: none;
 }
 
 #alert-text-row {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 4px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
+  white-space: nowrap;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
 }
 
 .alert-gift-inline {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
   vertical-align: middle;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));

@@ -511,7 +511,7 @@ public static class AppLocalization
             ["status_missing_channel"] = "Kanalname fehlt.",
             ["status_missing_js"] = "tiktok-bridge.js fehlt",
             ["status_missing_node"] = "Node.js fehlt",
-            ["status_missing_deps"] = "node_modules fehlt",
+            ["status_missing_deps"] = "node_modules fehlen",
             ["status_missing_key"] = "API-Schlüssel fehlt",
             ["status_node_error"] = "Node-Startfehler",
 
@@ -632,7 +632,7 @@ public static class AppLocalization
             ["canvas_save"] = "Speichern",
             ["canvas_test_label"] = "Test:",
             ["canvas_test_gift"] = "🎁 Geschenk",
-            ["canvas_test_follow"] = "👤 Folge",
+            ["canvas_test_follow"] = "👤 Follower",
             ["canvas_test_like"] = "❤ Like",
             ["canvas_test_reset_tip"] = "Testdaten zurücksetzen",
             ["inspector_rot_left_tip"] = "Drehen -15°",

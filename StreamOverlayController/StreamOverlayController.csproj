@@ -11,7 +11,7 @@
 		<AssemblyName>StreamOverlayController</AssemblyName>
 		<RootNamespace>StreamOverlayController</RootNamespace>
 		<Product>Stream Overlay Controller</Product>
-		<Version>1.0.0</Version>
+		<Version>1.0.1</Version>
 		<Authors>void.hu</Authors>
 		<Description>Lightweight TikTok Live Overlay Controller &amp; Neural TTS</Description>
 	</PropertyGroup>

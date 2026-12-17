@@ -186,9 +186,8 @@ internal sealed class AppSettings
     public string EulerApiKeyProtected { get; set; } = "";
     public string TtsVoice { get; set; } = "hu-HU-TamasNeural";
     public string Language { get; set; } = "hu";
-    public string FollowIconFile { get; set; } = "";
     public string CustomFollowIconUrl { get; set; } = "";
-    public bool UseFollowerAvatar { get; set; } = true;
+    public bool TtsEnabled { get; set; } = false;
     public bool LocalAudioPreview { get; set; } = false;
     public bool AutoConnectOnStartup { get; set; } = false;
     public bool StartWithWindows { get; set; } = false;
@@ -264,6 +263,7 @@ internal sealed class DesignerLayoutData
     public double AlertLeft { get; set; } = 12;
     public double AlertTop { get; set; } = 210;
     public double AlertScale { get; set; } = 0.68;
+    public double? AlertCenterX { get; set; }
     public string CustomFrameUrl { get; set; } = "";
     public string CustomAlertSoundUrl { get; set; } = "";
     public string CustomFollowSoundUrl { get; set; } = "";

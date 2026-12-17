@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Release](https://img.shields.io/badge/Verzió-v1.0.0-22C55E?style=for-the-badge)
+![Release](https://img.shields.io/badge/Verzió-v1.0.1-22C55E?style=for-the-badge)
 ![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=for-the-badge)
 
 </div>
@@ -31,11 +31,11 @@
 
 Nincs szükség külön .NET vagy Node.js telepítésére — a telepítő minden szükséges összetevőt tartalmaz:
 
-* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.0.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.0.exe)**
+* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.1.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.1.exe)**
 * **Kiadási jegyzék és korábbi verziók:** **[`Releases (Kiadások)`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)**
 
 **Telepítés menete:**
-1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.0.exe`** telepítőt.
+1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.1.exe`** telepítőt.
 2. Kövesd a telepítővarázsló lépéseit (választható asztali ikonnal).
 3. Indítsd el a **Stream Overlay Controller** alkalmazást a Start menüből vagy a telepítés végén.
 
@@ -104,14 +104,19 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 ```text
 StreamOverlayController/
-├── Audio/      # Helyi hanglejátszás (NAudio / WinMM)
-├── Engine/     # TikTok Live kliens, eseménykezelés, HTTP & WebSocket szerver
-├── Tts/        # Edge Neural TTS motor
-├── UI/         # WPF nézetek, vászon szerkesztő, egyedi dialógusok és segédosztályok
-├── Overlay/    # Böngészőforrás HTML, CSS és JavaScript fájlok
-├── Styles/     # XAML stílusok és témák
-└── Assets/     # Alapértelmezett ikonok, hangok és Lottie animációk
+├── Audio/          # Helyi hanglejátszás (NAudio / WinMM)
+├── Engine/         # TikTok Live kliens, eseménykezelés, HTTP & WebSocket szerver
+├── Tts/            # Edge Neural TTS motor
+├── UI/             # WPF nézetek, vászon szerkesztő, egyedi dialógusok és segédosztályok
+├── Overlay/        # Böngészőforrás HTML, CSS és JavaScript fájlok
+├── Styles/         # XAML stílusok és témák
+├── Assets/         # Alapértelmezett ikonok, hangok és Lottie animációk
+└── PROJECT_MAP.md  # Részletes architektúra- és fájlszintű projekt térkép
 ```
+
+> [!TIP]
+> Ha mélyebben is belenéznél a kód működésébe és az egyes fájlok felelősségi körébe, nézd meg a részletes **[`PROJECT_MAP.md`](StreamOverlayController/PROJECT_MAP.md)** fájlt.
+
 ---
 
 ## 🤝 Hozzájárulás és támogatás
@@ -124,3 +129,4 @@ A **Stream Overlay Controller** teljesen ingyenes és nyílt forráskódú proje
 * ☕ **Fejlesztés támogatása:** Ha szeretnéd támogatni a projektet egy kávéval, azt itt teheted meg:
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Támogatás-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamtherealvoid)
+````

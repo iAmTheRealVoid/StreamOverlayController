@@ -217,19 +217,19 @@ public sealed partial class LiveEngine : IDisposable
     }
 
     public void UpdateOverlayState(
-        string layoutJson,
-        bool useFollowerAvatar,
-        string customFollowIconUrl,
-        string customAlertSoundUrl,
-        string customFollowSoundUrl = "",
-        string customLikeSoundUrl = "")
+    string layoutJson,
+    bool useFollowerAvatar,
+    string customFollowIconUrl,
+    string customAlertSoundUrl,
+    string customFollowSoundUrl = "",
+    string customLikeSoundUrl = "")
     {
         _overlayLayoutJson = layoutJson ?? "{}";
         _useFollowerAvatar = useFollowerAvatar;
-        _customFollowIconUrl = customFollowIconUrl ?? "";
-        _customAlertSoundUrl = customAlertSoundUrl ?? "";
-        _customFollowSoundUrl = customFollowSoundUrl ?? "";
-        _customLikeSoundUrl = customLikeSoundUrl ?? "";
+        _customFollowIconUrl = NormalizeAssetUrl(customFollowIconUrl);
+        _customAlertSoundUrl = NormalizeAssetUrl(customAlertSoundUrl);
+        _customFollowSoundUrl = NormalizeAssetUrl(customFollowSoundUrl);
+        _customLikeSoundUrl = NormalizeAssetUrl(customLikeSoundUrl);
         BroadcastStateSnapshot();
     }
 

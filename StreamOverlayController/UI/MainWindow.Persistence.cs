@@ -74,12 +74,14 @@ public partial class MainWindow
 
         OverlaysViewControl.ApplySettingsValues(
             settings.TtsVoice ?? "hu-HU-TamasNeural",
-            settings.UseFollowerAvatar,
             settings.LocalAudioPreview,
-            settings.TtsVolumePercent,
+            (int)Math.Round(_alertVolume * 100),
             soundName,
             settings.TtsRate,
-            settings.TtsPitchHz);
+            settings.TtsPitchHz,
+            "",
+            settings.TtsEnabled,
+            settings.TtsVolumePercent);
     }
 
     private AppSettings CollectSettingsFromUi()
@@ -91,14 +93,14 @@ public partial class MainWindow
             TtsVoice = OverlaysViewControl.SelectedTtsVoiceId,
             Language = (SettingsLanguageComboBox?.SelectedItem as LanguageOption)?.Code ?? "hu",
             CustomFollowIconUrl = _customFollowIconUrl,
-            UseFollowerAvatar = OverlaysViewControl.UseFollowerAvatar,
+            TtsEnabled = OverlaysViewControl.IsTtsEnabled,
             LocalAudioPreview = OverlaysViewControl.IsLocalAudioPreviewEnabled,
             AutoConnectOnStartup = SettingsAutoConnectCheckBox?.IsChecked ?? false,
             StartWithWindows = SettingsStartWithWindowsCheckBox?.IsChecked ?? false,
             StartMinimized = SettingsStartMinimizedCheckBox?.IsChecked ?? false,
             TtsRate = OverlaysViewControl.TtsRate,
             TtsPitchHz = OverlaysViewControl.TtsPitchHz,
-            TtsVolumePercent = (int)Math.Round(OverlaysViewControl.VolumePercent)
+            TtsVolumePercent = OverlaysViewControl.TtsVolumePercent
         };
     }
 
@@ -197,12 +199,14 @@ public partial class MainWindow
 
             OverlaysViewControl.ApplySettingsValues(
                 OverlaysViewControl.SelectedTtsVoiceId,
-                OverlaysViewControl.UseFollowerAvatar,
                 OverlaysViewControl.IsLocalAudioPreviewEnabled,
                 (int)Math.Round(_alertVolume * 100),
                 soundName,
                 OverlaysViewControl.TtsRate,
-                OverlaysViewControl.TtsPitchHz);
+                OverlaysViewControl.TtsPitchHz,
+                followSoundName,
+                OverlaysViewControl.IsTtsEnabled,
+                OverlaysViewControl.TtsVolumePercent);
 
             ApplyProfileToDictionary(_landscapeBoxes, data.LandscapeCoins, data.LandscapeLikes, data.LandscapeAlert, data.LandscapeFrame);
             ApplyProfileToDictionary(_portraitBoxes, data.PortraitCoins, data.PortraitLikes, data.PortraitAlert, data.PortraitFrame);
@@ -246,6 +250,8 @@ public partial class MainWindow
         BoxLayoutItem likes = GetBoxOrDefault(_activeBoxes, "likes");
         BoxLayoutItem alert = GetBoxOrDefault(_activeBoxes, "alert");
         BoxLayoutItem frame = GetBoxOrDefault(_activeBoxes, "frame");
+        double alertActualW = (DesignerAlertBox?.ActualWidth ?? 0) > 0 ? DesignerAlertBox!.ActualWidth : 280;
+        double alertCenterX = alert.Left + (alertActualW * alert.Scale) / 2.0;
 
         return new DesignerLayoutData
         {
@@ -259,6 +265,7 @@ public partial class MainWindow
             LikesLeft = likes.Left,
             LikesTop = likes.Top,
             LikesScale = likes.Scale,
+            AlertCenterX = alertCenterX,
             AlertLeft = alert.Left,
             AlertTop = alert.Top,
             AlertScale = alert.Scale,

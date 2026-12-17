@@ -1007,7 +1007,7 @@ public partial class MainWindow
             string destFile = Path.Combine(destDir, Path.GetFileName(pickedFile));
             File.Copy(pickedFile, destFile, overwrite: true);
 
-            _customFrameUrl = "/assets/" + Path.GetFileName(destFile);
+            _customFrameUrl = "/assets/" + Uri.EscapeDataString(Path.GetFileName(destFile));
             if (_activeBoxes.TryGetValue("frame", out var frameBox))
                 frameBox.Visible = true;
 
@@ -1308,7 +1308,7 @@ public partial class MainWindow
         _canvasTestCoins[viewer] = _canvasTestCoins.GetValueOrDefault(viewer, 0) + coins;
 
         RefreshCanvasTestDisplay();
-        _engine.RegisterGift(viewer, sample.Name, _canvasTestGiftStreak, coins, sample.WebImageUrl);
+        _engine.RegisterGift(viewer, sample.Name, _canvasTestGiftStreak, coins, sample.WebImageUrl, isTest: true);
     }
 
     private void CanvasTestFollow_Click(object sender, RoutedEventArgs e)

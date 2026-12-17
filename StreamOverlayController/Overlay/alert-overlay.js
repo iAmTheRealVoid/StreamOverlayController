@@ -79,48 +79,56 @@
   }
 
   function applyModuleStyle(el, key, cfg, defLeft, defTop, defScale, defVis) {
-    if (!el) return;
-    if (onlyModule && onlyModule !== key) {
-      el.classList.add("hidden-module");
-      return;
-    }
+  if (!el) return;
+  if (onlyModule && onlyModule !== key) {
+    el.classList.add("hidden-module");
+    return;
+  }
 
-    const isPortrait = currentLayout ? !!currentLayout.IsPortrait : (window.innerHeight >= window.innerWidth);
-    const refW = isPortrait ? 360 : 640;
-    const refH = isPortrait ? 640 : 360;
-    const ratio = Math.min(window.innerWidth / refW, window.innerHeight / refH) || 1;
+  const isPortrait = currentLayout ? !!currentLayout.IsPortrait : (window.innerHeight >= window.innerWidth);
+  const refW = isPortrait ? 360 : 640;
+  const refH = isPortrait ? 640 : 360;
+  const ratio = Math.min(window.innerWidth / refW, window.innerHeight / refH) || 1;
 
-    const item = cfg || {};
-    const visible = typeof item.Visible === "boolean" ? item.Visible : defVis;
-    el.classList.toggle("hidden-module", !visible);
+  const item = cfg || {};
+  const visible = typeof item.Visible === "boolean" ? item.Visible : defVis;
+  el.classList.toggle("hidden-module", !visible);
 
-    const rawLeft = (typeof item.Left === "number" ? item.Left : defLeft) * ratio;
-    const top = (typeof item.Top === "number" ? item.Top : defTop) * ratio;
-    const scale = (typeof item.Scale === "number" && item.Scale > 0 ? item.Scale : defScale) * ratio;
-    const rot = typeof item.Rotation === "number" ? item.Rotation : 0;
-    const z = typeof item.ZIndex === "number" ? item.ZIndex : 10;
-    const theme = (item.CardTheme || "transparent").toLowerCase();
+  const left = (typeof item.Left === "number" ? item.Left : defLeft) * ratio;
+  const top = (typeof item.Top === "number" ? item.Top : defTop) * ratio;
+  const scale = (typeof item.Scale === "number" && item.Scale > 0 ? item.Scale : defScale) * ratio;
+  const rot = typeof item.Rotation === "number" ? item.Rotation : 0;
+  const z = typeof item.ZIndex === "number" ? item.ZIndex : 10;
+  const theme = (item.CardTheme || "transparent").toLowerCase();
 
-    if (key === "alert") {
-      // A vásznon tárolt alap szélesség (310px) közepéhez igazítva táguljon mindkét irányba
-      const centerX = rawLeft + (155 * scale);
-      el.style.left = `${centerX}px`;
-      el.style.top = `${top}px`;
+  if (key === "alert") {
+    const hasCenter = currentLayout && typeof currentLayout.AlertCenterX === "number" && !Number.isNaN(currentLayout.AlertCenterX);
+    el.style.top = `${top}px`;
+    if (hasCenter) {
+      el.style.left = `${currentLayout.AlertCenterX * ratio}px`;
+      el.style.transformOrigin = "50% 0";
       el.style.transform = `translateX(-50%) scale(${scale}) rotate(${rot}deg)`;
     } else {
-      el.style.left = `${rawLeft}px`;
-      el.style.top = `${top}px`;
+      el.style.left = `${left}px`;
+      el.style.transformOrigin = "0 0";
       el.style.transform = `scale(${scale}) rotate(${rot}deg)`;
     }
-
-    el.style.zIndex = String(z);
-    if (item.FontFamily) {
-      el.style.fontFamily = `"${item.FontFamily}", "Segoe UI", sans-serif`;
-    }
-
-    el.classList.remove("theme-transparent", "theme-glass", "theme-neon", "theme-dark", "theme-gold");
-    el.classList.add(`theme-${theme}`);
+  } else {
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    el.style.transformOrigin = "0 0";
+    el.style.transform = `scale(${scale}) rotate(${rot}deg)`;
   }
+
+  el.style.zIndex = String(z);
+
+  if (item.FontFamily) {
+    el.style.fontFamily = `"${item.FontFamily}", "Segoe UI", sans-serif`;
+  }
+
+  el.classList.remove("theme-transparent", "theme-glass", "theme-neon", "theme-dark");
+  el.classList.add(`theme-${theme}`);
+}
 
   function applyLayout(layout) {
     if (!layout) return;
@@ -194,7 +202,7 @@
 
       const badge = document.createElement("span");
       const applyRankStyle = usePodium && rank <= 3;
-      badge.className = `lb-rank-badge ${applyRankStyle ? `rank-${rank}` : "rank-none"}`;
+      badge.className = `lb-rank-badge ${applyRankStyle ? `rank-${rank}` : "rank-neutral"}`;
       badge.textContent = String(rank);
       if (!applyRankStyle) {
         badge.style.background = "transparent";
@@ -353,7 +361,7 @@
         .replace(/\{gift\}/gi, "");
       renderStyledAlertTokens(formatted, user, nameColor, valColor, "");
     } else {
-      const soundUrl = payload.soundUrl || currentLayout?.CustomAlertSoundUrl || "";
+      const soundUrl = payload.soundUrl || currentLayout?.CustomLikeSoundUrl || currentLayout?.CustomAlertSoundUrl || "";
       playSound(soundUrl, vol);
       showStaticAlertIcon("/like.png", false);
 

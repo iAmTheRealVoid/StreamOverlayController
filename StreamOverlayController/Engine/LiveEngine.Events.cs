@@ -20,7 +20,7 @@ public sealed partial class LiveEngine
     private string DisplayNameFor(string key) =>
         _userDisplayNames.TryGetValue(key, out var n) ? n : key;
 
-    public void RegisterGift(string username, string giftName, int repeatCount, int coinsPerGift, string giftImageUrl = "", string userId = "")
+    public void RegisterGift(string username, string giftName, int repeatCount, int coinsPerGift, string giftImageUrl = "", string userId = "", bool isTest = false)
     {
         string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string userKey = ResolveUserKey(cleanUser, userId);
@@ -29,21 +29,27 @@ public sealed partial class LiveEngine
         int unitCoins = Math.Max(1, coinsPerGift);
         long totalCoins = (long)count * unitCoins;
 
-        lock (_stateLock)
+        if (!isTest)
         {
-            _userCoins[userKey] = _userCoins.GetValueOrDefault(userKey, 0) + totalCoins;
+            lock (_stateLock)
+            {
+                _userCoins[userKey] = _userCoins.GetValueOrDefault(userKey, 0) + totalCoins;
+            }
         }
 
         _log(AppLocalization.Format("log_gift_received", cleanUser, cleanGift, count, totalCoins));
 
         DateTime now = DateTime.UtcNow;
-        bool shouldAlert = false;
-        lock (_stateLock)
+        bool shouldAlert = isTest;
+        if (!shouldAlert)
         {
-            if (!_lastGiftAlertAt.TryGetValue(userKey, out var prev) || (now - prev).TotalSeconds >= 2.0)
+            lock (_stateLock)
             {
-                _lastGiftAlertAt[userKey] = now;
-                shouldAlert = true;
+                if (!_lastGiftAlertAt.TryGetValue(userKey, out var prev) || (now - prev).TotalSeconds >= 2.0)
+                {
+                    _lastGiftAlertAt[userKey] = now;
+                    shouldAlert = true;
+                }
             }
         }
 
@@ -61,12 +67,14 @@ public sealed partial class LiveEngine
                 giftImageUrl = resolvedGiftImg,
                 repeatCount = count,
                 coins = totalCoins,
-                soundUrl = GetCustomAlertSoundUrl()
+                soundUrl = GetCustomAlertSoundUrl(),
+                isTest
             });
             PlayAlertSoundLocallyIfNoClient(GetCustomAlertSoundUrl());
         }
 
-        RequestLeaderboardBroadcast();
+        if (!isTest)
+            RequestLeaderboardBroadcast();
     }
 
     public void RegisterFollow(string username, string avatarUrl = "", bool isTest = false)
@@ -166,13 +174,9 @@ public sealed partial class LiveEngine
     {
         long milestone;
         string testViewer = AppLocalization.Get("test_viewer_name");
-        string userKey = ResolveUserKey(testViewer, "");
         lock (_stateLock)
         {
-            _userLikes[userKey] = _userLikes.GetValueOrDefault(userKey, 0) + 50;
             milestone = _nextLikeMilestone > 0 ? _nextLikeMilestone : 1000;
-            _totalLikes = milestone;
-            _nextLikeMilestone = milestone + 500;
         }
 
         string likeSound = GetCustomLikeSoundUrl();
@@ -184,11 +188,10 @@ public sealed partial class LiveEngine
             user = testViewer,
             likeCount = 50,
             totalLikes = milestone,
-            soundUrl = likeSound
+            soundUrl = likeSound,
+            isTest = true
         });
         PlayAlertSoundLocallyIfNoClient(likeSound);
-
-        RequestLeaderboardBroadcast();
     }
 
     public void ResetSessionStats()

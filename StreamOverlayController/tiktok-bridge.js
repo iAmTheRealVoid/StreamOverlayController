@@ -1,5 +1,3 @@
-const https = require('https');
-
 const connector = require('tiktok-live-connector');
 
 const TikTokClient = connector.TikTokLiveConnection || connector.WebcastPushConnection;
@@ -82,8 +80,8 @@ function emit(payload) {
     process.stdout.write(JSON.stringify(payload) + '\n');
 }
 
-function emitStatus(state, message = '') {
-    emit({ type: 'status', state, message });
+function emitStatus(state, message = '', roomId = '') {
+    emit({ type: 'status', state, message, roomId });
 }
 
 if (!rawChannel) {
@@ -106,69 +104,6 @@ if (typeof TikTokClient !== 'function') {
 
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function fetchHtml(url, redirects = 0) {
-    return new Promise((resolve, reject) => {
-        if (redirects > 5) return reject(new Error(L.too_many_redirects));
-
-        const req = https.get(url, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                'Accept-Language': 'en-US,en;q=0.9'
-            }
-        }, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                const nextUrl = new URL(res.headers.location, url).toString();
-                res.resume();
-                return resolve(fetchHtml(nextUrl, redirects + 1));
-            }
-
-            let body = '';
-            res.setEncoding('utf8');
-            res.on('data', (chunk) => { body += chunk; });
-            res.on('end', () => resolve(body));
-        });
-
-        req.on('error', reject);
-        req.setTimeout(12000, () => {
-            req.destroy(new Error(L.fetch_timeout));
-        });
-    });
-}
-
-async function resolveRoomIdFromWeb(username) {
-    const html = await fetchHtml(`https://www.tiktok.com/@${encodeURIComponent(username)}/live`);
-
-    const statusMatch =
-        html.match(/"liveRoomUserInfo"\s*:\s*\{[\s\S]*?"status"\s*:\s*(\d+)/) ||
-        html.match(/"roomInfo"\s*:\s*\{[\s\S]*?"status"\s*:\s*(\d+)/);
-
-    if (statusMatch && Number(statusMatch[1]) !== 2) {
-        return null;
-    }
-
-    const hasActiveLiveStatus = /"status"\s*:\s*2\b/.test(html);
-    if (!hasActiveLiveStatus) {
-        return null;
-    }
-
-    const patterns = [
-        /"liveRoomUserInfo"\s*:\s*\{[\s\S]*?"roomId"\s*:\s*"(\d+)"/,
-        /"roomId"\s*:\s*"(\d+)"/,
-        /"room_id"\s*:\s*"(\d+)"/,
-        /room_id=(\d+)/
-    ];
-
-    for (const pattern of patterns) {
-        const match = html.match(pattern);
-        if (match && match[1] && match[1] !== '0') {
-            return match[1];
-        }
-    }
-
-    return null;
 }
 
 function extractUser(data) {
@@ -253,10 +188,11 @@ function handleGift(data) {
 
 function createClient() {
     let streamEndedByHost = false;
+    let isConfirmedOnline = false;
 
     const conn = new TikTokClient(rawChannel, {
         signApiKey,
-        fetchRoomInfoOnConnect: false,
+        fetchRoomInfoOnConnect: true,
         enableExtendedGiftInfo: false,
         processInitialData: false,
         requestPollingIntervalMs: 1500,
@@ -307,7 +243,7 @@ function createClient() {
     });
 
     conn.on(ControlEvent.DISCONNECTED, () => {
-        if (isShuttingDown) return;
+        if (isShuttingDown || !isConfirmedOnline) return;
 
         if (streamEndedByHost) {
             emitStatus('waiting', L.stream_ended);
@@ -323,19 +259,17 @@ function createClient() {
         }
     });
 
+    conn.markConfirmedOnline = () => { isConfirmedOnline = true; };
     return conn;
 }
 
 (async () => {
+    let lastWaitingState = '';
+    let lastRoomDebugKey = '';
+    let lastConnectErr = '';
+
     while (!isShuttingDown) {
         try {
-            const roomId = await resolveRoomIdFromWeb(rawChannel);
-            if (!roomId) {
-                emitStatus('waiting', '');
-                await sleep(8000);
-                continue;
-            }
-
             if (activeConnection) {
                 try { await activeConnection.disconnect(); } catch {}
                 activeConnection = null;
@@ -344,21 +278,72 @@ function createClient() {
             const conn = createClient();
             activeConnection = conn;
 
-            const state = await conn.connect(roomId);
-            const resolvedId = state?.roomId ? String(state.roomId) : String(roomId);
-            emitStatus('online', L.connected(rawChannel, resolvedId));
+            let endedEarly = false;
+            const onEarlyEnd = () => { endedEarly = true; };
+            conn.once(WebcastEvent.STREAM_END, onEarlyEnd);
+            conn.once(ControlEvent.DISCONNECTED, onEarlyEnd);
+
+            const state = await conn.connect();
+            const statusCode = Number(state?.roomInfo?.status_code ?? 0);
+            const roomDebugKey = `${statusCode}:${state?.roomInfo?.data?.status ?? ''}`;
+
+            if (roomDebugKey !== lastRoomDebugKey) {
+                lastRoomDebugKey = roomDebugKey;
+                process.stderr.write(`[debug:room] ${JSON.stringify(state?.roomInfo).slice(0, 500)}\n`);
+            }
+
+            if (statusCode === 4003110 || statusCode === 10002) {
+                conn.removeListener(WebcastEvent.STREAM_END, onEarlyEnd);
+                conn.removeListener(ControlEvent.DISCONNECTED, onEarlyEnd);
+                try { await conn.disconnect(); } catch {}
+
+                const nextState = statusCode === 10002 ? 'starting' : 'waiting';
+                if (lastWaitingState !== nextState) {
+                    emitStatus('waiting', nextState === 'starting' ? L.stream_starting : '');
+                    lastWaitingState = nextState;
+                }
+                await sleep(3000);
+                continue;
+            }
+
+            await sleep(1500);
+
+            conn.removeListener(WebcastEvent.STREAM_END, onEarlyEnd);
+            conn.removeListener(ControlEvent.DISCONNECTED, onEarlyEnd);
+
+            if (endedEarly || isShuttingDown) {
+                if (lastWaitingState !== 'waiting') {
+                    emitStatus('waiting', '');
+                    lastWaitingState = 'waiting';
+                }
+                await sleep(3000);
+                continue;
+            }
+
+            const resolvedId = state?.roomId ? String(state.roomId) : '';
+            lastWaitingState = '';
+            lastRoomDebugKey = '';
+            lastConnectErr = '';
+            conn.markConfirmedOnline();
+            emitStatus('online', L.connected(rawChannel, resolvedId || '?'), resolvedId);
 
             await new Promise((resolve) => {
                 conn.once(ControlEvent.DISCONNECTED, resolve);
             });
         } catch (err) {
             const msg = err?.message || String(err);
-            emit({ type: 'error', message: msg });
-            emitStatus('waiting', '');
+            if (msg !== lastConnectErr) {
+                lastConnectErr = msg;
+                process.stderr.write(`[debug:connect] ${msg}\n`);
+            }
+            if (lastWaitingState !== 'waiting') {
+                emitStatus('waiting', '');
+                lastWaitingState = 'waiting';
+            }
         }
 
         if (!isShuttingDown) {
-            await sleep(5000);
+            await sleep(3000);
         }
     }
 })();

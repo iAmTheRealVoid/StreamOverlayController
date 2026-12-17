@@ -6,7 +6,7 @@ public partial class MainWindow : Window
     {
         _engine.UpdateOverlayState(
             BuildLayoutJsonPayload(),
-            OverlaysViewControl.UseFollowerAvatar,
+            true,
             _customFollowIconUrl,
             _customAlertSoundUrl,
             _customFollowSoundUrl,
@@ -219,6 +219,7 @@ public partial class MainWindow : Window
         OverlaysViewControl.AlertVolumeChanged += vol =>
         {
             _alertVolume = Math.Clamp(vol, 0.0, 1.0);
+            PushLayoutAndAssetsToEngine();
             SaveSettings();
             SaveLayout();
         };
@@ -849,7 +850,7 @@ public partial class MainWindow : Window
                 break;
 
             case LiveState.Waiting:
-                LiveDot.Fill = new SolidColorBrush(WpfColor.FromRgb(217, 119, 6));
+                LiveDot.Fill = new SolidColorBrush(WpfColor.FromRgb(251, 191, 36));
                 LiveStatusText.Text = AppLocalization.Get("status_waiting");
                 LiveStatusText.Foreground = new SolidColorBrush(WpfColor.FromRgb(251, 191, 36));
                 break;
@@ -928,8 +929,9 @@ public partial class MainWindow : Window
         {
         }
 
-        _bridgeCts = new CancellationTokenSource();
-        var ct = _bridgeCts.Token;
+        var myCts = new CancellationTokenSource();
+        _bridgeCts = myCts;
+        var ct = myCts.Token;
 
         UpdateLiveStatusIndicator(LiveState.Waiting, $"@{channel}");
         AppendLog(AppLocalization.Format("log_stream_watching", channel));
@@ -956,8 +958,13 @@ public partial class MainWindow : Window
         }
         finally
         {
-            if (!_isClosing)
-                UpdateLiveStatusIndicator(LiveState.Offline, "");
+            if (ReferenceEquals(_bridgeCts, myCts))
+            {
+                _bridgeCts = null;
+                myCts.Dispose();
+                if (!_isClosing)
+                    UpdateLiveStatusIndicator(LiveState.Offline, "");
+            }
         }
     }
     private void StopBridgeConnection()
@@ -1297,7 +1304,7 @@ public partial class MainWindow : Window
             if (SettingsAutoConnectCheckBox is not null) SettingsAutoConnectCheckBox.IsChecked = false;
             if (SettingsStartWithWindowsCheckBox is not null) SettingsStartWithWindowsCheckBox.IsChecked = false;
             if (SettingsStartMinimizedCheckBox is not null) SettingsStartMinimizedCheckBox.IsChecked = false;
-            OverlaysViewControl.ApplySettingsValues("hu-HU-TamasNeural", true, false, 85, "", 1.0, 0);
+            OverlaysViewControl.ApplySettingsValues("hu-HU-TamasNeural", false, 85, "", 1.0, 0, "", false, 90);
         }
         finally
         {
@@ -1328,13 +1335,14 @@ public partial class MainWindow : Window
 
     private void ApplyTtsSettingsFromUi()
     {
+        bool ttsEnabled = OverlaysViewControl.IsTtsEnabled;
         string voice = OverlaysViewControl.SelectedTtsVoiceId;
-        double volume = OverlaysViewControl.VolumePercent / 100.0;
+        double volume = OverlaysViewControl.TtsVolumePercent / 100.0;
         bool localPreview = OverlaysViewControl.IsLocalAudioPreviewEnabled;
         double rate = OverlaysViewControl.TtsRate;
         int pitchHz = OverlaysViewControl.TtsPitchHz;
 
-        _engine.UpdateTtsSettings(true, voice, volume, rate, pitchHz);
+        _engine.UpdateTtsSettings(ttsEnabled, voice, volume, rate, pitchHz);
         _engine.SetLocalAudioPreviewEnabled(localPreview);
     }
 

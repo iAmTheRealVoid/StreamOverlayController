@@ -13,3 +13,8 @@ npm-debug.log*
 
 # Telepítő kimenet
 InstallerOutput/
+
+# Helyi / ideiglenes fájlok és titkok
+project_index.txt
+.env
+*.log

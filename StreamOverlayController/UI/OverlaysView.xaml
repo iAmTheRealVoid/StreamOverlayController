@@ -1049,6 +1049,13 @@
                         <!-- TTS SPECIFIKUS BEÁLLÍTÁSOK & TESZT -->
                         <StackPanel x:Name="DrawerTtsOptions"
                                     Visibility="Collapsed">
+                            <CheckBox x:Name="TtsEnabledCheckBox"
+                                      Content="Felolvasás (TTS) engedélyezése"
+                                      Foreground="#E2E8F0"
+                                      IsChecked="False"
+                                      Margin="0,0,0,10"
+                                      Checked="TtsEnabledCheckBox_Changed"
+                                      Unchecked="TtsEnabledCheckBox_Changed" />
                             <TextBlock x:Name="SettingsTtsVoiceLabel"
                                        Text="TTS Felolvasó hang (Edge Neural):"
                                        FontSize="12"
@@ -1103,6 +1110,28 @@
                                     Tag="+0 Hz"
                                     Margin="0,0,0,10"
                                     ValueChanged="TtsProsodySlider_ValueChanged" />
+
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock x:Name="TtsVolumeValueText"
+                                           DockPanel.Dock="Right"
+                                           Text="90%"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#38BDF8" />
+                                <TextBlock x:Name="TtsVolumeLabel"
+                                           Text="TTS Hangerő:"
+                                           FontSize="12"
+                                           Foreground="#CBD5E1" />
+                            </DockPanel>
+                            <Slider x:Name="TtsVolumeSlider"
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Value="90"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Tag="90%"
+                                    Margin="0,0,0,12"
+                                    ValueChanged="TtsVolumeSlider_ValueChanged" />
 
                             <CheckBox x:Name="LocalAudioPreviewCheckBox"
                                       Margin="0,2,0,10"

@@ -7,6 +7,8 @@ public sealed partial class LiveEngine
         PropertyNameCaseInsensitive = true
     };
 
+    private string _lastRoomId = "";
+
     private sealed class BridgeEventPayload
     {
         public string Type { get; set; } = "";
@@ -22,6 +24,7 @@ public sealed partial class LiveEngine
         public long TotalLikes { get; set; }
         public string UserId { get; set; } = "";
         public long GiftId { get; set; }
+        public string RoomId { get; set; } = "";
     }
 
     public void StartOverlayServer(int port = 8787)
@@ -451,7 +454,11 @@ public sealed partial class LiveEngine
                     }
                     if (st is "online" or "live")
                     {
-                        ResetSessionStats();
+                        if (!string.IsNullOrEmpty(payload.RoomId) && payload.RoomId != _lastRoomId)
+                        {
+                            _lastRoomId = payload.RoomId;
+                            ResetSessionStats();
+                        }
                     }
                     onStatusChanged(st, payload.Message ?? "");
                     break;

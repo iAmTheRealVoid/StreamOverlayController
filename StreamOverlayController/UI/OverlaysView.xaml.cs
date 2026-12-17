@@ -94,10 +94,11 @@ public partial class OverlaysView : WpfUserControl
     public string SelectedTtsVoiceId =>
         (SettingsTtsVoiceComboBox?.SelectedItem as TtsVoiceOption)?.VoiceId ?? "hu-HU-TamasNeural";
 
+    public bool IsTtsEnabled => TtsEnabledCheckBox?.IsChecked == true;   // <-- IDE KELL!
+    public int TtsVolumePercent => (int)Math.Round(TtsVolumeSlider?.Value ?? 90);
+
     public bool IsLocalAudioPreviewEnabled =>
         LocalAudioPreviewCheckBox?.IsChecked ?? false;
-
-    public bool UseFollowerAvatar => true;
 
     public double VolumePercent =>
         Math.Clamp(DrawerVolumeSlider?.Value ?? 85, 0, 100);
@@ -275,13 +276,14 @@ public partial class OverlaysView : WpfUserControl
 
     public void ApplySettingsValues(
         string ttsVoiceId,
-        bool useFollowerAvatar,
         bool localAudioPreview,
-        int volumePercent,
-        string activeGiftSoundFileName,
+        int volumePercent = 90,
+        string activeGiftSoundFileName = "",
         double ttsRate = 1.0,
         int ttsPitchHz = 0,
-        string activeFollowSoundFileName = "")
+        string activeFollowSoundFileName = "",
+        bool ttsEnabled = false,
+        int ttsVolumePercent = 90)
     {
         _isInitializingUi = true;
         try
@@ -292,6 +294,9 @@ public partial class OverlaysView : WpfUserControl
                     v.VoiceId.Equals(ttsVoiceId, StringComparison.OrdinalIgnoreCase));
                 SettingsTtsVoiceComboBox.SelectedItem = match ?? _voiceOptions.FirstOrDefault();
             }
+
+            if (TtsEnabledCheckBox is not null)
+                TtsEnabledCheckBox.IsChecked = ttsEnabled;
 
             if (LocalAudioPreviewCheckBox is not null)
                 LocalAudioPreviewCheckBox.IsChecked = localAudioPreview;
@@ -305,6 +310,10 @@ public partial class OverlaysView : WpfUserControl
             if (TtsPitchSlider is not null)
                 TtsPitchSlider.Value = Math.Clamp(ttsPitchHz, -20, 20);
 
+            if (TtsVolumeSlider is not null)
+                TtsVolumeSlider.Value = Math.Clamp(ttsVolumePercent, 0, 100);
+
+            UpdateTtsControlsEnabledState();
             UpdateSliderReadouts();
 
             if (ActiveAlertSoundNameText is not null)
@@ -365,6 +374,14 @@ public partial class OverlaysView : WpfUserControl
             TtsPitchSlider.Tag = pitchStr;
             if (TtsPitchValueText is not null)
                 TtsPitchValueText.Text = pitchStr;
+        }
+
+        if (TtsVolumeSlider is not null)
+        {
+            string ttsVolStr = $"{Math.Round(TtsVolumeSlider.Value)}%";
+            TtsVolumeSlider.Tag = ttsVolStr;
+            if (TtsVolumeValueText is not null)
+                TtsVolumeValueText.Text = ttsVolStr;
         }
     }
 
@@ -526,7 +543,6 @@ public partial class OverlaysView : WpfUserControl
                     "glass" => AppLocalization.Get("theme_glass"),
                     "neon" => AppLocalization.Get("theme_neon"),
                     "dark" => AppLocalization.Get("theme_dark"),
-                    "gold" => AppLocalization.Get("theme_gold"),
                     _ => AppLocalization.Get("theme_transparent")
                 };
             }
@@ -1260,7 +1276,7 @@ public partial class OverlaysView : WpfUserControl
             UiHelpers.ApplyFontFamily(DrawerAlertPreviewBox, box.FontFamily);
 
         string viewer = AppLocalization.Get("test_viewer_name");
-        _engine.RegisterGift(viewer, sample.Name, 5, Math.Max(1, sample.Coins), sample.WebImageUrl);
+        _engine.RegisterGift(viewer, sample.Name, 5, Math.Max(1, sample.Coins), sample.WebImageUrl, isTest: true);
         TestGiftTriggered?.Invoke(viewer, 5, Math.Max(1, sample.Coins));
     }
 
@@ -1346,7 +1362,78 @@ public partial class OverlaysView : WpfUserControl
 
         TtsSettingsChanged?.Invoke();
     }
+    private void UpdateTtsControlsEnabledState()
+    {
+        bool enabled = IsTtsEnabled;
 
+        if (SettingsTtsVoiceComboBox is not null)
+        {
+            SettingsTtsVoiceComboBox.IsEnabled = enabled;
+            SettingsTtsVoiceComboBox.Opacity = enabled ? 1.0 : 0.45;
+        }
+
+        if (TtsRateSlider is not null)
+        {
+            TtsRateSlider.IsEnabled = enabled;
+            TtsRateSlider.Opacity = enabled ? 1.0 : 0.45;
+        }
+
+        if (TtsPitchSlider is not null)
+        {
+            TtsPitchSlider.IsEnabled = enabled;
+            TtsPitchSlider.Opacity = enabled ? 1.0 : 0.45;
+        }
+        
+        if (TtsVolumeSlider is not null)
+        {
+            TtsVolumeSlider.IsEnabled = enabled;
+            TtsVolumeSlider.Opacity = enabled ? 1.0 : 0.45;
+        }
+
+        if (LocalAudioPreviewCheckBox is not null)
+        {
+            LocalAudioPreviewCheckBox.IsEnabled = enabled;
+            LocalAudioPreviewCheckBox.Opacity = enabled ? 1.0 : 0.45;
+        }
+
+        if (DrawerTtsTestTextBox is not null)
+        {
+            DrawerTtsTestTextBox.IsEnabled = enabled;
+            DrawerTtsTestTextBox.Opacity = enabled ? 1.0 : 0.45;
+        }
+
+        if (SendTestChatBtn is not null)
+        {
+            SendTestChatBtn.IsEnabled = enabled;
+            SendTestChatBtn.Opacity = enabled ? 1.0 : 0.45;
+        }
+    }
+
+    private void TtsEnabledCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        UpdateTtsControlsEnabledState();
+
+        if (_isInitializingUi)
+            return;
+
+        TtsSettingsChanged?.Invoke();
+    }
+    private void TtsVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        int percent = (int)Math.Round(e.NewValue);
+        string label = $"{percent}%";
+
+        if (TtsVolumeValueText is not null)
+            TtsVolumeValueText.Text = label;
+
+        if (TtsVolumeSlider is not null)
+            TtsVolumeSlider.Tag = label;
+
+        if (_isInitializingUi)
+            return;
+
+        TtsSettingsChanged?.Invoke();
+    }
     private async void OpenAudioPickerModal_Click(object sender, RoutedEventArgs e)
     {
         _activeAudioSlot = (sender as FrameworkElement)?.Tag as string ?? "gift";
@@ -1443,7 +1530,7 @@ public partial class OverlaysView : WpfUserControl
             if (AudioPickerModalOverlay is not null)
                 AudioPickerModalOverlay.Visibility = Visibility.Collapsed;
 
-            ApplySelectedAudioSlot(_activeAudioSlot, fileName, "/assets/" + fileName);
+            ApplySelectedAudioSlot(_activeAudioSlot, fileName, "/assets/" + Uri.EscapeDataString(fileName));
             LogRequested?.Invoke(AppLocalization.Format("log_alert_sound_set", fileName));
         }
         catch (Exception ex)
@@ -1537,7 +1624,7 @@ public partial class OverlaysView : WpfUserControl
             if (AudioPickerModalOverlay is not null)
                 AudioPickerModalOverlay.Visibility = Visibility.Collapsed;
 
-            ApplySelectedAudioSlot(_activeAudioSlot, item.Title, "/assets/" + fileName);
+            ApplySelectedAudioSlot(_activeAudioSlot, item.Title, "/assets/" + Uri.EscapeDataString(fileName));
             LogRequested?.Invoke(AppLocalization.Format("log_alert_myinstants_set", item.Title));
         }
         catch (Exception ex)
@@ -1564,11 +1651,6 @@ public partial class OverlaysView : WpfUserControl
                 border.Background = new SolidColorBrush(WpfColor.FromArgb(240, 9, 13, 22));
                 border.BorderBrush = new SolidColorBrush(WpfColor.FromRgb(51, 65, 85));
                 border.BorderThickness = new Thickness(1);
-                break;
-            case "gold":
-                border.Background = new SolidColorBrush(WpfColor.FromArgb(230, 24, 18, 11));
-                border.BorderBrush = new SolidColorBrush(WpfColor.FromRgb(245, 158, 11));
-                border.BorderThickness = new Thickness(1.5);
                 break;
             default:
                 border.Background = WpfBrushes.Transparent;
