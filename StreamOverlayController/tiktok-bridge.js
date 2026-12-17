@@ -28,6 +28,7 @@ const I18N = {
         fetch_timeout: 'Időtúllépés a TikTok oldal lekérésekor.',
         viewer: 'Néző',
         gift: 'Ajándék',
+        stream_starting: 'Élő adás indulóban, csatlakozás folyamatban...',
         stream_ended: 'Az élő adás véget ért. Várakozás a következő adásra...',
         disconnected_retry: 'A kapcsolat megszakadt, újracsatlakozás...',
         connected: (ch, id) => `Sikeresen csatlakozva: @${ch} (Room ID: ${id})`
@@ -40,6 +41,7 @@ const I18N = {
         fetch_timeout: 'Timeout while fetching TikTok page.',
         viewer: 'Viewer',
         gift: 'Gift',
+        stream_starting: 'Live stream is starting, connecting...',
         stream_ended: 'Live stream ended. Waiting for the next stream...',
         disconnected_retry: 'Connection lost, reconnecting...',
         connected: (ch, id) => `Successfully connected: @${ch} (Room ID: ${id})`
@@ -52,6 +54,7 @@ const I18N = {
         fetch_timeout: 'Zeitüberschreitung beim Abrufen der TikTok-Seite.',
         viewer: 'Zuschauer',
         gift: 'Geschenk',
+        stream_starting: 'Livestream startet, Verbindung wird hergestellt...',
         stream_ended: 'Livestream beendet. Warte auf den nächsten Stream...',
         disconnected_retry: 'Verbindung unterbrochen, erneutes Verbinden...',
         connected: (ch, id) => `Erfolgreich verbunden: @${ch} (Room ID: ${id})`
@@ -285,14 +288,15 @@ function createClient() {
 
             const state = await conn.connect();
             const statusCode = Number(state?.roomInfo?.status_code ?? 0);
-            const roomDebugKey = `${statusCode}:${state?.roomInfo?.data?.status ?? ''}`;
+            const roomStatus = state?.roomInfo?.data?.status ?? '';
+            const roomDebugKey = `${statusCode}:${roomStatus}`;
 
             if (roomDebugKey !== lastRoomDebugKey) {
                 lastRoomDebugKey = roomDebugKey;
                 process.stderr.write(`[debug:room] ${JSON.stringify(state?.roomInfo).slice(0, 500)}\n`);
             }
 
-            if (statusCode === 4003110 || statusCode === 10002) {
+            if (statusCode === 4003110 || statusCode === 10002 || statusCode === 0) {
                 conn.removeListener(WebcastEvent.STREAM_END, onEarlyEnd);
                 conn.removeListener(ControlEvent.DISCONNECTED, onEarlyEnd);
                 try { await conn.disconnect(); } catch {}
