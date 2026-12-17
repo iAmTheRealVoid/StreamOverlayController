@@ -24,11 +24,8 @@ const I18N = {
         missing_user: 'Hiányzó TikTok felhasználónév.',
         missing_key: 'Hiányzó EULERSTREAM_API_KEY! Add meg a Beállítások fülön.',
         connector_fail: 'A tiktok-live-connector nem tölthető be.',
-        too_many_redirects: 'Túl sok átirányítás a TikTok oldalon.',
-        fetch_timeout: 'Időtúllépés a TikTok oldal lekérésekor.',
         viewer: 'Néző',
         gift: 'Ajándék',
-        stream_starting: 'Élő adás indulóban, csatlakozás folyamatban...',
         stream_ended: 'Az élő adás véget ért. Várakozás a következő adásra...',
         disconnected_retry: 'A kapcsolat megszakadt, újracsatlakozás...',
         connected: (ch, id) => `Sikeresen csatlakozva: @${ch} (Room ID: ${id})`
@@ -37,11 +34,8 @@ const I18N = {
         missing_user: 'Missing TikTok username.',
         missing_key: 'Missing EULERSTREAM_API_KEY! Enter it on the Settings tab.',
         connector_fail: 'Failed to load tiktok-live-connector.',
-        too_many_redirects: 'Too many redirects on TikTok page.',
-        fetch_timeout: 'Timeout while fetching TikTok page.',
         viewer: 'Viewer',
         gift: 'Gift',
-        stream_starting: 'Live stream is starting, connecting...',
         stream_ended: 'Live stream ended. Waiting for the next stream...',
         disconnected_retry: 'Connection lost, reconnecting...',
         connected: (ch, id) => `Successfully connected: @${ch} (Room ID: ${id})`
@@ -50,11 +44,8 @@ const I18N = {
         missing_user: 'TikTok-Benutzername fehlt.',
         missing_key: 'EULERSTREAM_API_KEY fehlt! Bitte unter Einstellungen eingeben.',
         connector_fail: 'tiktok-live-connector konnte nicht geladen werden.',
-        too_many_redirects: 'Zu viele Weiterleitungen auf der TikTok-Seite.',
-        fetch_timeout: 'Zeitüberschreitung beim Abrufen der TikTok-Seite.',
         viewer: 'Zuschauer',
         gift: 'Geschenk',
-        stream_starting: 'Livestream startet, Verbindung wird hergestellt...',
         stream_ended: 'Livestream beendet. Warte auf den nächsten Stream...',
         disconnected_retry: 'Verbindung unterbrochen, erneutes Verbinden...',
         connected: (ch, id) => `Erfolgreich verbunden: @${ch} (Room ID: ${id})`
@@ -267,9 +258,9 @@ function createClient() {
 }
 
 (async () => {
-    let lastWaitingState = '';
     let lastRoomDebugKey = '';
     let lastConnectErr = '';
+    let emittedWaiting = false;
 
     while (!isShuttingDown) {
         try {
@@ -281,53 +272,29 @@ function createClient() {
             const conn = createClient();
             activeConnection = conn;
 
-            let endedEarly = false;
-            const onEarlyEnd = () => { endedEarly = true; };
-            conn.once(WebcastEvent.STREAM_END, onEarlyEnd);
-            conn.once(ControlEvent.DISCONNECTED, onEarlyEnd);
-
             const state = await conn.connect();
             const statusCode = Number(state?.roomInfo?.status_code ?? 0);
-            const roomStatus = state?.roomInfo?.data?.status ?? '';
-            const roomDebugKey = `${statusCode}:${roomStatus}`;
+            const roomDebugKey = `${statusCode}:${state?.roomInfo?.data?.status ?? ''}`;
 
             if (roomDebugKey !== lastRoomDebugKey) {
                 lastRoomDebugKey = roomDebugKey;
                 process.stderr.write(`[debug:room] ${JSON.stringify(state?.roomInfo).slice(0, 500)}\n`);
             }
 
-            if (statusCode === 4003110 || statusCode === 10002 || statusCode === 0) {
-                conn.removeListener(WebcastEvent.STREAM_END, onEarlyEnd);
-                conn.removeListener(ControlEvent.DISCONNECTED, onEarlyEnd);
+            if (statusCode === 4003110) {
                 try { await conn.disconnect(); } catch {}
-
-                const nextState = statusCode === 10002 ? 'starting' : 'waiting';
-                if (lastWaitingState !== nextState) {
-                    emitStatus('waiting', nextState === 'starting' ? L.stream_starting : '');
-                    lastWaitingState = nextState;
-                }
-                await sleep(3000);
-                continue;
-            }
-
-            await sleep(1500);
-
-            conn.removeListener(WebcastEvent.STREAM_END, onEarlyEnd);
-            conn.removeListener(ControlEvent.DISCONNECTED, onEarlyEnd);
-
-            if (endedEarly || isShuttingDown) {
-                if (lastWaitingState !== 'waiting') {
+                if (!emittedWaiting) {
                     emitStatus('waiting', '');
-                    lastWaitingState = 'waiting';
+                    emittedWaiting = true;
                 }
                 await sleep(3000);
                 continue;
             }
 
             const resolvedId = state?.roomId ? String(state.roomId) : '';
-            lastWaitingState = '';
             lastRoomDebugKey = '';
             lastConnectErr = '';
+            emittedWaiting = false;
             conn.markConfirmedOnline();
             emitStatus('online', L.connected(rawChannel, resolvedId || '?'), resolvedId);
 
@@ -340,9 +307,9 @@ function createClient() {
                 lastConnectErr = msg;
                 process.stderr.write(`[debug:connect] ${msg}\n`);
             }
-            if (lastWaitingState !== 'waiting') {
+            if (!emittedWaiting) {
                 emitStatus('waiting', '');
-                lastWaitingState = 'waiting';
+                emittedWaiting = true;
             }
         }
 
