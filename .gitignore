@@ -5,6 +5,9 @@ obj/
 *.user
 *.suo
 publish/
+*.bak
+*.tmp
+*.orig
 
 # Node.js
 node_modules/
@@ -17,6 +20,10 @@ InstallerOutput/
 # Helyi / ideiglenes fájlok és titkok
 project_index.txt
 .env
+.env.*
+*.pfx
+*.p12
+*.key
 *.log
 logs/
 settings.json
