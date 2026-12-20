@@ -85,7 +85,6 @@ public static class AppLocalization
             ["theme_glass"] = "Üveg (Glass)",
             ["theme_neon"] = "Neon",
             ["theme_dark"] = "Sötét kártya",
-            ["theme_gold"] = "Arany Prémium",
 
             ["palette_alert_name"] = "Kiemelt név színe:",
             ["palette_alert_body"] = "Főszöveg színe:",
@@ -108,7 +107,6 @@ public static class AppLocalization
             ["tts_voice_label"] = "TTS Felolvasó hang (Edge Neural):",
             ["tts_rate_label"] = "Hangsebesség:",
             ["tts_pitch_label"] = "Hangmagasság:",
-            ["tts_local_preview"] = "TTS felolvasás lejátszása helyben az alkalmazásban is",
             ["tts_test_label"] = "Teszt üzenet felolvasása:",
             ["tts_test_btn"] = "▶ Szöveg felolvasása (TTS)",
             ["test_tts_message"] = "Szia! Ez egy élő TTS teszt üzenet.",
@@ -165,6 +163,7 @@ public static class AppLocalization
             // Beállítások, Ablak & Tálca
             ["settings_title"] = "Beállítások",
             ["settings_channel"] = "Csatornanév (@felhasználónév):",
+            ["settings_api_key"] = "EulerStream API kulcs:",
             ["settings_lang"] = "Felület nyelve:",
             ["settings_url"] = "Böngészőforrás URL:",
             ["settings_copy_url"] = "URL másolása",
@@ -245,6 +244,14 @@ public static class AppLocalization
             ["settings_checking_updates"] = "Frissítések keresése...",
             ["settings_up_to_date"] = "A legfrissebb verziót használod (v{0}).",
             ["settings_update_check_failed"] = "Nem sikerült ellenőrizni a frissítéseket.",
+            ["tiktok_auth_title"] = "TikTok fiók",
+            ["tiktok_auth_logged_out"] = "Tesztelés alatt — átmenetileg nem aktív",
+            ["tiktok_auth_logged_in"] = "Tesztelés alatt — átmenetileg nem aktív",
+            ["tiktok_login_btn"] = "TikTok bejelentkezés",
+            ["tiktok_switch_btn"] = "Fiók csere",
+            ["tiktok_logout_btn"] = "Kijelentkezés",
+            ["tiktok_dialog_title"] = "TikTok bejelentkezés",
+            ["tiktok_dialog_hint"] = "Jelentkezz be a TikTok-fiókodba (QR-kód, e-mail vagy Google). Sikeres belépés után az ablak automatikusan bezárul.",
         },
 
         ["en"] = new(StringComparer.OrdinalIgnoreCase)
@@ -325,7 +332,6 @@ public static class AppLocalization
             ["theme_glass"] = "Glass",
             ["theme_neon"] = "Neon",
             ["theme_dark"] = "Dark Card",
-            ["theme_gold"] = "Gold Premium",
 
             ["palette_alert_name"] = "Highlighted name color:",
             ["palette_alert_body"] = "Main text color:",
@@ -348,7 +354,6 @@ public static class AppLocalization
             ["tts_voice_label"] = "TTS Reader voice (Edge Neural):",
             ["tts_rate_label"] = "Speech rate:",
             ["tts_pitch_label"] = "Pitch:",
-            ["tts_local_preview"] = "Play TTS audio locally inside the app as well",
             ["tts_test_label"] = "Read test message aloud:",
             ["tts_test_btn"] = "▶ Speak text (TTS)",
             ["test_tts_message"] = "Hello! This is a live TTS test message.",
@@ -405,6 +410,7 @@ public static class AppLocalization
             // Settings, Window & Tray
             ["settings_title"] = "Settings",
             ["settings_channel"] = "Channel name (@username):",
+            ["settings_api_key"] = "EulerStream API key:",
             ["settings_lang"] = "Interface language:",
             ["settings_url"] = "Browser Source URL:",
             ["settings_copy_url"] = "Copy URL",
@@ -485,6 +491,14 @@ public static class AppLocalization
             ["settings_checking_updates"] = "Checking for updates...",
             ["settings_up_to_date"] = "You are using the latest version (v{0}).",
             ["settings_update_check_failed"] = "Failed to check for updates.",
+            ["tiktok_auth_title"] = "TikTok account",
+            ["tiktok_auth_logged_out"] = "Under testing — temporarily inactive",
+            ["tiktok_auth_logged_in"] = "Under testing — temporarily inactive",
+            ["tiktok_login_btn"] = "TikTok Sign In",
+            ["tiktok_switch_btn"] = "Switch account",
+            ["tiktok_logout_btn"] = "Sign out",
+            ["tiktok_dialog_title"] = "TikTok Sign In",
+            ["tiktok_dialog_hint"] = "Sign in to your TikTok account (QR code, email or Google). The window closes automatically after login.",
         },
 
         ["de"] = new(StringComparer.OrdinalIgnoreCase)
@@ -565,7 +579,6 @@ public static class AppLocalization
             ["theme_glass"] = "Glas (Glass)",
             ["theme_neon"] = "Neon",
             ["theme_dark"] = "Dunkle Karte",
-            ["theme_gold"] = "Gold Premium",
 
             ["palette_alert_name"] = "Farbe des Namens:",
             ["palette_alert_body"] = "Haupttextfarbe:",
@@ -588,7 +601,6 @@ public static class AppLocalization
             ["tts_voice_label"] = "TTS-Vorlesestimme (Edge Neural):",
             ["tts_rate_label"] = "Sprechgeschwindigkeit:",
             ["tts_pitch_label"] = "Tonhöhe:",
-            ["tts_local_preview"] = "TTS-Sprachausgabe auch lokal in der App abspielen",
             ["tts_test_label"] = "Testnachricht vorlesen:",
             ["tts_test_btn"] = "▶ Text vorlesen (TTS)",
             ["test_tts_message"] = "Hallo! Dies ist eine Live-TTS-Testnachricht.",
@@ -645,6 +657,7 @@ public static class AppLocalization
             // Einstellungen, Fenster & Infobereich
             ["settings_title"] = "Einstellungen",
             ["settings_channel"] = "Kanalname (@Benutzername):",
+            ["settings_api_key"] = "EulerStream API-Schlüssel:",
             ["settings_lang"] = "Oberflächensprache:",
             ["settings_url"] = "Browserquelle-URL:",
             ["settings_copy_url"] = "URL kopieren",
@@ -725,6 +738,14 @@ public static class AppLocalization
             ["settings_checking_updates"] = "Suche nach Updates...",
             ["settings_up_to_date"] = "Du verwendest die neueste Version (v{0}).",
             ["settings_update_check_failed"] = "Update-Prüfung fehlgeschlagen.",
+            ["tiktok_auth_title"] = "TikTok-Konto",
+            ["tiktok_auth_logged_out"] = "In Entwicklung — vorübergehend nicht aktiv",
+            ["tiktok_auth_logged_in"] = "In Entwicklung — vorübergehend nicht aktiv",
+            ["tiktok_login_btn"] = "TikTok-Anmeldung",
+            ["tiktok_switch_btn"] = "Konto wechseln",
+            ["tiktok_logout_btn"] = "Abmelden",
+            ["tiktok_dialog_title"] = "TikTok-Anmeldung",
+            ["tiktok_dialog_hint"] = "Melde dich bei deinem TikTok-Konto an (QR-Code, E-Mail oder Google). Das Fenster schließt sich danach automatisch.",
         }
     };
 

@@ -554,7 +554,63 @@
                                            FontSize="20"
                                            FontWeight="Bold"
                                            Margin="0,0,0,14" />
+                                <Border x:Name="TikTokAuthCard"
+                                        Background="#141820"
+                                        BorderBrush="#252B37"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="12,10"
+                                        Margin="0,0,0,14"
+                                        Opacity="0.38"
+                                        IsEnabled="False"
+                                        IsHitTestVisible="False"
+                                        Focusable="False">
+                                    <DockPanel LastChildFill="True">
+                                        <StackPanel Orientation="Horizontal"
+                                                    DockPanel.Dock="Right"
+                                                    VerticalAlignment="Center"
+                                                    Margin="10,0,0,0">
+                                            <Button x:Name="TikTokLoginButton"
+                                                    Content="TikTok bejelentkezés"
+                                                    Background="#262B35"
+                                                    Foreground="#64748B"
+                                                    BorderBrush="#333A48"
+                                                    Style="{StaticResource ActionButtonStyle}"
+                                                    IsEnabled="False"
+                                                    IsHitTestVisible="False"
+                                                    Focusable="False"
+                                                    Opacity="0.75"
+                                                    Click="TikTokLoginButton_Click" />
+                                            <Button x:Name="TikTokLogoutButton"
+                                                    Content="Kijelentkezés"
+                                                    Visibility="Collapsed"
+                                                    Background="#262B35"
+                                                    Foreground="#64748B"
+                                                    BorderBrush="#333A48"
+                                                    Style="{StaticResource ActionButtonStyle}"
+                                                    Margin="6,0,0,0"
+                                                    IsEnabled="False"
+                                                    IsHitTestVisible="False"
+                                                    Focusable="False"
+                                                    Opacity="0.75"
+                                                    Click="TikTokLogoutButton_Click" />
+                                        </StackPanel>
 
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="TikTokAuthTitleText"
+                                                       Text="TikTok fiók"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="13"
+                                                       Foreground="#8A94A6" />
+                                            <TextBlock x:Name="TikTokAuthStatusText"
+                                                       Text="Tesztelés alatt — átmenetileg nem aktív"
+                                                       FontSize="12"
+                                                       Foreground="#64748B"
+                                                       Margin="0,2,0,0"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
                                 <TextBlock x:Name="SettingsChannelLabel"
                                            Text="Csatornanév (@felhasználónév):"
                                            Foreground="#CBD5E1"

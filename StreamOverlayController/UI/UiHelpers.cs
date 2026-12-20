@@ -78,4 +78,6 @@ internal static class UiHelpers
 
     internal static string? ResolveAssetFilePath(string fileName)
         => AssetCatalog.ResolvePath(fileName);
+    internal static BitmapImage? LoadAssetBitmap(string fileName)
+    => AssetCatalog.LoadFrozenBitmap(ResolveAssetFilePath(fileName));
 }

@@ -11,12 +11,13 @@
 		<AssemblyName>StreamOverlayController</AssemblyName>
 		<RootNamespace>StreamOverlayController</RootNamespace>
 		<Product>Stream Overlay Controller</Product>
-		<Version>1.0.1</Version>
+		<Version>1.0.2</Version>
 		<Authors>void.hu</Authors>
 		<Description>Lightweight TikTok Live Overlay Controller &amp; Neural TTS</Description>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
 		<PackageReference Include="NAudio" Version="2.2.1" />
 	</ItemGroup>
 

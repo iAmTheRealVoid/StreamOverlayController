@@ -20,7 +20,7 @@ public sealed partial class LiveEngine
     private string DisplayNameFor(string key) =>
         _userDisplayNames.TryGetValue(key, out var n) ? n : key;
 
-    public void RegisterGift(string username, string giftName, int repeatCount, int coinsPerGift, string giftImageUrl = "", string userId = "", bool isTest = false)
+    public void RegisterGift(string username, string giftName, int repeatCount, int coinsPerGift, string giftImageUrl = "", string userId = "", bool isTest = false, bool silent = false)
     {
         string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string userKey = ResolveUserKey(cleanUser, userId);
@@ -29,19 +29,19 @@ public sealed partial class LiveEngine
         int unitCoins = Math.Max(1, coinsPerGift);
         long totalCoins = (long)count * unitCoins;
 
-        if (!isTest)
+        lock (_stateLock)
         {
-            lock (_stateLock)
-            {
-                _userCoins[userKey] = _userCoins.GetValueOrDefault(userKey, 0) + totalCoins;
-            }
+            _userCoins[userKey] = _userCoins.GetValueOrDefault(userKey, 0) + totalCoins;
         }
 
-        _log(AppLocalization.Format("log_gift_received", cleanUser, cleanGift, count, totalCoins));
+        if (!silent)
+        {
+            _log(AppLocalization.Format("log_gift_received", cleanUser, cleanGift, count, totalCoins));
+        }
 
         DateTime now = DateTime.UtcNow;
         bool shouldAlert = isTest;
-        if (!shouldAlert)
+        if (!shouldAlert && !silent)
         {
             lock (_stateLock)
             {
@@ -73,8 +73,7 @@ public sealed partial class LiveEngine
             PlayAlertSoundLocallyIfNoClient(GetCustomAlertSoundUrl());
         }
 
-        if (!isTest)
-            RequestLeaderboardBroadcast();
+        RequestLeaderboardBroadcast();
     }
 
     public void RegisterFollow(string username, string avatarUrl = "", bool isTest = false)
@@ -129,7 +128,7 @@ public sealed partial class LiveEngine
         PlayAlertSoundLocallyIfNoClient(GetCustomFollowSoundUrl());
     }
 
-    public void RegisterLike(string username, int likeCount, long totalLikeCountFromEvent = 0, string userId = "")
+    public void RegisterLike(string username, int likeCount, long totalLikeCountFromEvent = 0, string userId = "", bool silent = false)
     {
         string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string userKey = ResolveUserKey(cleanUser, userId);
@@ -152,7 +151,7 @@ public sealed partial class LiveEngine
             }
         }
 
-        if (milestoneReached > 0)
+        if (milestoneReached > 0 && !silent)
         {
             string likeSound = GetCustomLikeSoundUrl();
             _log(AppLocalization.Format("log_like_milestone", milestoneReached.ToString("N0"), cleanUser));
@@ -204,6 +203,39 @@ public sealed partial class LiveEngine
             _userAvatars.Clear();
             _lastFollowAlertAt.Clear();
             _lastGiftAlertAt.Clear();
+            _totalLikes = 0;
+            _nextLikeMilestone = 500;
+        }
+
+        BroadcastLeaderboards();
+        BroadcastStateSnapshot();
+    }
+
+    public void LoadDefaultPreviewStats()
+    {
+        lock (_stateLock)
+        {
+            _userCoins.Clear();
+            _userLikes.Clear();
+            _userDisplayNames.Clear();
+            _userAvatars.Clear();
+            _lastFollowAlertAt.Clear();
+            _lastGiftAlertAt.Clear();
+
+            _userCoins["Bence"] = 250;
+            _userCoins["Anna"] = 120;
+            _userCoins["Máté"] = 50;
+            _userDisplayNames["Bence"] = "Bence";
+            _userDisplayNames["Anna"] = "Anna";
+            _userDisplayNames["Máté"] = "Máté";
+
+            _userLikes["Dóra"] = 1200;
+            _userLikes["Péter"] = 640;
+            _userLikes["Eszter"] = 310;
+            _userDisplayNames["Dóra"] = "Dóra";
+            _userDisplayNames["Péter"] = "Péter";
+            _userDisplayNames["Eszter"] = "Eszter";
+
             _totalLikes = 0;
             _nextLikeMilestone = 500;
         }
@@ -286,33 +318,50 @@ public sealed partial class LiveEngine
         }
     }
 
-    private object BuildLeaderboardsObject()
+    private (List<KeyValuePair<string, long>> TopCoins, List<KeyValuePair<string, long>> TopLikes, long TotalLikes) GetLeaderboardSnapshot()
     {
-        List<object> topCoins;
-        List<object> topLikes;
-        long totalLikes;
-
         lock (_stateLock)
         {
-            topCoins = _userCoins
+            var topCoins = _userCoins
                 .OrderByDescending(kv => kv.Value)
                 .Take(3)
-                .Select((kv, idx) => (object)new { rank = idx + 1, user = DisplayNameFor(kv.Key), coins = kv.Value })
+                .Select(kv => new KeyValuePair<string, long>(DisplayNameFor(kv.Key), kv.Value))
                 .ToList();
 
-            topLikes = _userLikes
+            var topLikes = _userLikes
                 .OrderByDescending(kv => kv.Value)
                 .Take(3)
-                .Select((kv, idx) => (object)new { rank = idx + 1, user = DisplayNameFor(kv.Key), likes = kv.Value })
+                .Select(kv => new KeyValuePair<string, long>(DisplayNameFor(kv.Key), kv.Value))
                 .ToList();
 
-            totalLikes = _totalLikes;
+            return (topCoins, topLikes, _totalLikes);
         }
-
-        return new { type = "leaderboards", topCoins, topLikes, totalLikes };
     }
 
-    private void BroadcastLeaderboards() => BroadcastJson(BuildLeaderboardsObject());
+    private object BuildLeaderboardsObject()
+    {
+        var (topCoins, topLikes, totalLikes) = GetLeaderboardSnapshot();
+        return new
+        {
+            type = "leaderboards",
+            topCoins = topCoins.Select((kv, idx) => new { rank = idx + 1, user = kv.Key, coins = kv.Value }).ToList(),
+            topLikes = topLikes.Select((kv, idx) => new { rank = idx + 1, user = kv.Key, likes = kv.Value }).ToList(),
+            totalLikes
+        };
+    }
+
+    private void BroadcastLeaderboards()
+    {
+        var (topCoins, topLikes, totalLikes) = GetLeaderboardSnapshot();
+        LeaderboardsUpdated?.Invoke(topCoins, topLikes, totalLikes);
+        BroadcastJson(new
+        {
+            type = "leaderboards",
+            topCoins = topCoins.Select((kv, idx) => new { rank = idx + 1, user = kv.Key, coins = kv.Value }).ToList(),
+            topLikes = topLikes.Select((kv, idx) => new { rank = idx + 1, user = kv.Key, likes = kv.Value }).ToList(),
+            totalLikes
+        });
+    }
 
     private int _leaderboardDirty;
 

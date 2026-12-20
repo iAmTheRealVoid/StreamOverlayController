@@ -1,8 +1,8 @@
 [Setup]
 AppId={{8E4F2A1B-9C3D-4E5F-A1B2-C3D4E5F60718}
 AppName=Stream Overlay Controller
-AppVersion=1.0.1
-AppVerName=Stream Overlay Controller v1.0.1
+AppVersion=1.0.2
+AppVerName=Stream Overlay Controller v1.0.2
 AppPublisher=Void
 AppPublisherURL=https://github.com/iAmTheRealVoid/StreamOverlayController
 AppSupportURL=https://github.com/iAmTheRealVoid/StreamOverlayController
@@ -13,7 +13,7 @@ AllowNoIcons=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=InstallerOutput
-OutputBaseFilename=StreamOverlayController-Setup-v1.0.1
+OutputBaseFilename=StreamOverlayController-Setup-v1.0.2
 Compression=lzma2/ultra64
 SolidCompression=yes
 
@@ -37,11 +37,16 @@ Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
+[CustomMessages]
+hungarian.RemoveUserDataPrompt=Szeretnéd törölni a mentett beállításokat, az elrendezést és a TikTok bejelentkezési adatokat is (%AppData%\StreamOverlayController)?
+english.RemoveUserDataPrompt=Do you also want to delete saved settings, layout, and TikTok login data (%AppData%\StreamOverlayController)?
+german.RemoveUserDataPrompt=Möchtest du auch gespeicherte Einstellungen, das Layout und TikTok-Anmeldedaten (%AppData%\StreamOverlayController) löschen?
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "StreamOverlayController\bin\Release\net10.0-windows\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "StreamOverlayController\bin\Release\net10.0-windows\publish\win-x64\*"; DestDir: "{app}"; Excludes: "*.log,settings.json,layout.json,logs\*,WebView2_TikTokLogin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Stream Overlay Controller"; Filename: "{app}\StreamOverlayController.exe"
@@ -52,3 +57,21 @@ Filename: "{app}\StreamOverlayController.exe"; Description: "{cm:LaunchProgram,S
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  UserDataDir: string;
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    UserDataDir := ExpandConstant('{userappdata}\StreamOverlayController');
+    if DirExists(UserDataDir) then
+    begin
+      if MsgBox(CustomMessage('RemoveUserDataPrompt'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      begin
+        DelTree(UserDataDir, True, True, True);
+      end;
+    end;
+  end;
+end;

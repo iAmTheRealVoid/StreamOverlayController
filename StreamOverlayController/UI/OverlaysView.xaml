@@ -1133,17 +1133,6 @@
                                     Margin="0,0,0,12"
                                     ValueChanged="TtsVolumeSlider_ValueChanged" />
 
-                            <CheckBox x:Name="LocalAudioPreviewCheckBox"
-                                      Margin="0,2,0,10"
-                                      VerticalContentAlignment="Center"
-                                      Checked="LocalAudioPreviewCheckBox_Changed"
-                                      Unchecked="LocalAudioPreviewCheckBox_Changed">
-                                <TextBlock x:Name="LocalAudioPreviewText"
-                                           Text="TTS felolvasás lejátszása helyben az alkalmazásban is"
-                                           TextWrapping="Wrap"
-                                           Foreground="#E2E8F0" />
-                            </CheckBox>
-
                             <TextBlock x:Name="TtsTestInputLabel"
                                        Text="Teszt üzenet felolvasása:"
                                        FontSize="12"

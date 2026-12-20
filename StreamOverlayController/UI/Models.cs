@@ -184,11 +184,12 @@ internal sealed class AppSettings
 {
     public string Channel { get; set; } = "";
     public string EulerApiKeyProtected { get; set; } = "";
+    public string TikTokSessionIdProtected { get; set; } = "";
+    public string TikTokTargetIdc { get; set; } = "";
     public string TtsVoice { get; set; } = "hu-HU-TamasNeural";
     public string Language { get; set; } = "hu";
     public string CustomFollowIconUrl { get; set; } = "";
     public bool TtsEnabled { get; set; } = false;
-    public bool LocalAudioPreview { get; set; } = false;
     public bool AutoConnectOnStartup { get; set; } = false;
     public bool StartWithWindows { get; set; } = false;
     public bool StartMinimized { get; set; } = false;
@@ -269,9 +270,9 @@ internal sealed class DesignerLayoutData
     public string CustomFollowSoundUrl { get; set; } = "";
     public string CustomLikeSoundUrl { get; set; } = "";
     public double AlertVolume { get; set; } = 0.85;
-    public string GiftAlertTemplate { get; set; } = "{username} {repeatcount} db {giftname} küldött!";
-    public string FollowAlertTemplate { get; set; } = "{username} mostantól a közösség tagja!";
-    public string LikeAlertTemplate { get; set; } = "{totallikecount} lájk mérföldkő elérve!";
+    public string GiftAlertTemplate { get; set; } = "";
+    public string FollowAlertTemplate { get; set; } = "";
+    public string LikeAlertTemplate { get; set; } = "";
     public BoxLayoutItem? ActiveCoins { get; set; }
     public BoxLayoutItem? ActiveLikes { get; set; }
     public BoxLayoutItem? ActiveAlert { get; set; }

@@ -63,7 +63,7 @@ public partial class OverlaysView : WpfUserControl
 
     public string GiftAlertTemplate
     {
-        get => DrawerGiftAlertTemplateTextBox?.Text ?? "{username} {repeatcount} db {giftname} {gift} küldött!";
+        get => DrawerGiftAlertTemplateTextBox?.Text ?? AppLocalization.Get("default_tpl_gift");
         set
         {
             if (DrawerGiftAlertTemplateTextBox is not null)
@@ -94,11 +94,8 @@ public partial class OverlaysView : WpfUserControl
     public string SelectedTtsVoiceId =>
         (SettingsTtsVoiceComboBox?.SelectedItem as TtsVoiceOption)?.VoiceId ?? "hu-HU-TamasNeural";
 
-    public bool IsTtsEnabled => TtsEnabledCheckBox?.IsChecked == true;   // <-- IDE KELL!
+    public bool IsTtsEnabled => TtsEnabledCheckBox?.IsChecked == true;
     public int TtsVolumePercent => (int)Math.Round(TtsVolumeSlider?.Value ?? 90);
-
-    public bool IsLocalAudioPreviewEnabled =>
-        LocalAudioPreviewCheckBox?.IsChecked ?? false;
 
     public double VolumePercent =>
         Math.Clamp(DrawerVolumeSlider?.Value ?? 85, 0, 100);
@@ -209,7 +206,7 @@ public partial class OverlaysView : WpfUserControl
     {
         try
         {
-            var coinBmp = LoadFrozenBitmap("coin.png");
+            var coinBmp = UiHelpers.LoadAssetBitmap("coin.png");
             if (coinBmp is not null)
             {
                 if (DrawerPreviewCoin1 is not null) DrawerPreviewCoin1.Source = coinBmp;
@@ -217,31 +214,16 @@ public partial class OverlaysView : WpfUserControl
                 if (DrawerPreviewCoin3 is not null) DrawerPreviewCoin3.Source = coinBmp;
             }
 
-            _giftBoxPreviewBitmap = LoadFrozenBitmap("gift-box.png");
+            _giftBoxPreviewBitmap = UiHelpers.LoadAssetBitmap("gift-box.png");
             if (_giftBoxPreviewBitmap is not null && DrawerAlertMainImg is not null)
                 DrawerAlertMainImg.Source = _giftBoxPreviewBitmap;
 
-            _followPreviewBitmap = LoadFrozenBitmap("follow.png");
-            _likePreviewBitmap = LoadFrozenBitmap("like.png");
+            _followPreviewBitmap = UiHelpers.LoadAssetBitmap("follow.png");
+            _likePreviewBitmap = UiHelpers.LoadAssetBitmap("like.png");
         }
         catch
         {
         }
-    }
-
-    private static BitmapImage? LoadFrozenBitmap(string assetFileName)
-    {
-        string? path = UiHelpers.ResolveAssetFilePath(assetFileName);
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            return null;
-
-        var bmp = new BitmapImage();
-        bmp.BeginInit();
-        bmp.CacheOption = BitmapCacheOption.OnLoad;
-        bmp.UriSource = new Uri(path, UriKind.Absolute);
-        bmp.EndInit();
-        bmp.Freeze();
-        return bmp;
     }
 
     private void StartDrawerPreviewAnimations()
@@ -276,7 +258,6 @@ public partial class OverlaysView : WpfUserControl
 
     public void ApplySettingsValues(
         string ttsVoiceId,
-        bool localAudioPreview,
         int volumePercent = 90,
         string activeGiftSoundFileName = "",
         double ttsRate = 1.0,
@@ -297,9 +278,6 @@ public partial class OverlaysView : WpfUserControl
 
             if (TtsEnabledCheckBox is not null)
                 TtsEnabledCheckBox.IsChecked = ttsEnabled;
-
-            if (LocalAudioPreviewCheckBox is not null)
-                LocalAudioPreviewCheckBox.IsChecked = localAudioPreview;
 
             if (DrawerVolumeSlider is not null)
                 DrawerVolumeSlider.Value = Math.Clamp(volumePercent, 0, 100);
@@ -441,7 +419,6 @@ public partial class OverlaysView : WpfUserControl
         if (SettingsTtsVoiceLabel is not null) SettingsTtsVoiceLabel.Text = AppLocalization.Get("tts_voice_label");
         if (TtsRateLabel is not null) TtsRateLabel.Text = AppLocalization.Get("tts_rate_label");
         if (TtsPitchLabel is not null) TtsPitchLabel.Text = AppLocalization.Get("tts_pitch_label");
-        if (LocalAudioPreviewText is not null) LocalAudioPreviewText.Text = AppLocalization.Get("tts_local_preview");
         if (TtsTestInputLabel is not null) TtsTestInputLabel.Text = AppLocalization.Get("tts_test_label");
         if (DrawerTtsTestTextBox is not null) DrawerTtsTestTextBox.Text = AppLocalization.Get("test_tts_message");
         if (SendTestChatBtn is not null) SendTestChatBtn.Content = AppLocalization.Get("tts_test_btn");
@@ -928,7 +905,6 @@ public partial class OverlaysView : WpfUserControl
                 if (SettingsTtsVoiceComboBox is not null) SettingsTtsVoiceComboBox.SelectedIndex = 0;
                 if (TtsRateSlider is not null) TtsRateSlider.Value = 1.00;
                 if (TtsPitchSlider is not null) TtsPitchSlider.Value = 0;
-                if (LocalAudioPreviewCheckBox is not null) LocalAudioPreviewCheckBox.IsChecked = false;
                 if (DrawerTtsTestTextBox is not null) DrawerTtsTestTextBox.Text = AppLocalization.Get("test_tts_message");
                 UpdateSliderReadouts();
             }
@@ -1354,14 +1330,6 @@ public partial class OverlaysView : WpfUserControl
 
         TtsSettingsChanged?.Invoke();
     }
-
-    private void LocalAudioPreviewCheckBox_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_isInitializingUi)
-            return;
-
-        TtsSettingsChanged?.Invoke();
-    }
     private void UpdateTtsControlsEnabledState()
     {
         bool enabled = IsTtsEnabled;
@@ -1388,12 +1356,6 @@ public partial class OverlaysView : WpfUserControl
         {
             TtsVolumeSlider.IsEnabled = enabled;
             TtsVolumeSlider.Opacity = enabled ? 1.0 : 0.45;
-        }
-
-        if (LocalAudioPreviewCheckBox is not null)
-        {
-            LocalAudioPreviewCheckBox.IsEnabled = enabled;
-            LocalAudioPreviewCheckBox.Opacity = enabled ? 1.0 : 0.45;
         }
 
         if (DrawerTtsTestTextBox is not null)

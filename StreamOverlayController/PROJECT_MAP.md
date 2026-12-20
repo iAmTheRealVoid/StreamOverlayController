@@ -1,52 +1,31 @@
-# StreamOverlayController — PROJECT_MAP
+# Stream Overlay Controller — Projekt Térkép (v1.0.2)
 
-## 1. Architektúra (Adat- és Eseményáramlás)
-1. TikTok kapcsolat: `tiktok-bridge.js` (Node.js) -> stdout JSON sorok (`roomId`-val) -> `LiveEngine.Server.cs` (`HandleBridgeStdoutLine`)
-2. Eseményfeldolgozás: `LiveEngine.Events.cs` (`RegisterGift`, `RegisterFollow`, `RegisterLike`, `EnqueueChatMessage`) -> állapot, ranglista, TTS sor (`isTest` szűréssel)
-3. Overlay kommunikáció: `LiveEngine.Server.cs` (helyi `HttpListener` + WebSocket `Outbox` csatorna) -> `Overlay/alert-overlay.js`
-4. Asztali vezérlő (WPF): `MainWindow` (partial: `.xaml.cs`, `.Canvas.cs`, `.Persistence.cs`) + `OverlaysView` -> `LiveEngine` metódusok (`UpdateOverlayState`, `UpdateTtsSettings`, stb.)
+Ez a dokumentum összefoglalja a **Stream Overlay Controller** aktuális architektúráját, főbb moduljait és a `v1.0.2` kiadásban érintett viselkedéseket.
 
-## 2. Fájlok és felelősségek
+## Áttekintés
 
-### Belépési pont és alapok
-- `Program.cs` — Alkalmazás indítás (`Main`) + single-instance `Mutex` védelem (`Global\StreamOverlayController_SingleInstance_Mutex`).
-- `GlobalUsings.cs` — Globális névterek / típus aliasok.
-- `AppLocalization.cs` — HU/EN/DE fordítások (`Get`, `Format`, `SetLanguage`).
-- `AssetCatalog.cs` — `Assets/` és `gifts.json` feloldás (`ResolveGiftWebUrl`, `TryGetGiftById`, `BuildUiCatalog`, `LoadFrozenBitmap`).
-- `SecretStore.cs` — API kulcs DPAPI titkosítás (`Protect`, `Unprotect`).
-- `MyInstantsService.cs` — Hangeffekt keresés, előnézet és letöltés az `Assets/` mappába.
+- **Platform:** Windows 10/11 (.NET 10.0 WPF + Node.js bridge)
+- **Telepítő:** Inno Setup (`installer.iss` -> `StreamOverlayController-Setup-v1.0.2.exe`)
+- **Adatkönyvtár:** `%AppData%\StreamOverlayController` (beállítások, layout, saját assetek, TTS cache, titkosított kulcsok/auth mezők)
 
-### Engine (Háttérmotor)
-- `Engine/LiveEngine.cs` — Fő állapot (`_userCoins`, `_userLikes`, `_userAvatars`, `_lastFollowAlertAt`, `_lastGiftAlertAt`), TTS sor, `UpdateOverlayState`, `NormalizeAssetUrl`, `CleanupOldTtsFiles`.
-- `Engine/LiveEngine.Events.cs` — Eseményregisztráció (`RegisterGift/Follow/Like`, `isTest` védelemmel), `TriggerTestLikeMilestone`, ranglista-összeállítás, `ResetSessionStats`, `GetCustomLikeSoundUrl`, TTS worker ciklus.
-- `Engine/LiveEngine.Server.cs` — `HttpListener` + WebSocket szerver (`StartOverlayServer`), loopback/Origin szűrés, `RunBridgeAsync`, `HandleBridgeStdoutLine` (`_lastRoomId`-alapú `ResetSessionStats`).
+## Rétegek és főbb fájlok
 
-### Overlay (Böngészőforrás)
-- `Overlay/alert-overlay.html` / `.css` / `.js` — WebSocket kliens, `applyLayout` (`AlertCenterX` középpont-igazítással), `renderLeaderboard` (`rank-neutral` osztállyal), `showAlert` (`CustomLikeSoundUrl` támogatással), TTS lejátszási sor.
-- `tiktok-bridge.js` — Node.js TikTok Live kliens, `fetchRoomInfoOnConnect: true` + `status_code` szűrés (`4003110` offline, `10002` induló/átmeneti -> `stream_starting` állapotüzenet), `3000` ms várakozási ciklus, 1,5 mp stabilitási ellenőrzés (`onEarlyEnd` / `STREAM_END` / `DISCONNECTED`), `isConfirmedOnline` flag (`markConfirmedOnline`), állapotváltozáshoz kötött (moderált) `[debug:room]` és `[debug:connect]` naplózás (`lastRoomDebugKey`, `lastConnectErr`), `roomId` átadás az `emitStatus`-ban, `handleGift` streak-puffer (a felesleges `https` import és a HTML-alapú `fetchHtml` / `resolveRoomIdFromWeb` előellenőrzés törölve).
+### 1. Alkalmazás- és perzisztencia-réteg
+- **`MainWindow.xaml.cs`**: Fő ablak, esemény-összekötés, log-szűrés és a TikTok fiók UI állapotának kezelése.
+- **`MainWindow.Persistence.cs`**: Beállítások és vászon-profilok mentése/betöltése, `SecretStore` titkosítás, Windows auto-start regisztráció.
+- **`Models.cs`**: `LiveState`, `AppSettings`, `BoxLayoutItem`, `DesignerLayoutData` és UI modellek.
 
-### Audio & TTS
-- `Audio/LocalSoundPlayer.cs` — Helyi MP3/audió lejátszás (`SemaphoreSlim` lockkal).
-- `Tts/ITtsProvider.cs` & `EdgeNeuralTtsProvider.cs` — Neural TTS hangszintézis WebSocketen.
+### 2. Overlay és TTS réteg
+- **`UI/OverlaysView.xaml.cs`**: Modulgaléria, testreszabó fiók, alert sablonok, hangválasztó (`MyInstantsService`), TTS hang/sebesség/hangszín/hangerő vezérlés.
+- **`Engine/LiveEngine.Server.cs`**: Helyi HTTP + WebSocket szerver (`http://127.0.0.1.nip.io:8787/`), `RunBridgeAsync`, környezeti változók átadása (`EULERSTREAM_API_KEY`, `APP_LANG`, opcionálisan `TIKTOK_SESSION_ID` / `TIKTOK_TARGET_IDC`), `stderr` és `RoomId`-alapú session-nullázás.
 
-### UI (WPF)
-- `UI/Models.cs` — `LiveState`, `LogCategory`, `AppSettings`, `BoxLayoutItem`, `DesignerLayoutData` (`AlertCenterX`, `CustomLikeSoundUrl`), `SourceLayerViewModel`.
-- `UI/UiHelpers.cs` — Szín/font/gomb/asset segédfüggvények.
-- `MainWindow.xaml` & `.cs` — Főablak, tálcaikon, logolás, `StartBridgeConnectionAsync` (feltételes `ReferenceEquals(_bridgeCts, myCts)` nullázás), `AlertVolumeChanged` -> `PushLayoutAndAssetsToEngine`, `ApplyTtsSettingsFromUi` (`ttsEnabled` bekötve), beállítások.
-- `UI/MainWindow.Canvas.cs` — Vászon szerkesztő (drag/resize/rotate, portré/fekvő profil, `RefreshSourcesList`, tesztgombok `isTest: true`-val).
-- `UI/MainWindow.Persistence.cs` — Beállítások és elrendezés mentése/betöltése (`SaveSettings`, `SaveLayout`, `AlertCenterX` számítás, `CustomLikeSoundUrl` mentés, `ApplyWindowsAutoStart`).
-- `UI/OverlaysView.xaml` & `.cs` — Overlay galéria, fiók (drawer), hangerő/TTS csúszkák és `IsTtsEnabled` kapcsoló, MyInstants modal, élő előnézet (`gold` téma kivéve).
-- `UI/CustomColorPickerDialog.cs`, `UI/CustomFilePickerDialog.cs`, `UI/UpdateCheckerDialog.cs` — Egyedi párbeszédablakok és GitHub auto-updater.
-- `Styles/OverlayTheme.xaml` — Közös sötét UI stílusok.
+### 3. TikTok Live híd (`tiktok-bridge.js`)
+- **Szoba-feloldás és fallback:** Elsődleges webes `/live` lekérés rövid időkorláttal, blokkolt/kihívásos válasz esetén connector-fallback és korai `STREAM_END` / `DISCONNECTED` / `10002` védelem.
+- **Cooldown:** `STREAM_END_COOLDOWN_MS` védi az újracsatlakozást az élő adás leállítása után.
+- **Naplózás:** A zajos `[debug:web]` és kapcsolódási debug kimenet `BRIDGE_DEBUG` mögé van szűrve; a normál `stdout` események (`status`, `chat`, `gift`, `follow`, `like`, `error`) maradnak tisztán.
 
-## 3. Elvégzett javítások (v1.0.1)
-1. TikTok élő-érzékelés (`tiktok-bridge.js`): `fetchRoomInfoOnConnect: true`, `status_code` szűrés (`4003110` offline várakozás, `10002` induló állapot -> `stream_starting` I18N üzenet), `3000` ms ciklusidő, 1,5 mp stabilitási ellenőrzés és `isConfirmedOnline` flag. Halott `https` import és HTML scraping kódok törölve.
-2. Debug zajcsökkentés (`tiktok-bridge.js`): `lastRoomDebugKey`, `lastConnectErr` és `lastWaitingState` változók — a `[debug:room]`, `[debug:connect]` és várakozó státuszüzenetek csak állapotváltozáskor íródnak ki.
-3. Csatlakozás gomb beragadása (`MainWindow.xaml.cs`): `ReferenceEquals(_bridgeCts, myCts)` feltételes nullázás a `finally` ágban.
-4. Single-instance védelem (`Program.cs`): `Global\StreamOverlayController_SingleInstance_Mutex`.
-5. Ranglista reset (`tiktok-bridge.js`, `LiveEngine.Server.cs`): `roomId` átadás és `_lastRoomId`-alapú `ResetSessionStats()`.
-6. Teszt események (`LiveEngine.Events.cs`, `MainWindow.Canvas.cs`, `OverlaysView.xaml.cs`): `isTest` jelző, hogy a tesztgombok ne módosítsák a valódi statisztikát.
-7. Alert pozíció és hangok (`Models.cs`, `MainWindow.Persistence.cs`, `alert-overlay.js`, `alert-overlay.css`): `AlertCenterX` tárolás/igazítás, `CustomLikeSoundUrl` használata a `like` ágban, `rank-neutral` egységesítés, `NormalizeAssetUrl` bekötése a `LiveEngine.cs`-ben.
-8. TTS és hangerő (`OverlaysView.xaml.cs`, `MainWindow.xaml.cs`): `IsTtsEnabled` kapcsoló + `TtsVolumeSlider`, és `AlertVolumeChanged` -> `PushLayoutAndAssetsToEngine()`.
-9. Nyelvi javítások (`AppLocalization.cs`): Német `status_missing_deps` (`"node_modules fehlen"`) és `canvas_test_follow` (`"👤 Follower"`) javítása.
-10. Téma takarítás: `gold` téma kivezetése.
+## Állapot-megjegyzések a v1.0.2 kiadáshoz
+
+- **TikTok Fiók (WebView2):** A bejelentkezési flow a UI-ban átmenetileg inaktív/tesztelés alatt áll, a csatornakapcsolat bejelentkezés nélkül működik.
+- **Logolás:** A `logs/events_*.log` és `logs/bridge_debug_*.log` fájlok szétválasztva tartják a normál eseményeket és a diagnosztikát.
+- **Eltávolítás:** Az `installer.iss` alapértelmezés szerint megőrzi a `%AppData%\StreamOverlayController` tartalmát, külön megerősítés esetén törli.

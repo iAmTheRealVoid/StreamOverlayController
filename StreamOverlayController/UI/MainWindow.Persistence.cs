@@ -48,6 +48,11 @@ public partial class MainWindow
         if (SettingsApiKeyBox is not null)
             SettingsApiKeyBox.Password = key;
 
+        string ttSession = SecretStore.Unprotect(settings.TikTokSessionIdProtected);
+        _engine.TikTokSessionId = ttSession;
+        _engine.TikTokTargetIdc = settings.TikTokTargetIdc ?? "";
+        UpdateTikTokAuthUi(!string.IsNullOrWhiteSpace(ttSession));
+
         _customFollowIconUrl = settings.CustomFollowIconUrl ?? "";
         if (SettingsChannelTextBox is not null)
             SettingsChannelTextBox.Text = settings.Channel ?? "";
@@ -74,7 +79,6 @@ public partial class MainWindow
 
         OverlaysViewControl.ApplySettingsValues(
             settings.TtsVoice ?? "hu-HU-TamasNeural",
-            settings.LocalAudioPreview,
             (int)Math.Round(_alertVolume * 100),
             soundName,
             settings.TtsRate,
@@ -90,11 +94,12 @@ public partial class MainWindow
         {
             Channel = (SettingsChannelTextBox?.Text ?? "").Trim().TrimStart('@'),
             EulerApiKeyProtected = SecretStore.Protect(SettingsApiKeyBox?.Password),
+            TikTokSessionIdProtected = SecretStore.Protect(_engine.TikTokSessionId),
+            TikTokTargetIdc = _engine.TikTokTargetIdc ?? "",
             TtsVoice = OverlaysViewControl.SelectedTtsVoiceId,
             Language = (SettingsLanguageComboBox?.SelectedItem as LanguageOption)?.Code ?? "hu",
             CustomFollowIconUrl = _customFollowIconUrl,
             TtsEnabled = OverlaysViewControl.IsTtsEnabled,
-            LocalAudioPreview = OverlaysViewControl.IsLocalAudioPreviewEnabled,
             AutoConnectOnStartup = SettingsAutoConnectCheckBox?.IsChecked ?? false,
             StartWithWindows = SettingsStartWithWindowsCheckBox?.IsChecked ?? false,
             StartMinimized = SettingsStartMinimizedCheckBox?.IsChecked ?? false,
@@ -199,7 +204,6 @@ public partial class MainWindow
 
             OverlaysViewControl.ApplySettingsValues(
                 OverlaysViewControl.SelectedTtsVoiceId,
-                OverlaysViewControl.IsLocalAudioPreviewEnabled,
                 (int)Math.Round(_alertVolume * 100),
                 soundName,
                 OverlaysViewControl.TtsRate,

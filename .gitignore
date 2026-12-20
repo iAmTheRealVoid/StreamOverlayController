@@ -18,3 +18,9 @@ InstallerOutput/
 project_index.txt
 .env
 *.log
+logs/
+settings.json
+layout.json
+WebView2_TikTokLogin/
+*.WebView2/
+tts_*.mp3

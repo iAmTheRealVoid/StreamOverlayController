@@ -16,9 +16,7 @@ public partial class MainWindow
     private WpfPoint _sourceDragStartPoint;
     private bool _isDraggingSourceRow;
     private bool _canvasTestActive;
-    private readonly Dictionary<string, long> _canvasTestCoins = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, long> _canvasTestLikes = new(StringComparer.OrdinalIgnoreCase);
-    private long _canvasTestTotalLikes;
+    private bool _isCanvasLiveMode;
     private string _canvasTestAlertMode = "gift"; // "gift" | "follow" | "like"
     private string _canvasTestAlertUser = "TesztNéző";
     private string _canvasTestGiftName = "Rózsa";
@@ -41,6 +39,10 @@ public partial class MainWindow
 
         SetupCanvasPreviewAnimations();
         RefreshSourcesList();
+        _engine.LeaderboardsUpdated += (topCoins, topLikes, totalLikes) =>
+        {
+            Dispatcher.BeginInvoke(() => UpdateCanvasLeaderboards(topCoins, topLikes));
+        };
     }
 
     private void DesignerAlertBox_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -63,27 +65,11 @@ public partial class MainWindow
 
         _lastAlertBoxWidth = e.NewSize.Width;
     }
-
-    private static BitmapImage? LoadCanvasAssetBitmap(string fileName)
-    {
-        string? path = UiHelpers.ResolveAssetFilePath(fileName);
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            return null;
-
-        var bmp = new BitmapImage();
-        bmp.BeginInit();
-        bmp.CacheOption = BitmapCacheOption.OnLoad;
-        bmp.UriSource = new Uri(path, UriKind.Absolute);
-        bmp.EndInit();
-        bmp.Freeze();
-        return bmp;
-    }
-
     private void SetupCanvasPreviewAnimations()
     {
         try
         {
-            BitmapImage? coinBmp = LoadCanvasAssetBitmap("coin.png");
+            BitmapImage? coinBmp = UiHelpers.LoadAssetBitmap("coin.png");
 
             var spinAnim = new DoubleAnimation
             {
@@ -107,12 +93,12 @@ public partial class MainWindow
                 }
             }
 
-            _canvasGiftBoxBitmap = LoadCanvasAssetBitmap("gift-box.png");
+            _canvasGiftBoxBitmap = UiHelpers.LoadAssetBitmap("gift-box.png");
             if (DesignerGiftBoxImage is not null && _canvasGiftBoxBitmap is not null)
                 DesignerGiftBoxImage.Source = _canvasGiftBoxBitmap;
 
-            _canvasFollowIconBitmap = LoadCanvasAssetBitmap("follow.png");
-            _canvasLikeIconBitmap = LoadCanvasAssetBitmap("like.png");
+            _canvasFollowIconBitmap = UiHelpers.LoadAssetBitmap("follow.png");
+            _canvasLikeIconBitmap = UiHelpers.LoadAssetBitmap("like.png");
 
             if (DesignerGiftItemImage is not null)
             {
@@ -879,7 +865,7 @@ public partial class MainWindow
         _canvasDragKey = "";
 
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -888,7 +874,7 @@ public partial class MainWindow
         if (_isPortraitMode) return;
         SaveCurrentActiveIntoCurrentProfile();
         ActivateLayoutProfile(true);
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged(persistToDisk: true);
         SaveLayout();
     }
 
@@ -897,7 +883,7 @@ public partial class MainWindow
         if (!_isPortraitMode) return;
         SaveCurrentActiveIntoCurrentProfile();
         ActivateLayoutProfile(false);
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged(persistToDisk: true);
         SaveLayout();
     }
 
@@ -923,7 +909,7 @@ public partial class MainWindow
 
         ApplyBoxLayoutToCanvas(_selectedBoxKey);
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -937,7 +923,7 @@ public partial class MainWindow
         RefreshSourcesList();
         UpdateFloatingInspectorBar();
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -952,7 +938,7 @@ public partial class MainWindow
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         UpdateFloatingInspectorBar();
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -975,7 +961,7 @@ public partial class MainWindow
         RefreshSourcesList();
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         UpdateFloatingInspectorBar();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged(persistToDisk: true);
         SaveLayout();
         AppendLog(AppLocalization.Get("log_canvas_cleared"));
     }
@@ -983,7 +969,7 @@ public partial class MainWindow
     private void SaveDesignerLayout_Click(object sender, RoutedEventArgs e)
     {
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged(persistToDisk: true);
         SaveLayout();
         AppendLog(AppLocalization.Get("log_canvas_saved"));
     }
@@ -1015,7 +1001,7 @@ public partial class MainWindow
             ApplyBoxLayoutToCanvas("frame");
             RefreshSourcesList();
             OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged(persistToDisk: true);
             SaveLayout();
         }
         catch (Exception ex)
@@ -1035,7 +1021,7 @@ public partial class MainWindow
         ApplyBoxLayoutToCanvas("frame");
         RefreshSourcesList();
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged(persistToDisk: true);
         SaveLayout();
     }
 
@@ -1129,7 +1115,7 @@ public partial class MainWindow
         SelectDesignerBox(key);
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -1223,7 +1209,7 @@ public partial class MainWindow
             ApplyAllBoxLayoutsToCanvas();
             RefreshSourcesList();
             SaveCurrentActiveIntoCurrentProfile();
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();
             SaveLayout();
         }
 
@@ -1253,7 +1239,7 @@ public partial class MainWindow
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         UpdateFloatingInspectorBar();
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -1268,7 +1254,7 @@ public partial class MainWindow
         RefreshSourcesList();
         UpdateFloatingInspectorBar();
         SaveCurrentActiveIntoCurrentProfile();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();
         SaveLayout();
     }
 
@@ -1276,13 +1262,13 @@ public partial class MainWindow
 
     private void CanvasTestGift_Click(object sender, RoutedEventArgs e)
     {
+        if (_isCanvasLiveMode)
+            return;
         if (!_canvasTestActive)
         {
             _canvasTestActive = true;
-            _canvasTestCoins.Clear();
-            _canvasTestLikes.Clear();
-            _canvasTestTotalLikes = 0;
             _canvasTestGiftStreak = 0;
+            _engine.ResetSessionStats();
         }
 
         GiftCatalogEntry sample = _giftCatalog.Count > 0
@@ -1305,7 +1291,6 @@ public partial class MainWindow
         _canvasTestGiftImage = sample.PreviewImage;
 
         int coins = Math.Max(1, sample.Coins);
-        _canvasTestCoins[viewer] = _canvasTestCoins.GetValueOrDefault(viewer, 0) + coins;
 
         RefreshCanvasTestDisplay();
         _engine.RegisterGift(viewer, sample.Name, _canvasTestGiftStreak, coins, sample.WebImageUrl, isTest: true);
@@ -1313,12 +1298,11 @@ public partial class MainWindow
 
     private void CanvasTestFollow_Click(object sender, RoutedEventArgs e)
     {
+        if (_isCanvasLiveMode)
+            return;
         if (!_canvasTestActive)
         {
             _canvasTestActive = true;
-            _canvasTestCoins.Clear();
-            _canvasTestLikes.Clear();
-            _canvasTestTotalLikes = 0;
         }
 
         string[] followers = ["ÚjKövető", "Dóra", "Máté"];
@@ -1334,24 +1318,23 @@ public partial class MainWindow
 
     private void CanvasTestLike_Click(object sender, RoutedEventArgs e)
     {
+        if (_isCanvasLiveMode)
+            return;
         if (!_canvasTestActive)
         {
             _canvasTestActive = true;
-            _canvasTestCoins.Clear();
-            _canvasTestLikes.Clear();
-            _canvasTestTotalLikes = 0;
+            _engine.ResetSessionStats();
         }
 
         string[] likers = ["TesztNéző", "Anna", "Péter"];
         string liker = likers[Random.Shared.Next(likers.Length)];
 
-        _canvasTestLikes[liker] = _canvasTestLikes.GetValueOrDefault(liker, 0) + 100;
-        _canvasTestTotalLikes += 500;
         _canvasTestAlertMode = "like";
         _canvasTestAlertUser = liker;
         _canvasTestGiftStreak = 0;
 
         RefreshCanvasTestDisplay();
+        _engine.RegisterLike(liker, 100, 0, liker);
         _engine.TriggerTestLikeMilestone();
     }
 
@@ -1360,34 +1343,14 @@ public partial class MainWindow
     internal void ResetCanvasTestState()
     {
         _canvasTestActive = false;
-        _canvasTestCoins.Clear();
-        _canvasTestLikes.Clear();
-        _canvasTestTotalLikes = 0;
         _canvasTestGiftStreak = 0;
         _canvasTestAlertMode = "gift";
 
         if (CanvasResetTestBtn is not null)
             CanvasResetTestBtn.Visibility = Visibility.Collapsed;
 
-        if (DesignerCoinsRow1 is not null) DesignerCoinsRow1.Visibility = Visibility.Visible;
-        if (DesignerCoinsRow2 is not null) DesignerCoinsRow2.Visibility = Visibility.Visible;
-        if (DesignerCoinsRow3 is not null) DesignerCoinsRow3.Visibility = Visibility.Visible;
-        if (DesignerCoinsUser1Text is not null) DesignerCoinsUser1Text.Text = "Bence";
-        if (DesignerCoinsVal1Text is not null) DesignerCoinsVal1Text.Text = "250";
-        if (DesignerCoinsUser2Text is not null) DesignerCoinsUser2Text.Text = "Anna";
-        if (DesignerCoinsVal2Text is not null) DesignerCoinsVal2Text.Text = "120";
-        if (DesignerCoinsUser3Text is not null) DesignerCoinsUser3Text.Text = "Máté";
-        if (DesignerCoinsVal3Text is not null) DesignerCoinsVal3Text.Text = "50";
-
-        if (DesignerLikesRow1 is not null) DesignerLikesRow1.Visibility = Visibility.Visible;
-        if (DesignerLikesRow2 is not null) DesignerLikesRow2.Visibility = Visibility.Visible;
-        if (DesignerLikesRow3 is not null) DesignerLikesRow3.Visibility = Visibility.Visible;
-        if (DesignerLikesUser1Text is not null) DesignerLikesUser1Text.Text = "Dóra";
-        if (DesignerLikesVal1Text is not null) DesignerLikesVal1Text.Text = "1.2k";
-        if (DesignerLikesUser2Text is not null) DesignerLikesUser2Text.Text = "Péter";
-        if (DesignerLikesVal2Text is not null) DesignerLikesVal2Text.Text = "640";
-        if (DesignerLikesUser3Text is not null) DesignerLikesUser3Text.Text = "Eszter";
-        if (DesignerLikesVal3Text is not null) DesignerLikesVal3Text.Text = "310";
+        if (!_isCanvasLiveMode)
+            _engine.LoadDefaultPreviewStats();
 
         if (DesignerGiftBoxImage is not null)
         {
@@ -1409,7 +1372,12 @@ public partial class MainWindow
         }
         if (DesignerAlertSuffixText is not null)
         {
-            DesignerAlertSuffixText.Text = "küldött!";
+            DesignerAlertSuffixText.Text = AppLocalization.CurrentLanguage switch
+            {
+                "en" => "!",
+                "de" => " gesendet!",
+                _ => " küldött!"
+            };
             DesignerAlertSuffixText.Visibility = Visibility.Visible;
         }
     }
@@ -1418,16 +1386,6 @@ public partial class MainWindow
     {
         if (CanvasResetTestBtn is not null)
             CanvasResetTestBtn.Visibility = Visibility.Visible;
-
-        var topCoins = _canvasTestCoins.OrderByDescending(kv => kv.Value).Take(3).ToList();
-        UpdateLeaderboardRow(DesignerCoinsRow1, DesignerCoinsUser1Text, DesignerCoinsVal1Text, topCoins.ElementAtOrDefault(0), topCoins.Count >= 1);
-        UpdateLeaderboardRow(DesignerCoinsRow2, DesignerCoinsUser2Text, DesignerCoinsVal2Text, topCoins.ElementAtOrDefault(1), topCoins.Count >= 2);
-        UpdateLeaderboardRow(DesignerCoinsRow3, DesignerCoinsUser3Text, DesignerCoinsVal3Text, topCoins.ElementAtOrDefault(2), topCoins.Count >= 3);
-
-        var topLikes = _canvasTestLikes.OrderByDescending(kv => kv.Value).Take(3).ToList();
-        UpdateLeaderboardRow(DesignerLikesRow1, DesignerLikesUser1Text, DesignerLikesVal1Text, topLikes.ElementAtOrDefault(0), topLikes.Count >= 1);
-        UpdateLeaderboardRow(DesignerLikesRow2, DesignerLikesUser2Text, DesignerLikesVal2Text, topLikes.ElementAtOrDefault(1), topLikes.Count >= 2);
-        UpdateLeaderboardRow(DesignerLikesRow3, DesignerLikesUser3Text, DesignerLikesVal3Text, topLikes.ElementAtOrDefault(2), topLikes.Count >= 3);
 
         if (_canvasTestAlertMode == "follow")
         {
@@ -1473,7 +1431,7 @@ public partial class MainWindow
 
             string text = _likeAlertTemplate
                 .Replace("{username}", _canvasTestAlertUser, StringComparison.OrdinalIgnoreCase)
-                .Replace("{totallikecount}", _canvasTestTotalLikes.ToString("N0"), StringComparison.OrdinalIgnoreCase)
+                .Replace("{totallikecount}", "500", StringComparison.OrdinalIgnoreCase)
                 .Replace("{likecount}", "100", StringComparison.OrdinalIgnoreCase);
 
             if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = text;
@@ -1536,5 +1494,81 @@ public partial class MainWindow
 
         if (userTb is not null) userTb.Text = entry.Key;
         if (valTb is not null) valTb.Text = entry.Value.ToString("N0");
+    }
+
+    internal void SetCanvasLiveMode(bool isLive)
+    {
+        if (_isCanvasLiveMode == isLive)
+        {
+            UpdateCanvasTestButtonsState();
+            return;
+        }
+
+        _isCanvasLiveMode = isLive;
+
+        if (isLive)
+        {
+            _canvasTestActive = false;
+            _canvasTestGiftStreak = 0;
+            _canvasTestGiftImage = null;
+
+            if (CanvasResetTestBtn is not null)
+                CanvasResetTestBtn.Visibility = Visibility.Collapsed;
+
+            ClearCanvasAlertPreview();
+        }
+        else
+        {
+            ResetCanvasTestState();
+        }
+
+        UpdateCanvasTestButtonsState();
+    }
+
+    private void UpdateCanvasTestButtonsState()
+    {
+        bool allowTest = !_isCanvasLiveMode;
+
+        if (CanvasTestGiftBtn is not null) CanvasTestGiftBtn.IsEnabled = allowTest;
+        if (CanvasTestFollowBtn is not null) CanvasTestFollowBtn.IsEnabled = allowTest;
+        if (CanvasTestLikeBtn is not null) CanvasTestLikeBtn.IsEnabled = allowTest;
+        if (CanvasResetTestBtn is not null)
+        {
+            CanvasResetTestBtn.IsEnabled = allowTest;
+            if (!allowTest)
+                CanvasResetTestBtn.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ClearCanvasAlertPreview()
+    {
+        if (DesignerGiftBoxImage is not null) DesignerGiftBoxImage.Visibility = Visibility.Collapsed;
+        if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
+        if (DesignerLikeMilestoneImage is not null) DesignerLikeMilestoneImage.Visibility = Visibility.Collapsed;
+        if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
+        if (DesignerGiftItemImage is not null)
+        {
+            DesignerGiftItemImage.Source = null;
+            DesignerGiftItemImage.Visibility = Visibility.Collapsed;
+        }
+        if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = "";
+        if (DesignerAlertSuffixText is not null)
+        {
+            DesignerAlertSuffixText.Text = "";
+            DesignerAlertSuffixText.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void UpdateCanvasLeaderboards(
+        List<KeyValuePair<string, long>> topCoins,
+        List<KeyValuePair<string, long>> topLikes)
+    {
+        UpdateLeaderboardRow(DesignerCoinsRow1, DesignerCoinsUser1Text, DesignerCoinsVal1Text, topCoins.ElementAtOrDefault(0), topCoins.Count >= 1);
+        UpdateLeaderboardRow(DesignerCoinsRow2, DesignerCoinsUser2Text, DesignerCoinsVal2Text, topCoins.ElementAtOrDefault(1), topCoins.Count >= 2);
+        UpdateLeaderboardRow(DesignerCoinsRow3, DesignerCoinsUser3Text, DesignerCoinsVal3Text, topCoins.ElementAtOrDefault(2), topCoins.Count >= 3);
+
+        UpdateLeaderboardRow(DesignerLikesRow1, DesignerLikesUser1Text, DesignerLikesVal1Text, topLikes.ElementAtOrDefault(0), topLikes.Count >= 1);
+        UpdateLeaderboardRow(DesignerLikesRow2, DesignerLikesUser2Text, DesignerLikesVal2Text, topLikes.ElementAtOrDefault(1), topLikes.Count >= 2);
+        UpdateLeaderboardRow(DesignerLikesRow3, DesignerLikesUser3Text, DesignerLikesVal3Text, topLikes.ElementAtOrDefault(2), topLikes.Count >= 3);
     }
 }

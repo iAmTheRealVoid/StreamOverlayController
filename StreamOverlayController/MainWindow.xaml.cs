@@ -12,6 +12,12 @@ public partial class MainWindow : Window
             _customFollowSoundUrl,
             _customLikeSoundUrl);
     }
+    private void NotifyLayoutChanged(bool persistToDisk = false)
+    {
+        PushLayoutAndAssetsToEngine();
+        if (persistToDisk)
+            SaveLayout();
+    }
     private const int DefaultOverlayPort = 8787;
     private const string SettingsFileName = "settings.json";
     private const string LayoutFileName = "layout.json";
@@ -67,7 +73,7 @@ public partial class MainWindow : Window
     private string _customFollowSoundUrl = "";
     private string _customLikeSoundUrl = "";
     private double _alertVolume = 0.85;
-    private string _giftAlertTemplate = "{username} {repeatcount} db {giftname} {gift} küldött!";
+    private string _giftAlertTemplate = AppLocalization.Get("default_tpl_gift");
     private string _followAlertTemplate = "{username} mostantól a közösség tagja!";
     private string _likeAlertTemplate = "{totallikecount} lájk mérföldkő elérve!";
     private DispatcherTimer? _settingsFeedbackTimer;
@@ -129,8 +135,9 @@ public partial class MainWindow : Window
         ApplyAllBoxLayoutsToCanvas();
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         RefreshSourcesList();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();;
         UpdateLiveStatusIndicator(LiveState.Offline, "");
+        _engine.LoadDefaultPreviewStats();
         UpdateOverlayUrlText();
 
         if (ShouldStartMinimized && _trayIcon is not null)
@@ -163,7 +170,7 @@ public partial class MainWindow : Window
         {
             ApplyBoxLayoutToCanvas(key);
             SaveCurrentActiveIntoCurrentProfile();
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveLayout();
         };
 
@@ -178,7 +185,7 @@ public partial class MainWindow : Window
             OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
             UpdateFloatingInspectorBar();
             SaveCurrentActiveIntoCurrentProfile();
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveLayout();
         };
 
@@ -191,35 +198,35 @@ public partial class MainWindow : Window
             _followAlertTemplate = followTpl;
             _likeAlertTemplate = likeTpl;
             RefreshCanvasTestDisplay();
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveLayout();
         };
 
         OverlaysViewControl.CustomAlertSoundChanged += soundUrl =>
         {
             _customAlertSoundUrl = soundUrl;
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveLayout();
         };
 
         OverlaysViewControl.CustomFollowSoundChanged += soundUrl =>
         {
             _customFollowSoundUrl = soundUrl;
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveLayout();
         };
 
         OverlaysViewControl.CustomLikeSoundChanged += soundUrl =>
         {
             _customLikeSoundUrl = soundUrl;
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveLayout();
         };
 
         OverlaysViewControl.AlertVolumeChanged += vol =>
         {
             _alertVolume = Math.Clamp(vol, 0.0, 1.0);
-            PushLayoutAndAssetsToEngine();
+            NotifyLayoutChanged();;
             SaveSettings();
             SaveLayout();
         };
@@ -488,7 +495,7 @@ public partial class MainWindow : Window
                 ApplyBoxLayoutToCanvas(_selectedBoxKey);
                 RefreshSourcesList();
                 OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
-                PushLayoutAndAssetsToEngine();
+                NotifyLayoutChanged();;
                 SaveLayout();
                 e.Handled = true;
             }
@@ -847,18 +854,21 @@ public partial class MainWindow : Window
                 LiveDot.Fill = new SolidColorBrush(WpfColor.FromRgb(22, 163, 74));
                 LiveStatusText.Text = AppLocalization.Get("status_live");
                 LiveStatusText.Foreground = new SolidColorBrush(WpfColor.FromRgb(74, 222, 128));
+                SetCanvasLiveMode(true);
                 break;
 
             case LiveState.Waiting:
                 LiveDot.Fill = new SolidColorBrush(WpfColor.FromRgb(251, 191, 36));
                 LiveStatusText.Text = AppLocalization.Get("status_waiting");
                 LiveStatusText.Foreground = new SolidColorBrush(WpfColor.FromRgb(251, 191, 36));
+                SetCanvasLiveMode(false);
                 break;
 
             default:
                 LiveDot.Fill = new SolidColorBrush(WpfColor.FromRgb(100, 116, 139));
                 LiveStatusText.Text = "Offline";
                 LiveStatusText.Foreground = new SolidColorBrush(WpfColor.FromRgb(148, 163, 184));
+                SetCanvasLiveMode(false);
                 break;
         }
 
@@ -1102,7 +1112,13 @@ public partial class MainWindow : Window
         if (CanvasResetTestBtn is not null) CanvasResetTestBtn.ToolTip = AppLocalization.Get("canvas_test_reset_tip");
 
         if (SettingsTitleText is not null) SettingsTitleText.Text = AppLocalization.Get("settings_title");
+        if (TikTokAuthTitleText is not null)
+            TikTokAuthTitleText.Text = AppLocalization.Get("tiktok_auth_title");
+
+        UpdateTikTokAuthUi(!string.IsNullOrWhiteSpace(_engine.TikTokSessionId));
         if (SettingsChannelLabel is not null) SettingsChannelLabel.Text = AppLocalization.Get("settings_channel");
+        if (SettingsApiKeyLabel is not null)
+            SettingsApiKeyLabel.Text = AppLocalization.Get("settings_api_key");
         if (SettingsLanguageLabel is not null) SettingsLanguageLabel.Text = AppLocalization.Get("settings_lang");
         if (SettingsOverlayUrlLabel is not null) SettingsOverlayUrlLabel.Text = AppLocalization.Get("settings_url");
         if (CopyOverlayUrlButton is not null) CopyOverlayUrlButton.Content = AppLocalization.Get("settings_copy_url");
@@ -1179,7 +1195,70 @@ public partial class MainWindow : Window
         UpdateLiveStatusIndicator(_currentLiveState, "");
         SaveSettings();
     }
+    private void UpdateTikTokAuthUi(bool isLoggedIn)
+    {
+        if (TikTokAuthStatusText is not null)
+        {
+            TikTokAuthStatusText.Text = AppLocalization.Get(
+                isLoggedIn ? "tiktok_auth_logged_in" : "tiktok_auth_logged_out");
+            TikTokAuthStatusText.Foreground = isLoggedIn
+                ? new SolidColorBrush(WpfColor.FromRgb(74, 222, 128))
+                : new SolidColorBrush(WpfColor.FromRgb(148, 163, 184));
+        }
 
+        if (TikTokLoginButton is not null)
+            TikTokLoginButton.Content = AppLocalization.Get(
+                isLoggedIn ? "tiktok_switch_btn" : "tiktok_login_btn");
+
+        if (TikTokLogoutButton is not null)
+        {
+            TikTokLogoutButton.Content = AppLocalization.Get("tiktok_logout_btn");
+            TikTokLogoutButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private void TikTokLoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new TikTokLoginDialog(_appDataDir) { Owner = this };
+        if (dlg.ShowDialog() == true)
+        {
+            _engine.TikTokSessionId = dlg.SessionId;
+            _engine.TikTokTargetIdc = dlg.TargetIdc;
+
+            if (!string.IsNullOrWhiteSpace(dlg.Username) && SettingsChannelTextBox is not null)
+                SettingsChannelTextBox.Text = dlg.Username;
+
+            UpdateTikTokAuthUi(true);
+            SaveSettings();
+            ShowSettingsFeedback("TikTok fiók sikeresen mentve!");
+            AppendLog("[Beállítások] TikTok bejelentkezés sikeres.");
+        }
+    }
+
+    private void TikTokLogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        _engine.TikTokSessionId = "";
+        _engine.TikTokTargetIdc = "";
+        SaveSettings();
+
+        // WebView2 TikTok profil / sütik törlése, hogy tiszta lappal induljon a következő belépés
+        try
+        {
+            var webViewDataDir = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "StreamOverlayController",
+                "WebView2_TikTokLogin");
+
+            if (System.IO.Directory.Exists(webViewDataDir))
+                System.IO.Directory.Delete(webViewDataDir, recursive: true);
+        }
+        catch
+        {
+            // Ha épp zárolva van egy fájl, nem omlasztjuk össze az appot
+        }
+
+        UpdateTikTokAuthUi(false);
+    }
     private static bool IsAnyDefaultLocalization(string? value, string key)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -1232,7 +1311,7 @@ public partial class MainWindow : Window
         ApplyAllBoxLayoutsToCanvas();
         RefreshCanvasTestDisplay();
         RefreshSourcesList();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();;
 
         SaveSettings();
         SaveLayout();
@@ -1304,7 +1383,7 @@ public partial class MainWindow : Window
             if (SettingsAutoConnectCheckBox is not null) SettingsAutoConnectCheckBox.IsChecked = false;
             if (SettingsStartWithWindowsCheckBox is not null) SettingsStartWithWindowsCheckBox.IsChecked = false;
             if (SettingsStartMinimizedCheckBox is not null) SettingsStartMinimizedCheckBox.IsChecked = false;
-            OverlaysViewControl.ApplySettingsValues("hu-HU-TamasNeural", false, 85, "", 1.0, 0, "", false, 90);
+            OverlaysViewControl.ApplySettingsValues("hu-HU-TamasNeural", 85, "", 1.0, 0, "", false, 90);
         }
         finally
         {
@@ -1325,7 +1404,7 @@ public partial class MainWindow : Window
 
         ApplyTtsSettingsFromUi();
         SaveSettings();
-        PushLayoutAndAssetsToEngine();
+        NotifyLayoutChanged();;
         SaveLayout();
 
         UpdateLiveStatusIndicator(_currentLiveState, "");
@@ -1338,12 +1417,10 @@ public partial class MainWindow : Window
         bool ttsEnabled = OverlaysViewControl.IsTtsEnabled;
         string voice = OverlaysViewControl.SelectedTtsVoiceId;
         double volume = OverlaysViewControl.TtsVolumePercent / 100.0;
-        bool localPreview = OverlaysViewControl.IsLocalAudioPreviewEnabled;
         double rate = OverlaysViewControl.TtsRate;
         int pitchHz = OverlaysViewControl.TtsPitchHz;
 
         _engine.UpdateTtsSettings(ttsEnabled, voice, volume, rate, pitchHz);
-        _engine.SetLocalAudioPreviewEnabled(localPreview);
     }
 
     private void LoadGiftCatalog()

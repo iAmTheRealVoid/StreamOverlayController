@@ -8,6 +8,8 @@ public sealed partial class LiveEngine
     };
 
     private string _lastRoomId = "";
+    private string _lastBridgeErrorMsg = "";
+    private DateTime _lastBridgeErrorAtUtc = DateTime.MinValue;
 
     private sealed class BridgeEventPayload
     {
@@ -25,6 +27,7 @@ public sealed partial class LiveEngine
         public string UserId { get; set; } = "";
         public long GiftId { get; set; }
         public string RoomId { get; set; } = "";
+        public bool Silent { get; set; }
     }
 
     public void StartOverlayServer(int port = 8787)
@@ -372,6 +375,10 @@ public sealed partial class LiveEngine
         psi.ArgumentList.Add(cleanChannel);
         psi.Environment["EULERSTREAM_API_KEY"] = apiKey;
         psi.Environment["APP_LANG"] = AppLocalization.CurrentLanguage;
+        if (!string.IsNullOrWhiteSpace(TikTokSessionId))
+            psi.Environment["TIKTOK_SESSION_ID"] = TikTokSessionId.Trim();
+        if (!string.IsNullOrWhiteSpace(TikTokTargetIdc))
+            psi.Environment["TIKTOK_TARGET_IDC"] = TikTokTargetIdc.Trim();
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         lock (_stateLock)
@@ -398,10 +405,20 @@ public sealed partial class LiveEngine
                     {
                         string? errLine = await process.StandardError.ReadLineAsync(linkedCts.Token);
                         if (errLine is null) break;
-                        if (!string.IsNullOrWhiteSpace(errLine))
-                        {
-                            _log($"[Bridge stderr] {errLine.Trim()}");
-                        }
+
+                        string trimmed = errLine.Trim();
+                        if (string.IsNullOrWhiteSpace(trimmed))
+                            continue;
+
+                        bool debugEnabled = string.Equals(
+                            Environment.GetEnvironmentVariable("BRIDGE_DEBUG"),
+                            "1",
+                            StringComparison.OrdinalIgnoreCase);
+
+                        if (!debugEnabled && trimmed.StartsWith("[debug:web]", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        _log($"[Bridge stderr] {trimmed}");
                     }
                 }
                 catch (OperationCanceledException)
@@ -454,6 +471,7 @@ public sealed partial class LiveEngine
                     }
                     if (st is "online" or "live")
                     {
+                        _lastBridgeErrorMsg = "";
                         if (!string.IsNullOrEmpty(payload.RoomId) && payload.RoomId != _lastRoomId)
                         {
                             _lastRoomId = payload.RoomId;
@@ -481,7 +499,7 @@ public sealed partial class LiveEngine
                                 coins = known.Coins;
                         }
 
-                        RegisterGift(payload.User, giftName, payload.Count, coins, payload.GiftImageUrl, payload.UserId);
+                        RegisterGift(payload.User, giftName, payload.Count, coins, payload.GiftImageUrl, payload.UserId, isTest: false, silent: payload.Silent);
                         break;
                     }
 
@@ -490,13 +508,24 @@ public sealed partial class LiveEngine
                     break;
 
                 case "like":
-                    RegisterLike(payload.User, payload.Count, payload.TotalLikes, payload.UserId);
+                    RegisterLike(payload.User, payload.Count, payload.TotalLikes, payload.UserId, silent: payload.Silent);
                     break;
 
                 case "error":
                     if (!string.IsNullOrWhiteSpace(payload.Message))
                     {
-                        _log(AppLocalization.Format("log_bridge_error_prefix", payload.Message));
+                        string msg = payload.Message.Trim();
+                        DateTime now = DateTime.UtcNow;
+                        bool isDuplicateRecent =
+                            string.Equals(msg, _lastBridgeErrorMsg, StringComparison.Ordinal) &&
+                            (now - _lastBridgeErrorAtUtc) < TimeSpan.FromSeconds(15);
+
+                        if (!isDuplicateRecent)
+                        {
+                            _lastBridgeErrorMsg = msg;
+                            _lastBridgeErrorAtUtc = now;
+                            _log(AppLocalization.Format("log_bridge_error_prefix", msg));
+                        }
                     }
                     break;
             }

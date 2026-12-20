@@ -1,50 +1,53 @@
 <div align="center">
 
-# 🎛️ Stream Overlay Controller
+# Stream Overlay Controller
 
 **Modern, moduláris TikTok Live overlay vezérlő és Neural TTS (szövegfelolvasó) asztali alkalmazás Windowsra — beépített stúdió-vászon szerkesztővel és valós idejű WebSocket böngészőforrással.**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Release](https://img.shields.io/badge/Verzió-v1.0.1-22C55E?style=for-the-badge)
+![Release](https://img.shields.io/badge/Verzió-v1.0.2-22C55E?style=for-the-badge)
 ![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=for-the-badge)
 
 </div>
 
 ---
 
-## ✨ Főbb funkciók
+## Főbb funkciók
 
 | Modul / Funkció | Leírás |
 | :--- | :--- |
-| 🎨 **Stúdió Vászon Szerkesztő** | Álló (`9:16`) és fekvő (`16:9`) profilok kezelése, fogd-és-vidd pozicionálás, átméretezés, forgatás, rétegkezelés és mágneses igazítás. |
-| 🏆 **Élő Ranglisták** | Valós idejű **Top Ajándékozók** (érme számláló) és **Top Kedvelők** (lájk számláló) dobogós kiemeléssel és testreszabható kártyatémákkal. |
-| 🔔 **Animált Értesítések (Alerts)** | Testreszabható sablonok, egyedi hangok és ikonok ajándékozáshoz (60 FPS Lottie animációval), új követőkhöz és lájk mérföldkövekhez. |
-| 🗣️ **Neural TTS (Szövegfelolvasó)** | Természetes hangzású élő chat felolvasás állítható hangszínnel, sebességgel és hangerővel. |
-| 🌐 **WebSocket Böngészőforrás** | Alacsony késleltetésű helyi szerver, amely közvetlenül beilleszthető **TikTok Live Studio** vagy **OBS Studio** alá. |
-| 🔄 **Automatikus frissítés** | Beépített verzióellenőrzés (indításkor és kézileg a Beállításokban) egykattintásos letöltéssel és telepítéssel. |
-| 🌍 **Többnyelvű felület** | Beépített magyar, angol és német nyelvi támogatás. |
+| **Stúdió Vászon Szerkesztő** | Álló (`9:16`) és fekvő (`16:9`) profilok kezelése, fogd-és-vidd pozicionálás, átméretezés, forgatás, rétegkezelés és mágneses igazítás. |
+| **Élő Ranglisták** | Valós idejű **Top Ajándékozók** (érme számláló) és **Top Kedvelők** (lájk számláló) dobogós kiemeléssel, testreszabható kártyatémákkal és automatikus szobaváltásos nullázással. |
+| **Animált Értesítések (Alerts)** | Testreszabható sablonok, egyedi hangok és ikonok ajándékozáshoz (60 FPS Lottie animációval), új követőkhöz és lájk mérföldkövekhez. |
+| **TikTok Fiók** | Beépített WebView2 bejelentkező modul és titkosított tárolás (`SecretStore`) *(tesztelés alatt — átmenetileg nem aktív, a felületen inaktív/szürkített állapotban jelenik meg)*. |
+| **Neural TTS (Szövegfelolvasó)** | Természetes hangzású élő chat felolvasás állítható hangszínnel, sebességgel, hangerővel és külön engedélyező kapcsolóval. |
+| **WebSocket Böngészőforrás** | Alacsony késleltetésű helyi szerver, amely közvetlenül beilleszthető **TikTok Live Studio** vagy **OBS Studio** alá. |
+| **Automatikus frissítés** | Beépített verzióellenőrzés (indításkor és kézileg a Beállításokban) egykattintásos letöltéssel és telepítéssel. |
+| **Többnyelvű felület** | Beépített magyar, angol és német nyelvi támogatás. |
 
 ---
 
-## 📥 Letöltés és telepítés (Felhasználóknak)
+## Letöltés és telepítés (Felhasználóknak)
 
 Nincs szükség külön .NET vagy Node.js telepítésére — a telepítő minden szükséges összetevőt tartalmaz:
 
-* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.1.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.1.exe)**
+* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.2.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.2.exe)**
 * **Kiadási jegyzék és korábbi verziók:** **[`Releases (Kiadások)`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)**
 
 **Telepítés menete:**
-1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.1.exe`** telepítőt.
+1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.2.exe`** telepítőt.
 2. Kövesd a telepítővarázsló lépéseit (választható asztali ikonnal).
 3. Indítsd el a **Stream Overlay Controller** alkalmazást a Start menüből vagy a telepítés végén.
 
 > [!NOTE]
 > Mivel az alkalmazás nem rendelkezik fizetős digitális aláírással, első indításkor a Windows SmartScreen figyelmeztetést jeleníthet meg. Kattints a **További információk (More info)**, majd a **Futtatás mindenképp (Run anyway)** gombra.
 
+Eltávolításkor a programfájlok törlése után a telepítő rákérdez (alapból Nem), hogy törölje-e a mentett beállításokat, az elrendezést, a saját asseteket és a TikTok bejelentkezési adatokat is (`%AppData%\StreamOverlayController`).
+
 ---
 
-## 🔑 EulerStream API kulcs igénylése és beállítása
+## EulerStream API kulcs igénylése és beállítása
 
 A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) kulcsra van szükség:
 
@@ -54,9 +57,12 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 4. A **Stream Overlay Controller** alkalmazásban lépj a bal oldali menüben a **Beállítások** fülre.
 5. Add meg a **Csatornanév** mezőben a TikTok felhasználónevedet, illeszd be a kulcsot az **EulerStream API kulcs** mezőbe, majd kattints a **Mentés** gombra *(a program titkosítva tárolja a kulcsot a gépeden)*.
 
+> [!NOTE]
+> A Beállítások fülön található **TikTok fiók** bejelentkezési modul jelenleg tesztelés alatt áll, így átmenetileg nem aktív; a csatornakapcsolat külön bejelentkezés nélkül is működik. A Node.js híd (`tiktok-bridge.js`) webes `roomId` feloldással és connector-fallbackkel dolgozik, az élő adás végét követően várakozási időt (`STREAM_END_COOLDOWN_MS`) alkalmaz, és a `BRIDGE_DEBUG` kapcsolóval ad részletesebb diagnosztikai kimenetet.
+
 ---
 
-## 🎥 Bekötés TikTok Live Studio / OBS Studio alá
+## Bekötés TikTok Live Studio / OBS Studio alá
 
 1. A **Beállítások** fülön másold ki a **Böngészőforrás URL**-t:
    ```text
@@ -79,7 +85,7 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 
 ---
 
-## 🛠️ Fejlesztőknek (Fordítás forráskódból)
+## Fejlesztőknek (Fordítás forráskódból)
 
 **Követelmények:** Windows 10/11, .NET 10 SDK (Visual Studio 2026), Node.js 20+
 
@@ -100,33 +106,34 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
    dotnet run -c Release
    ```
 
-### 📂 Projektstruktúra
+### Projektstruktúra
 
 ```text
 StreamOverlayController/
-├── Audio/          # Helyi hanglejátszás (NAudio / WinMM)
-├── Engine/         # TikTok Live kliens, eseménykezelés, HTTP & WebSocket szerver
-├── Tts/            # Edge Neural TTS motor
-├── UI/             # WPF nézetek, vászon szerkesztő, egyedi dialógusok és segédosztályok
-├── Overlay/        # Böngészőforrás HTML, CSS és JavaScript fájlok
-├── Styles/         # XAML stílusok és témák
-├── Assets/         # Alapértelmezett ikonok, hangok és Lottie animációk
-└── PROJECT_MAP.md  # Részletes architektúra- és fájlszintű projekt térkép
+├── installer.iss           # Inno Setup telepítőszkript (opcionális %AppData% törléssel)
+├── PROJECT_MAP.md          # Részletes architektúra- és fájlszintű projekt térkép
+└── StreamOverlayController/
+    ├── Audio/              # Helyi hanglejátszás (NAudio / WinMM)
+    ├── Engine/             # TikTok Live kliens, eseménykezelés, HTTP & WebSocket szerver
+    ├── Tts/                # Edge Neural TTS motor
+    ├── UI/                 # WPF nézetek, vászon szerkesztő, WebView2 login (átmenetileg inaktív), dialógusok
+    ├── Overlay/            # Böngészőforrás HTML, CSS és JavaScript fájlok
+    ├── Styles/             # XAML stílusok és témák
+    └── Assets/             # Alapértelmezett ikonok, hangok és Lottie animációk
 ```
 
 > [!TIP]
-> Ha mélyebben is belenéznél a kód működésébe és az egyes fájlok felelősségi körébe, nézd meg a részletes **[`PROJECT_MAP.md`](StreamOverlayController/PROJECT_MAP.md)** fájlt.
+> Ha mélyebben is belenéznél a kód működésébe és az egyes fájlok felelősségi körébe, nézd meg a részletes **[`PROJECT_MAP.md`](PROJECT_MAP.md)** fájlt.
 
 ---
 
-## 🤝 Hozzájárulás és támogatás
+## Hozzájárulás és támogatás
 
 A **Stream Overlay Controller** teljesen ingyenes és nyílt forráskódú projekt, amelyet szabadidőmben fejlesztek. Ha hasznosnak találod az adásaidhoz, az alábbi módokon segítheted a további fejlesztést:
 
-* ⭐ **Csillagozd be a repót** a GitHubon, hogy más streamerek is könnyebben rátaláljanak!
-* 🐛 **Hibajelentés és ötletek:** Ha hibát találsz vagy új funkcióra van ötleted, nyiss egy [Issue-t](https://github.com/iAmTheRealVoid/StreamOverlayController/issues).
-* 🛠️ **Kódbeli hozzájárulás:** Szívesen fogadok Pull Requesteket (hibajavítások, új fordítások, vizuális fejlesztések).
-* ☕ **Fejlesztés támogatása:** Ha szeretnéd támogatni a projektet egy kávéval, azt itt teheted meg:
+* **Csillagozd be a repót** a GitHubon, hogy más streamerek is könnyebben rátaláljanak!
+* **Hibajelentés és ötletek:** Ha hibát találsz vagy új funkcióra van ötleted, nyiss egy [Issue-t](https://github.com/iAmTheRealVoid/StreamOverlayController/issues).
+* **Kódbeli hozzájárulás:** Szívesen fogadok Pull Requesteket (hibajavítások, új fordítások, vizuális fejlesztések).
+* **Fejlesztés támogatása:** Ha szeretnéd támogatni a projektet egy kávéval, azt itt teheted meg:
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Támogatás-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamtherealvoid)
-````

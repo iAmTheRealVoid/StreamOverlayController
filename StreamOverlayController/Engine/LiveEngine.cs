@@ -40,7 +40,6 @@ public sealed partial class LiveEngine : IDisposable
     private double _ttsVolume = 0.90;
     private double _ttsRate = 1.0;
     private int _ttsPitchHz = 0;
-    private bool _localAudioPreview;
     private bool _useFollowerAvatar = true;
     private string _customFollowIconUrl = "";
     private string _customAlertSoundUrl = "";
@@ -61,6 +60,9 @@ public sealed partial class LiveEngine : IDisposable
     public int Port { get; private set; } = 8787;
     public string LocalOverlayUrl => $"http://127.0.0.1.nip.io:{Port}/";
     public string ApiKey { get; set; } = "";
+    public string TikTokSessionId { get; set; } = "";
+    public string TikTokTargetIdc { get; set; } = "";
+    public event Action<List<KeyValuePair<string, long>>, List<KeyValuePair<string, long>>, long>? LeaderboardsUpdated;
 
     public bool HasConnectedOverlayClients
     {
@@ -204,11 +206,6 @@ public sealed partial class LiveEngine : IDisposable
             _ttsRate = Math.Clamp(rate.Value, 0.5, 2.0);
         if (pitchHz.HasValue)
             _ttsPitchHz = Math.Clamp(pitchHz.Value, -20, 20);
-    }
-
-    public void SetLocalAudioPreviewEnabled(bool enabled)
-    {
-        _localAudioPreview = enabled;
     }
 
     public void SetUseFollowerAvatar(bool enabled)

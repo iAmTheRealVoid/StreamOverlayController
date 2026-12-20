@@ -216,7 +216,7 @@ internal static class AssetCatalog
         return Directory.Exists(sub) ? sub : root;
     }
 
-    private static BitmapImage? LoadFrozenBitmap(string? path)
+    internal static BitmapImage? LoadFrozenBitmap(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             return null;
