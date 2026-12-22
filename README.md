@@ -21,7 +21,7 @@
 | **Élő Ranglisták** | Valós idejű **Top Ajándékozók** (érme számláló) és **Top Kedvelők** (lájk számláló) dobogós kiemeléssel, testreszabható kártyatémákkal és automatikus szobaváltásos nullázással. |
 | **Animált Értesítések (Alerts)** | Testreszabható sablonok, egyedi hangok és ikonok ajándékozáshoz (60 FPS Lottie animációval), új követőkhöz és lájk mérföldkövekhez. |
 | **TikTok Fiók** | Beépített WebView2 bejelentkező modul és titkosított tárolás (`SecretStore`) *(tesztelés alatt — átmenetileg nem aktív, a felületen inaktív/szürkített állapotban jelenik meg)*. |
-| **Neural TTS (Szövegfelolvasó)** | Természetes, emberi hangzású élő chat felolvasás: okos név- és szövegszűrés (linkek, emojik, számok, betű- és írásjel-ismétlések), chat-rövidítések és gaming szleng kibontása, `@válasz` felismerés magyar `-nak/-nek` ragozással, változatos felvezetők, 220 ms-os SSML „levegővétel” szünet és újracsatlakozási burst védelem. |
+| **Neural TTS (Szövegfelolvasó)** | Természetes, emberi hangzású élő chat felolvasás: okos név- és szövegszűrés (linkek, emojik, számok, betű- és írásjel-ismétlések), chat-rövidítések és gaming szleng kibontása, `@válasz` felismerés magyar `-nak/-nek` ragozással, változatos felvezetők és újracsatlakozási burst védelem. |
 | **WebSocket Böngészőforrás** | Alacsony késleltetésű helyi szerver, amely közvetlenül beilleszthető **TikTok Live Studio** vagy **OBS Studio** alá. |
 | **Automatikus frissítés** | Beépített verzióellenőrzés (indításkor és kézileg a Beállításokban) egykattintásos letöltéssel és telepítéssel. |
 | **Többnyelvű felület** | Beépített magyar, angol és német nyelvi támogatás. |
