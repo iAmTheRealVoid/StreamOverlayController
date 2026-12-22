@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Release](https://img.shields.io/badge/Verzió-v1.0.2-22C55E?style=for-the-badge)
+![Release](https://img.shields.io/badge/Verzió-v1.0.3-22C55E?style=for-the-badge)
 ![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=for-the-badge)
 
 </div>
@@ -21,7 +21,7 @@
 | **Élő Ranglisták** | Valós idejű **Top Ajándékozók** (érme számláló) és **Top Kedvelők** (lájk számláló) dobogós kiemeléssel, testreszabható kártyatémákkal és automatikus szobaváltásos nullázással. |
 | **Animált Értesítések (Alerts)** | Testreszabható sablonok, egyedi hangok és ikonok ajándékozáshoz (60 FPS Lottie animációval), új követőkhöz és lájk mérföldkövekhez. |
 | **TikTok Fiók** | Beépített WebView2 bejelentkező modul és titkosított tárolás (`SecretStore`) *(tesztelés alatt — átmenetileg nem aktív, a felületen inaktív/szürkített állapotban jelenik meg)*. |
-| **Neural TTS (Szövegfelolvasó)** | Természetes hangzású élő chat felolvasás állítható hangszínnel, sebességgel, hangerővel és külön engedélyező kapcsolóval. |
+| **Neural TTS (Szövegfelolvasó)** | Természetes, emberi hangzású élő chat felolvasás: okos név- és szövegszűrés (linkek, emojik, számok, betű- és írásjel-ismétlések), chat-rövidítések és gaming szleng kibontása, `@válasz` felismerés magyar `-nak/-nek` ragozással, változatos felvezetők, 220 ms-os SSML „levegővétel” szünet és újracsatlakozási burst védelem. |
 | **WebSocket Böngészőforrás** | Alacsony késleltetésű helyi szerver, amely közvetlenül beilleszthető **TikTok Live Studio** vagy **OBS Studio** alá. |
 | **Automatikus frissítés** | Beépített verzióellenőrzés (indításkor és kézileg a Beállításokban) egykattintásos letöltéssel és telepítéssel. |
 | **Többnyelvű felület** | Beépített magyar, angol és német nyelvi támogatás. |
@@ -32,11 +32,11 @@
 
 Nincs szükség külön .NET vagy Node.js telepítésére — a telepítő minden szükséges összetevőt tartalmaz:
 
-* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.2.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.2.exe)**
+* **Közvetlen letöltés:** **[`StreamOverlayController-Setup-v1.0.3.exe`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest/download/StreamOverlayController-Setup-v1.0.3.exe)**
 * **Kiadási jegyzék és korábbi verziók:** **[`Releases (Kiadások)`](https://github.com/iAmTheRealVoid/StreamOverlayController/releases/latest)**
 
 **Telepítés menete:**
-1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.2.exe`** telepítőt.
+1. Indítsd el a letöltött **`StreamOverlayController-Setup-v1.0.3.exe`** telepítőt.
 2. Kövesd a telepítővarázsló lépéseit (választható asztali ikonnal).
 3. Indítsd el a **Stream Overlay Controller** alkalmazást a Start menüből vagy a telepítés végén.
 

@@ -1349,7 +1349,7 @@ public partial class MainWindow
         if (CanvasResetTestBtn is not null)
             CanvasResetTestBtn.Visibility = Visibility.Collapsed;
 
-        if (!_isCanvasLiveMode)
+        if (!_isCanvasLiveMode && !_engine.HasActiveSession)
             _engine.LoadDefaultPreviewStats();
 
         if (DesignerGiftBoxImage is not null)
@@ -1551,7 +1551,10 @@ public partial class MainWindow
             DesignerGiftItemImage.Source = null;
             DesignerGiftItemImage.Visibility = Visibility.Collapsed;
         }
-        if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = "";
+
+        if (DesignerAlertPrefixText is not null)
+            DesignerAlertPrefixText.Text = "Alert Box (Élő)";
+
         if (DesignerAlertSuffixText is not null)
         {
             DesignerAlertSuffixText.Text = "";

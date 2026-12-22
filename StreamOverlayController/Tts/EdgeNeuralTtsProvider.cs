@@ -75,7 +75,8 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
         string lang = ExtractLocale(cleanVoice);
         string ratePercent = FormatRatePercent(rate);
         string pitchAttr = FormatPitchHz(pitchHz);
-        string escapedText = EscapeXml(text.Trim());
+        string escapedText = EscapeXml(text.Trim())
+            .Replace("||BREAK||", " ");
 
         string requestId = Guid.NewGuid().ToString("N");
         string muid = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));

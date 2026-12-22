@@ -1867,6 +1867,8 @@
                                             <!-- ALERT MODUL -->
                                             <Border x:Name="DesignerAlertBox"
                                                     Tag="alert"
+                                                    MinWidth="280"
+                                                    MinHeight="50"
                                                     Padding="8,6"
                                                     CornerRadius="6"
                                                     BorderThickness="1.5"
@@ -1889,6 +1891,7 @@
                                                 </Border.RenderTransform>
                                                 <Grid>
                                                     <StackPanel Orientation="Horizontal"
+                                                                HorizontalAlignment="Center"
                                                                 VerticalAlignment="Center">
                                                         <Image x:Name="DesignerGiftBoxImage"
                                                                Width="36"

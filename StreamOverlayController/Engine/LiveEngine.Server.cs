@@ -8,6 +8,7 @@ public sealed partial class LiveEngine
     };
 
     private string _lastRoomId = "";
+    private DateTime _lastOnlineAtUtc = DateTime.MinValue;
     private string _lastBridgeErrorMsg = "";
     private DateTime _lastBridgeErrorAtUtc = DateTime.MinValue;
 
@@ -375,10 +376,6 @@ public sealed partial class LiveEngine
         psi.ArgumentList.Add(cleanChannel);
         psi.Environment["EULERSTREAM_API_KEY"] = apiKey;
         psi.Environment["APP_LANG"] = AppLocalization.CurrentLanguage;
-        if (!string.IsNullOrWhiteSpace(TikTokSessionId))
-            psi.Environment["TIKTOK_SESSION_ID"] = TikTokSessionId.Trim();
-        if (!string.IsNullOrWhiteSpace(TikTokTargetIdc))
-            psi.Environment["TIKTOK_TARGET_IDC"] = TikTokTargetIdc.Trim();
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         lock (_stateLock)
@@ -472,6 +469,7 @@ public sealed partial class LiveEngine
                     if (st is "online" or "live")
                     {
                         _lastBridgeErrorMsg = "";
+                        _lastOnlineAtUtc = DateTime.UtcNow;
                         if (!string.IsNullOrEmpty(payload.RoomId) && payload.RoomId != _lastRoomId)
                         {
                             _lastRoomId = payload.RoomId;
@@ -482,7 +480,7 @@ public sealed partial class LiveEngine
                     break;
 
                 case "chat":
-                    EnqueueChatMessage(payload.User, payload.Text, isTest: false);
+                    EnqueueChatMessage(payload.User, payload.Text, payload.UserId, isTest: false);
                     break;
 
                 case "gift":

@@ -2,7 +2,7 @@
 
 public sealed partial class LiveEngine
 {
-    private sealed record TtsQueueItem(string User, string Text, bool IsTest);
+    private sealed record TtsQueueItem(string User, string UserId, string Text, string SpokenText, bool IsTest);
 
     private static readonly EdgeNeuralTtsProvider NeuralTts = new();
     private readonly Dictionary<string, string> _userDisplayNames = new(StringComparer.OrdinalIgnoreCase);
@@ -132,38 +132,41 @@ public sealed partial class LiveEngine
     {
         string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
         string userKey = ResolveUserKey(cleanUser, userId);
-        int delta = Math.Max(1, likeCount);
+        int reportedDelta = Math.Max(1, likeCount);
 
         long milestoneReached = 0;
         lock (_stateLock)
         {
-            _userLikes[userKey] = _userLikes.GetValueOrDefault(userKey, 0) + delta;
+            int effectiveDelta = reportedDelta;
 
-            if (totalLikeCountFromEvent > _totalLikes)
-                _totalLikes = totalLikeCountFromEvent;
+            if (totalLikeCountFromEvent > 0)
+            {
+                if (_totalLikes > 0 && totalLikeCountFromEvent > _totalLikes)
+                {
+                    long totalDiff = totalLikeCountFromEvent - _totalLikes;
+                    if (totalDiff > effectiveDelta && totalDiff <= 200)
+                    {
+                        effectiveDelta = (int)totalDiff;
+                    }
+                }
+
+                if (totalLikeCountFromEvent > _totalLikes)
+                    _totalLikes = totalLikeCountFromEvent;
+                else
+                    _totalLikes += reportedDelta;
+            }
             else
-                _totalLikes += delta;
+            {
+                _totalLikes += reportedDelta;
+            }
+
+            _userLikes[userKey] = _userLikes.GetValueOrDefault(userKey, 0) + effectiveDelta;
 
             while (_totalLikes >= _nextLikeMilestone)
             {
                 milestoneReached = _nextLikeMilestone;
                 _nextLikeMilestone += 500;
             }
-        }
-
-        if (milestoneReached > 0 && !silent)
-        {
-            string likeSound = GetCustomLikeSoundUrl();
-            _log(AppLocalization.Format("log_like_milestone", milestoneReached.ToString("N0"), cleanUser));
-            BroadcastJson(new
-            {
-                type = "alert",
-                alertType = "like_milestone",
-                user = cleanUser,
-                totalLikes = milestoneReached,
-                soundUrl = likeSound
-            });
-            PlayAlertSoundLocallyIfNoClient(likeSound);
         }
 
         RequestLeaderboardBroadcast();
@@ -244,34 +247,67 @@ public sealed partial class LiveEngine
         BroadcastStateSnapshot();
     }
 
-    public void EnqueueChatMessage(string username, string message, bool isTest = false)
+    public void EnqueueChatMessage(string username, string message, string userId = "", bool isTest = false)
     {
-        string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
-        string cleanText = SanitizeForSpeech(message);
-        if (string.IsNullOrWhiteSpace(cleanText))
-            return;
+        // Feladó nevének tisztítása (számok és jelek nélkül, fallback: "néző")
+        string cleanUser = CleanNameForSpeech(username);
+        string rawTrimmed = (message ?? "").TrimStart();
 
-        if (!isTest)
+        // Válasz vizsgálata: csak ha az üzenet elején @username áll
+        var replyMatch = Regex.Match(rawTrimmed, @"^@([\p{L}\p{N}._]{2,})\s*(.*)$");
+
+        string cleanText;
+        string intro = "";
+
+        if (replyMatch.Success)
         {
-            _log($"[Chat] {cleanUser}: {cleanText}");
+            string targetUser = CleanNameForSpeech(replyMatch.Groups[1].Value);
+            cleanText = SanitizeForSpeech(replyMatch.Groups[2].Value);
+
+            if (string.IsNullOrWhiteSpace(cleanText))
+                return;
+
+            string suffix = GuessHungarianNakNek(targetUser);
+            string template = ReplyIntros[_ttsRng.Next(ReplyIntros.Length)];
+            intro = string.Format(template, cleanUser, targetUser, suffix);
+        }
+        else
+        {
+            cleanText = SanitizeForSpeech(rawTrimmed);
+            if (string.IsNullOrWhiteSpace(cleanText))
+                return;
+
+            // Ha ugyanaz a néző ír 20 mp-en belül, ne mondja újra a nevét
+            string speakerKey = !string.IsNullOrWhiteSpace(userId) ? userId.Trim() : cleanUser;
+            bool isSameSpeaker = speakerKey == _lastTtsSpeakerKey
+                                 && (DateTime.UtcNow - _lastTtsSpokenAtUtc) < TimeSpan.FromSeconds(20);
+
+            if (!isSameSpeaker)
+            {
+                if (cleanText.EndsWith('?'))
+                    intro = string.Format(QuestionIntros[0], cleanUser);
+                else
+                    intro = string.Format(NormalIntros[_ttsRng.Next(NormalIntros.Length)], cleanUser);
+            }
+
+            _lastTtsSpeakerKey = speakerKey;
+            _lastTtsSpokenAtUtc = DateTime.UtcNow;
         }
 
-        BroadcastJson(new
-        {
-            type = "chat",
-            user = cleanUser,
-            text = cleanText
-        });
+        // Reconnect burst védelem: online után 3 másodpercig max. 2 üzenet marad a sorban
+        bool isReconnectBurst = (DateTime.UtcNow - _lastOnlineAtUtc) < TimeSpan.FromSeconds(3);
+        int maxQueue = isReconnectBurst ? 2 : 25;
 
-        if (!_ttsEnabled)
-            return;
-
-        if (_ttsQueue.Count >= 25)
+        while (_ttsQueue.Count >= maxQueue)
         {
             _ttsQueue.TryDequeue(out _);
         }
 
-        _ttsQueue.Enqueue(new TtsQueueItem(cleanUser, cleanText, isTest));
+        string finalSpeech = string.IsNullOrEmpty(intro)
+            ? cleanText
+            : $"{intro}||BREAK||{cleanText}";
+
+        _ttsQueue.Enqueue(new TtsQueueItem(cleanUser, userId?.Trim() ?? "", cleanText, finalSpeech, isTest));
         _ttsSignal.Release();
     }
 
@@ -394,18 +430,127 @@ public sealed partial class LiveEngine
         BroadcastLeaderboards();
     }
 
+    private static string CleanNameForSpeech(string? rawName)
+    {
+        if (string.IsNullOrWhiteSpace(rawName))
+            return "néző";
+
+        // Csak betűk és szóközök maradnak (számok, emojik, spéci karakterek ki)
+        string cleaned = Regex.Replace(rawName, @"[^\p{L}\s]", " ");
+        cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim();
+
+        return string.IsNullOrWhiteSpace(cleaned) ? "néző" : cleaned;
+    }
+
+    private static string GuessHungarianNakNek(string name)
+    {
+        const string backVowels = "aáoóuúAÁOÓUÚ";
+        const string frontVowels = "eéiíöőüűEÉIÍÖŐÜŰ";
+
+        for (int i = name.Length - 1; i >= 0; i--)
+        {
+            if (backVowels.Contains(name[i])) return "nak";
+            if (frontVowels.Contains(name[i])) return "nek";
+        }
+
+        return "nek"; // fallback, ha nincs magánhangzó (pl. "néző" -> "nézőnek")
+    }
+
     private static string SanitizeForSpeech(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw))
             return "";
 
-        string cleaned = Regex.Replace(raw, @"https?://\S+", " link ", RegexOptions.IgnoreCase);
-        cleaned = Regex.Replace(cleaned, @"[^\p{L}\p{N}\s\.,!\?\-:]", " ");
-        cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim();
-        if (cleaned.Length > 220)
-            cleaned = cleaned[..220].Trim();
-        return cleaned;
+        string s = raw;
+
+        // 1. Linkek törlése
+        s = Regex.Replace(s, @"https?://\S+|www\.\S+", "", RegexOptions.IgnoreCase);
+
+        // 2. Emojik és piktogramok törlése
+        s = Regex.Replace(s, @"[\p{Cs}\p{So}\p{Sk}]", "");
+
+        // 3. Kóbor @ jelek eltávolítása
+        s = s.Replace("@", "");
+
+        // 4. Hosszú hahotázás lerövidítése 1 rövid alakra (önálló üzenetként is felolvassa 1x)
+        s = Regex.Replace(s, @"\b(ha){2,}\w*\b", "haha", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"\b(he){2,}\w*\b", "hehe", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"\b(hi){2,}\w*\b", "hihi", RegexOptions.IgnoreCase);
+
+        // 5. Szótár alapú cserék (rövidítések + gaming szavak + xd törlése)
+        s = Regex.Replace(s, @"\b[\p{L}\p{N}]+\b", match =>
+            SpeechReplacements.TryGetValue(match.Value, out var replacement)
+                ? replacement
+                : match.Value);
+
+        // 6. Ismétlődő írásjelek összevonása max. 1-re (pl. "???" -> "?", ",,,," -> ",")
+        s = Regex.Replace(s, @"([!?.,;:])\1+", "$1");
+
+        // 7. Elnyújtott betűismétlés csökkentése max. 2-re (pl. "sziaaaaa" -> "sziaa")
+        s = Regex.Replace(s, @"(\p{L})\1{2,}", "$1$1");
+
+        // 8. Felesleges szóközök összevonása
+        s = Regex.Replace(s, @"\s+", " ").Trim();
+
+        // 9. Ha nem maradt betű vagy szám, ne olvassa fel
+        if (!Regex.IsMatch(s, @"[\p{L}\p{N}]"))
+            return "";
+
+        // 10. Hosszú üzenet levágása (max 160 karakter)
+        const int maxLen = 160;
+        if (s.Length > maxLen)
+            s = s[..maxLen].TrimEnd();
+
+        return s;
     }
+    private static readonly Random _ttsRng = new();
+    private string _lastTtsSpeakerKey = "";
+    private DateTime _lastTtsSpokenAtUtc = DateTime.MinValue;
+
+    private static readonly string[] NormalIntros = ["{0}: ", "{0} írja: ", "{0} mondja: "];
+    private static readonly string[] QuestionIntros = ["{0} kérdezi: "];
+    private static readonly string[] ReplyIntros = ["{0} válaszolja {1}{2}: ", "{0} üzeni {1}{2}: "];
+
+    private static readonly Dictionary<string, string> SpeechReplacements = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Chat rövidítések
+        ["sztem"] = "szerintem",
+        ["am"] = "amúgy",
+        ["amg"] = "amúgy",
+        ["vmi"] = "valami",
+        ["vk"] = "valaki",
+        ["vki"] = "valaki",
+        ["pls"] = "légyszi",
+        ["plz"] = "légyszi",
+        ["thx"] = "köszi",
+        ["ty"] = "köszi",
+        ["nm"] = "nincs mit",
+        ["bp"] = "Budapest",
+
+        // Gaming szavak
+        ["gg"] = "dzsídízsí",
+        ["ggwp"] = "szép volt",
+        ["wp"] = "szép játék",
+        ["ez"] = "ízí",
+        ["nt"] = "szép próbálkozás",
+        ["glhf"] = "sok sikert",
+        ["brb"] = "mindjárt jövök",
+        ["aim"] = "éjm",
+        ["clutch"] = "klaccs",
+        ["dc"] = "diszkord",
+
+        // Gaming nevek + ragozott alakok (pl. r6, r6zol, r6-ot)
+        ["r6"] = "erhat",
+        ["r6zol"] = "erhatozol",
+        ["r6ozol"] = "erhatozol",
+        ["r6ra"] = "erhatra",
+        ["r6ot"] = "erhatot",
+
+        // Nevetések (a lol marad, xd törlődik)
+        ["xd"] = "",
+        ["xdd"] = "",
+        ["xddd"] = "",
+    };
 
     private async Task TtsWorkerLoopAsync(CancellationToken ct)
     {
@@ -425,11 +570,10 @@ public sealed partial class LiveEngine
                 if (ct.IsCancellationRequested || !_ttsEnabled)
                     continue;
 
-                string spokenText = AppLocalization.Format("tts_spoken_format", item.User, item.Text);
                 try
                 {
                     byte[] mp3Bytes = await NeuralTts.SynthesizeMp3Async(
-                        spokenText,
+                        item.SpokenText,
                         _ttsVoice,
                         _ttsRate,
                         _ttsPitchHz,

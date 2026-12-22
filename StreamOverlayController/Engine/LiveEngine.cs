@@ -62,6 +62,7 @@ public sealed partial class LiveEngine : IDisposable
     public string ApiKey { get; set; } = "";
     public string TikTokSessionId { get; set; } = "";
     public string TikTokTargetIdc { get; set; } = "";
+    public bool HasActiveSession => !string.IsNullOrEmpty(_lastRoomId);
     public event Action<List<KeyValuePair<string, long>>, List<KeyValuePair<string, long>>, long>? LeaderboardsUpdated;
 
     public bool HasConnectedOverlayClients
