@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using StreamOverlayController.UI;
 
 namespace StreamOverlayController;
 
@@ -73,17 +74,16 @@ public partial class MainWindow
         if (SettingsStartMinimizedCheckBox is not null)
             SettingsStartMinimizedCheckBox.IsChecked = settings.StartMinimized;
 
-        string soundName = string.IsNullOrWhiteSpace(_customAlertSoundUrl)
-            ? ""
-            : Path.GetFileName(_customAlertSoundUrl.Trim('/'));
+        string giftSoundName = UiHelpers.FormatSoundDisplayName(_customAlertSoundUrl);
+        string followSoundName = UiHelpers.FormatSoundDisplayName(_customFollowSoundUrl);
 
         OverlaysViewControl.ApplySettingsValues(
             settings.TtsVoice ?? "hu-HU-TamasNeural",
             (int)Math.Round(_alertVolume * 100),
-            soundName,
+            giftSoundName,
             settings.TtsRate,
             settings.TtsPitchHz,
-            "",
+            followSoundName,
             settings.TtsEnabled,
             settings.TtsVolumePercent);
     }
@@ -178,6 +178,8 @@ public partial class MainWindow
             _isPortraitMode = data.IsPortrait;
             _customFrameUrl = data.CustomFrameUrl ?? "";
             _customAlertSoundUrl = data.CustomAlertSoundUrl ?? "";
+            _customFollowSoundUrl = data.CustomFollowSoundUrl ?? "";
+            _customLikeSoundUrl = data.CustomLikeSoundUrl ?? "";
             _alertVolume = Math.Clamp(data.AlertVolume, 0.0, 1.0);
 
             if (!string.IsNullOrWhiteSpace(data.GiftAlertTemplate))
@@ -187,25 +189,17 @@ public partial class MainWindow
             if (!string.IsNullOrWhiteSpace(data.LikeAlertTemplate))
                 _likeAlertTemplate = data.LikeAlertTemplate;
 
-            string soundName = string.IsNullOrWhiteSpace(_customAlertSoundUrl)
-                ? ""
-                : Path.GetFileName(_customAlertSoundUrl.Trim('/'));
-            _customFollowSoundUrl = data.CustomFollowSoundUrl ?? "";
-            string followSoundName = string.IsNullOrWhiteSpace(_customFollowSoundUrl)
-                ? ""
-                : Path.GetFileName(_customFollowSoundUrl.Trim('/'));
-            OverlaysViewControl.SetFollowSoundDisplayName(followSoundName);
+            string giftSoundName = UiHelpers.FormatSoundDisplayName(_customAlertSoundUrl);
+            string followSoundName = UiHelpers.FormatSoundDisplayName(_customFollowSoundUrl);
+            string likeSoundName = UiHelpers.FormatSoundDisplayName(_customLikeSoundUrl);
 
-            _customLikeSoundUrl = data.CustomLikeSoundUrl ?? "";
-            string likeSoundName = string.IsNullOrWhiteSpace(_customLikeSoundUrl)
-                ? ""
-                : Path.GetFileName(_customLikeSoundUrl.Trim('/'));
+            OverlaysViewControl.SetFollowSoundDisplayName(followSoundName);
             OverlaysViewControl.SetLikeSoundDisplayName(likeSoundName);
 
             OverlaysViewControl.ApplySettingsValues(
                 OverlaysViewControl.SelectedTtsVoiceId,
                 (int)Math.Round(_alertVolume * 100),
-                soundName,
+                giftSoundName,
                 OverlaysViewControl.TtsRate,
                 OverlaysViewControl.TtsPitchHz,
                 followSoundName,

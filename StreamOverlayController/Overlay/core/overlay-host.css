@@ -1,0 +1,51 @@
+﻿* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+html,
+body {
+width: 100%;
+height: 100%;
+overflow: hidden;
+background: transparent;
+font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.overlay-stage {
+position: relative;
+width: 100%;
+height: 100%;
+overflow: hidden;
+}
+
+.module-root {
+position: absolute;
+top: 0;
+left: 0;
+user-select: none;
+}
+
+/* Canvas módban látszik a vékony kijelölő keret a mozgatáshoz */
+body[data-mode="canvas"] .module-root {
+outline: 1px dashed rgba(255, 255, 255, 0.35);
+cursor: move;
+}
+
+body[data-mode="canvas"] .module-root:hover {
+outline-color: rgba(56, 189, 248, 0.9);
+}
+
+/* Preview módban a modul középre igazítva jelenik meg */
+body[data-mode="preview"] .overlay-stage {
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+body[data-mode="preview"] .module-root {
+position: relative;
+top: auto;
+left: auto;
+}

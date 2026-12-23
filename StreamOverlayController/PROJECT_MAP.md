@@ -1,44 +1,65 @@
-# Stream Overlay Controller — Projekt Térkép (v1.0.3)
+# Stream Overlay Controller — Projekt Térkép (v1.0.4)
 
-Ez a dokumentum összefoglalja a **Stream Overlay Controller** aktuális architektúráját, főbb moduljait és a `v1.0.3` kiadásban érintett viselkedéseket.
+Ez a dokumentum összefoglalja a **Stream Overlay Controller** aktuális architektúráját, főbb moduljait és fájljait a 2026-12-23-i projektindex és a kiadás előtti UI/UX finomítások alapján.
 
 ## Áttekintés
 
-* **Platform:** Windows 10/11 (.NET 10.0 WPF + Node.js bridge)
-* **Telepítő:** Inno Setup (`installer.iss` -> `StreamOverlayController-Setup-v1.0.3.exe`)
+* **Platform:** Windows 10/11 (`.NET 10.0 WPF` + Node.js bridge)
+* **Projektfájl:** `StreamOverlayController/StreamOverlayController.csproj` (`<Version>1.0.4</Version>`, `Microsoft.Web.WebView2 1.0.4402.50`, `NAudio 2.2.1`)
+* **Telepítő:** Inno Setup (`installer.iss`, dinamikus `MyAppVersion` változóval)
 * **Adatkönyvtár:** `%AppData%\StreamOverlayController` (beállítások, layout, saját assetek, TTS cache, titkosított kulcsok/auth mezők)
+* **Méret:** 57 forrás- és konfigurációs fájl (~25 585 sor, beleértve a `gifts.json` és `gift-box.json` katalógusokat)
 
 ## Rétegek és főbb fájlok
 
-### 1. Alkalmazás- és perzisztencia-réteg
+### 1. Alkalmazás-, lokalizációs és perzisztencia-réteg
 
-* **`MainWindow.xaml.cs`**: Fő ablak, esemény-összekötés, log-szűrés és a TikTok fiók UI állapotának kezelése.
-* **`MainWindow.Persistence.cs`**: Beállítások és vászon-profilok mentése/betöltése, `SecretStore` titkosítás, Windows auto-start regisztráció.
-* **`UI/MainWindow.Canvas.cs`**: Interaktív vászonkezelés, előnézeti animációk és teszt mód. A `ResetCanvasTestState()` tiszteletben tartja az aktív élő adást (`_engine.HasActiveSession`), így net-szakadás vagy újracsatlakozás közben nem írja felül a valós toplistát demo adatokkal.
-* **`UI/Models.cs`**: `LiveState`, `AppSettings`, `BoxLayoutItem`, `DesignerLayoutData` és UI modellek.
+* **`Program.cs`**: Alkalmazás belépési pont (`[STAThread] Main`).
+* **`GlobalUsings.cs`**: Globális névtér-aliasok.
+* **`AppLocalization.cs`**: Központi háromnyelvű (`hu`, `en`, `de`) szótár (`LanguageChanged` esemény, `SetLanguage`, `Get`, `GetForLang`, `Format`). Kezeli a navigációt, a galériát, a TTS feliratokat (`tts_enabled_label`, `tts_volume_label`), a teszt/előnézeti neveket (`test_viewer_name`, `test_gifter_name`, `test_follower_name`, `test_liker_name`), az alapértelmezett fejléc- és alert sablonokat (`default_header_*`, `default_tpl_gift`, `default_tpl_follow`, `default_tpl_like`), valamint a frissítő- és TikTok fiók-feliratokat.
+* **`AssetCatalog.cs`**: Ajándék-katalógus és asset-feloldó (`ResolvePath`, `ResolveGiftWebUrl`, `BuildUiCatalog`, `TryGetGiftById`, `LoadFrozenBitmap`). Az `Assets/gifts.json` és `Assets/gift-box.json` állományokat használja.
+* **`MyInstantsService.cs`**: Hangeffekt keresés, előhallgatás és letöltés az `Assets` könyvtárba (`SearchAsync`, `PreviewAsync`, `DownloadToAssetsAsync`).
+* **`SecretStore.cs`**: Érzékeny adatok titkosított tárolása és visszafejtése (`Protect`, `Unprotect`).
+* **`MainWindow.xaml` & `MainWindow.xaml.cs`**: Fő ablak (`MinWidth="850"`, `MinHeight="600"`), rendszer tálca (`SystemTrayIcon`), stílusozott log-kategóriák, kapcsolatvezérlés (`StartBridgeConnectionAsync`, `StopBridgeConnection`), `ApplyUiLanguage`, `IsAnyDefaultLocalization`, `SyncOverlayDefaultTextsToLanguage` és `UpdateTikTokAuthUi`.
+* **`UI/MainWindow.Persistence.cs`**: Beállítások és vászon-profilok mentése/betöltése (`LoadSettings`, `SaveSettings`, `LoadLayout`, `SaveLayout`, `BuildDesignerLayoutData`), `SecretStore` titkosítás (`EulerApiKeyProtected`, `TikTokSessionIdProtected`), Windows auto-start regisztráció. Az `ApplySettingsToUi` és a `LoadLayout` egységesen a `UiHelpers.FormatSoundDisplayName(...)` segédmetódust használja a Gift, Follow és Like hangnevek megjelenítésére.
+* **`UI/MainWindow.Canvas.cs`**: Interaktív vászonkezelés, `9:16` / `16:9` profilok, zoom, forgatás, zárolás, rétegsorrend (drag & drop), keretfeltöltés, előnézeti animációk és teszt mód. A `ResetCanvasTestState()` tiszteletben tartja az `_isCanvasLiveMode` és `_engine.HasActiveSession` állapotot, így élő adás közben nem írja felül a valós toplistát demo adatokkal.
+* **`UI/Models.cs`**: `LiveState`, `LogCategory`, `TtsVoiceOption`, `LanguageOption`, `CardThemeOption`, `GiftCatalogEntry`, `ChatCommandItem`, `SourceLayerViewModel`, `AppSettings`, `BoxLayoutItem`, `DesignerLayoutData`.
 
 ### 2. Overlay, Motor és TTS réteg
 
-* **`UI/OverlaysView.xaml.cs`**: Modulgaléria, testreszabó fiók, alert sablonok, hangválasztó (`MyInstantsService`), TTS hang/sebesség/hangszín/hangerő vezérlés.
-* **`Engine/LiveEngine.cs`**: Központi motor állapotkezelés, klienslista, overlay szinkronizálás, TTS beállítások. Tartalmazza a `HasActiveSession` ellenőrzést (`_lastRoomId` alapján) a session-adatok megőrzéséhez.
-* **`Engine/LiveEngine.Events.cs`**:
-  * **Lájkszámláló (`RegisterLike`):** A TikTok kötegelve küldött lájkjait a `totalLikeCount` különbségével (`diff` logika) szinkronizálja, észszerű ugrásvédelemmel, így az egyéni toplista pontosan követi az adás összértékét.
-  * **TTS névszűrés és ragozás (`CleanNameForSpeech`, `GuessHungarianNakNek`):** Eltávolítja az emojikat, speciális karaktereket és a számokat a feladó és a címzett nevéből is (üres/csak számos név esetén `"néző"`/`"nézőnek"` fallback). A `GuessHungarianNakNek` magánhangzó-harmónia alapján választja ki a `-nak` / `-nek` ragot (alapértelmezett fallback: `"nek"`).
-  * **TTS szövegtisztítás és szleng-szótár (`SanitizeForSpeech`, `SpeechReplacements`):** Eltávolítja a linkeket, emojikat és kóbor `@` jeleket; lerövidíti a hosszú nevetéseket (`haha`, `hehe`, `hihi`), törli az `xd`/`xdd`/`xddd` kifejezéseket (`lol` marad); kibontja a chat rövidítéseket és magyarosítja a gaming szavakat (beleértve a ragozott alakokat is, pl. `r6`, `r6zol`, `r6ozol`, `r6ra`, `r6ot`); összevonja az ismétlődő írásjeleket (max. 1) és a betűismétléseket (max. 2); maximum 160 karakterben korlátozza a szöveget.
-  * **Változatos felvezetők és válasz-formázás (`EnqueueChatMessage`, `TtsQueueItem`):** Az üzenet eleji `@felhasználó` esetén válasz-formázást használ (`"válaszolja/üzeni ...-nak/-nek"`). Kérdéseknél és normál üzeneteknél változatos sablonokból választ, ha pedig ugyanaz a néző ír 20 másodpercen belül, elhagyja a név ismétlését. A felvezető és az üzenet közé `||BREAK||` elválasztó kerül, és a kész szöveg a `TtsQueueItem.SpokenText` mezőjén keresztül jut el a `TtsWorkerLoopAsync`-ba.
-  * **Újracsatlakozási burst védelem:** Az `online` állapot utáni első 3 másodpercben (`_lastOnlineAtUtc`) a várólista maximum **2 üzenetre** korlátozódik (`isReconnectBurst`), így újracsatlakozáskor csak a legutolsó 2 chatüzenetet olvassa fel; normál működés közben marad a 25-ös limit.
-* **`Tts/EdgeNeuralTtsProvider.cs`**: Microsoft Edge Neural TTS WebSocket kliens. Mivel az Edge végpont nem támogatja az SSML `<break>` taget, a `SynthesizeSingleAttemptAsync` az XML-escape után a `||BREAK||` jelölőt szóközre cseréli (a felvezetők végén lévő kettőspont természetes szünetet biztosít).
-* **`Engine/LiveEngine.Server.cs`**: Helyi HTTP + WebSocket szerver (`http://127.0.0.1.nip.io:8787/`), `RunBridgeAsync`, környezeti változók átadása (`EULERSTREAM_API_KEY`, `APP_LANG`, opcionálisan `TIKTOK_SESSION_ID` / `TIKTOK_TARGET_IDC`), `stderr`, `_lastOnlineAtUtc` frissítés, `payload.UserId` átadása az `EnqueueChatMessage`-nek és `RoomId`-alapú session-nullázás (ugyanarra a `RoomId`-ra visszacsatlakozva megőrzi a statisztikákat).
+* **`UI/OverlaysView.xaml` & `UI/OverlaysView.xaml.cs`**:
+  * Modulgaléria (`GallerySubtitleText` jobb oldali margóval `0,3,16,0`), testreszabó fiók (`OverlayDrawerColumn` `MaxWidth="560"`, nyitott szélesség `380`), szín- és kártyatéma-választó (`RebuildColorPalettes`, `ApplyCardThemeToBorder`), alert sablonok (`default_tpl_gift`, `default_tpl_follow`, `default_tpl_like`) szövegre kötött `ToolTip`-pel, hangválasztó modal (`MyInstantsService`), TTS vezérlők (`UpdateTtsControlsEnabledState`).
+  * `ApplyLanguage()` + `IsAnyDefaultValue` (a régi `default_tpl_like` sablonokat is felismerő fallbackkel) + `SyncDefaultTextsToCurrentLanguage()` biztosítja a reset nélküli háromnyelvű frissítést.
+  * `UpdateDrawerLivePreview()` és `RenderAlertTemplatePreview()` lokalizált teszt nevekkel dolgozik.
+  * `CopyModuleUrl_Click()` a központi `/core/overlay-host.html?module={module}` URL-t másolja.
+* **`Overlay/core/` (`overlay-host.html`, `overlay-host.css`, `overlay-host.js`)**: Központi modul-host architektúra (`mountModule`, `dispatchMessage`, `connectWebSocket`, `boot`).
+* **`Overlay/modules/` (`alert`, `coins`, `frame`, `likes`)**: Önálló modul-mappák (`module.json`, `view.html`, `style.css`, `script.js`). Mindegyik modul a `window.OverlayHost.register(...)` API-n keresztül csatlakozik. A régi gyökérkönyvtári `alert-overlay.*` fájlok kikerültek.
+* **`Engine/LiveEngine.cs`**: Központi motor állapotkezelés, `OverlayClient` lista, `LeaderboardsUpdated` esemény, `HasActiveSession`, `TikTokSessionId` / `TikTokTargetIdc`, `UpdateOverlayState`, `CleanupOldTtsFiles`.
+* **`Engine/LiveEngine.Events.cs`**: `RegisterGift`, `RegisterFollow`, `RegisterLike`, `TriggerTestLikeMilestone`, `ResetSessionStats`, `LoadDefaultPreviewStats`, `EnqueueChatMessage` (delegál a `TtsService`-nek), `PlayAlertSoundLocallyIfNoClient`, `BroadcastLeaderboards`, `BroadcastStateSnapshot`.
+* **`Engine/LiveEngine.Server.cs`**: Helyi HTTP + WebSocket szerver (`http://127.0.0.1.nip.io:8787/`), gyökérútvonal-átirányítás `/core/overlay-host.html`-re, `BuildModulesJsonAsync`, `HandleWebSocketClientAsync`, `RunBridgeAsync`.
+* **`Engine/TikTokBridgeClient.cs`**: A Node.js híd C# kliense (`BridgeEventPayload`, `RunAsync`, `HandleStdoutLine`, `IsNodeAvailable`, `HasBridgeDependencies`, `Stop`), eseményekkel: `StatusChanged`, `SessionRoomChanged`, `ChatReceived`, `GiftReceived`, `FollowReceived`, `LikeReceived` (támogatja a `silent` jelzőt is).
+* **`Tts/ITtsProvider.cs` & `Tts/EdgeNeuralTtsProvider.cs`**: Edge Neural TTS WebSocket kliens (`SynthesizeMp3Async`, `GenerateSecMsGec`, `FormatRatePercent`, `FormatPitchHz`).
+* **`Tts/TtsService.cs`**: Különválasztott TTS sor- és lejátszáskezelő (`TtsQueueItem`, `ConcurrentQueue`, `UpdateSettings`, `EnqueueChat`, `WorkerLoopAsync`).
+* **`Tts/TtsTextProcessor.cs` & `Tts/tts-dictionary.json`**: Különválasztott szövegfeldolgozó (`GetDictionary` automatikus fájl-újratöltéssel, `CleanNameForSpeech`, `GuessHungarianNakNek`, `SanitizeForSpeech`).
+* **`Audio/LocalSoundPlayer.cs`**: Helyi MP3/audio lejátszás (`PlayMp3BytesAsync`, `PlayAudioFileAsync`).
 
-### 3. TikTok Live híd (`tiktok-bridge.js`)
+### 3. TikTok Live híd (`tiktok-bridge.js` & `package.json`)
 
-* **Szoba-feloldás és újracsatlakozás:** Egyszerűsített, stabilabb felépítés (`checkLiveFromWeb`, `createClient(hooks)`), aláírási hibák felismerése (`isSignError`) és adaptív visszalépés (`getBackoffMs`).
-* **Lájk esemény leképezés:** Az új TikTok Live API payload szerkezethez igazítva (`data.count` és `data.total` mezők olvasása, fallback-kel a korábbi `likeCount` / `totalLikeCount` nevekre).
-* **Naplózás:** A diagnosztikai kimenet a `dbg(tag, data)` segédfüggvényen keresztül szűrve van; a normál `stdout` események (`status`, `chat`, `gift`, `follow`, `like`, `error`) maradnak tisztán.
+* **Szoba-feloldás és újracsatlakozás:** `checkLiveFromWeb`, `createClient(hooks)`, `isSignError`, `getBackoffMs`, `shutdown`.
+* **Eseménykezelés:** `extractUser`, `extractGiftImage`, `emitGift`, `handleGift`, `emitStatus`.
+* **Naplózás:** Szűrt `dbg(tag, data)` segédfüggvény.
 
-## Állapot-megjegyzések a v1.0.3 kiadáshoz
+### 4. Dialógusok és stílusok
 
-* **Neural TTS finomhangolás:** A szövegfelolvasó alapfunkciói (név- és szövegtisztítás, `@válasz` kezelés, burst védelem) élesben működnek. A kiejtési kivételek, gaming szleng- és rövidítés-szótár (`SpeechReplacements`), valamint a természetes hangzás finomhangolása folyamatos fejlesztés alatt áll a valós élő adások tapasztalatai alapján.
-* **TikTok Fiók (WebView2):** A bejelentkezési flow a UI-ban átmenetileg inaktív/tesztelés alatt áll, a csatornakapcsolat bejelentkezés nélkül működik.
-* **Logolás:** A `logs/events_*.log` és `logs/bridge_debug_*.log` fájlok szétválasztva tartják a normál eseményeket és a diagnosztikát; a `[LIKE-DEBUG]` és `[RAW-LIKE]` diagnosztikai naplók kikerültek a végleges kiadásból.
-* **Eltávolítás:** Az `installer.iss` alapértelmezés szerint megőrzi a `%AppData%\StreamOverlayController` tartalmát, külön megerősítés esetén törli.
+* **`UI/CustomColorPickerDialog.cs`**: Egyedi HSV/Hex színválasztó dialógus.
+* **`UI/CustomFilePickerDialog.cs`**: Lokalizált, sötét témájú fájlválasztó dialógus.
+* **`UI/TikTokLoginDialog.xaml` & `.cs`**: WebView2 alapú TikTok bejelentkezési ablak.
+* **`UI/UpdateCheckerDialog.cs`**: Háttérben és kézileg is futtatható GitHub release frissítő (`CheckInBackgroundAsync`, `CheckManuallyAsync`, `StartUpdateAsync`, `/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS`).
+* **`UI/UiHelpers.cs`**: Szín-, brush-, font-, gomb-, asset-segédfüggvények, valamint a `FormatSoundDisplayName(string? url)` hangfájlnév-formázó (`Uri.UnescapeDataString`, `mi_` előtag és kiterjesztés levágása, `_` cseréje szóközre).
+* **`Styles/OverlayTheme.xaml`**: Központi XAML stílusok és témák.
+
+## Kiadási megjegyzések (v1.0.4)
+
+* **Verziószinkron:** A `StreamOverlayController.csproj` és az `installer.iss` (`MyAppVersion`) össze van hangolva a `v1.0.4` kiadáshoz.
+* **UI/UX finomítások:** Szélesített `OverlaysView` testreszabó fiók (`380` px, `MaxWidth="560"`), `ToolTip` a sablon-mezőkön, `GallerySubtitleText` jobb margó (`0,3,16,0`), valamint kisebb főablak-minimum (`MinWidth="850"`).
+* **Tervezett javítás (v1.0.5):** Dinamikus `SidebarColumn` szélesség hosszabb nyelvekhez (pl. német `Einstellungen`) és a Vászon felső eszköztárának reszponzív igazítása minimális ablakméretnél.

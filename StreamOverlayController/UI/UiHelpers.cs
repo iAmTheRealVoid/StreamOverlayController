@@ -78,6 +78,21 @@ internal static class UiHelpers
 
     internal static string? ResolveAssetFilePath(string fileName)
         => AssetCatalog.ResolvePath(fileName);
+
     internal static BitmapImage? LoadAssetBitmap(string fileName)
-    => AssetCatalog.LoadFrozenBitmap(ResolveAssetFilePath(fileName));
+        => AssetCatalog.LoadFrozenBitmap(ResolveAssetFilePath(fileName));
+
+    internal static string FormatSoundDisplayName(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return AppLocalization.Get("sound_default");
+
+        string name = Path.GetFileName(url.Trim('/'));
+        name = Uri.UnescapeDataString(name);
+        if (name.StartsWith("mi_", StringComparison.OrdinalIgnoreCase))
+            name = name[3..];
+
+        name = Path.GetFileNameWithoutExtension(name).Replace('_', ' ').Trim();
+        return string.IsNullOrWhiteSpace(name) ? AppLocalization.Get("sound_default") : name;
+    }
 }

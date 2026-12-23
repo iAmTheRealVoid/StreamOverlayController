@@ -17,7 +17,9 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition x:Name="OverlayDrawerColumn"
-                                  Width="0" />
+                                  Width="0"
+                                  MinWidth="0"
+                                  MaxWidth="560" />
             </Grid.ColumnDefinitions>
 
             <ScrollViewer Grid.Column="0"
@@ -35,7 +37,7 @@
                                    Text="Szabd testre és teszteld az overlay modulokat, majd add hozzá őket a vászonhoz. Az élő előnézet csak a kiválasztott modul testreszabásakor indul el."
                                    FontSize="12.5"
                                    Foreground="#94A3B8"
-                                   Margin="0,3,0,0"
+                                   Margin="0,3,16,0"
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -72,8 +74,7 @@
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            TextWrapping="Wrap"
-                                           Margin="0,6,0,12"
-                                           Height="44" />
+                                           Margin="0,6,0,12" />
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="CardCoinsAddBtn"
                                             Content="+ Vászonhoz adás"
@@ -116,8 +117,7 @@
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            TextWrapping="Wrap"
-                                           Margin="0,6,0,12"
-                                           Height="44" />
+                                           Margin="0,6,0,12" />
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="CardLikesAddBtn"
                                             Content="+ Vászonhoz adás"
@@ -160,8 +160,7 @@
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            TextWrapping="Wrap"
-                                           Margin="0,6,0,12"
-                                           Height="44" />
+                                           Margin="0,6,0,12" />
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="CardAlertAddBtn"
                                             Content="+ Vászonhoz adás"
@@ -200,8 +199,7 @@
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            TextWrapping="Wrap"
-                                           Margin="0,6,0,12"
-                                           Height="44" />
+                                           Margin="0,6,0,12" />
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="CardTtsCustomizeBtn"
                                             Content="Testreszabás"
@@ -238,8 +236,7 @@
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            TextWrapping="Wrap"
-                                           Margin="0,6,0,12"
-                                           Height="44" />
+                                           Margin="0,6,0,12" />
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="CardFrameUploadBtn"
                                             Content="+ Kép feltöltése"
@@ -658,6 +655,7 @@
                                      Padding="8,0"
                                      VerticalContentAlignment="Center"
                                      Text="{}{username} {repeatcount} db {giftname} {gift} küldött!"
+                                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                      Margin="0,0,0,7"
                                      TextChanged="AlertTemplate_TextChanged" />
 
@@ -671,6 +669,7 @@
                                      Padding="8,0"
                                      VerticalContentAlignment="Center"
                                      Text="{}{username} mostantól a közösség tagja!"
+                                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                      Margin="0,0,0,7"
                                      TextChanged="AlertTemplate_TextChanged" />
 
@@ -683,7 +682,8 @@
                                      Height="28"
                                      Padding="8,0"
                                      VerticalContentAlignment="Center"
-                                     Text="{}{totallikecount} lájk mérföldkő elérve!"
+                                     Text="{}{username} elérte az {totallikecount} kedvelés mérföldkövet!"
+                                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                      Margin="0,0,0,8"
                                      TextChanged="AlertTemplate_TextChanged" />
 

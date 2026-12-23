@@ -1,0 +1,14 @@
+{
+  "id": "likes",
+  "name": "Kedvelők (Toplista)",
+  "version": "1.0.0",
+  "entryHtml": "view.html",
+  "entryCss": "style.css",
+  "entryJs": "script.js",
+  "defaultLayout": {
+    "x": 456,
+    "y": 18,
+    "visible": true
+  },
+  "settingsSchema": []
+}

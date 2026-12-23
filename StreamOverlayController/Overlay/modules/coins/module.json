@@ -1,0 +1,14 @@
+{
+  "id": "coins",
+  "name": "Ajándékozók (Toplista)",
+  "version": "1.0.0",
+  "entryHtml": "view.html",
+  "entryCss": "style.css",
+  "entryJs": "script.js",
+  "defaultLayout": {
+    "x": 24,
+    "y": 18,
+    "visible": true
+  },
+  "settingsSchema": []
+}

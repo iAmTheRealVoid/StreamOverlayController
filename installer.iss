@@ -1,8 +1,10 @@
+#define MyAppVersion "1.0.4"
+
 [Setup]
 AppId={{8E4F2A1B-9C3D-4E5F-A1B2-C3D4E5F60718}
 AppName=Stream Overlay Controller
-AppVersion=1.0.3
-AppVerName=Stream Overlay Controller v1.0.3
+AppVersion={#MyAppVersion}
+AppVerName=Stream Overlay Controller v{#MyAppVersion}
 AppPublisher=Void
 AppPublisherURL=https://github.com/iAmTheRealVoid/StreamOverlayController
 AppSupportURL=https://github.com/iAmTheRealVoid/StreamOverlayController
@@ -13,7 +15,7 @@ AllowNoIcons=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=InstallerOutput
-OutputBaseFilename=StreamOverlayController-Setup-v1.0.3
+OutputBaseFilename=StreamOverlayController-Setup-v{#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 

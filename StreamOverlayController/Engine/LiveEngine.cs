@@ -17,29 +17,15 @@ public sealed partial class LiveEngine : IDisposable
     private readonly Action<string> _log;
     private readonly string _appDataDir;
     private readonly string _overlayRoot;
-    private readonly string _bridgeScriptPath;
-    private readonly string _bridgeWorkingDir;
-    private readonly string _nodeExePath;
+    private readonly TikTokBridgeClient _bridgeClient;
+    private readonly TtsService _ttsService;
     private readonly object _stateLock = new();
     private readonly object _broadcastLock = new();
-
-    private readonly ConcurrentQueue<TtsQueueItem> _ttsQueue = new();
-    private readonly SemaphoreSlim _ttsSignal = new(0);
-    private readonly CancellationTokenSource _lifecycleCts = new();
-    private readonly Task _ttsWorkerTask;
 
     private HttpListener? _httpListener;
     private CancellationTokenSource? _serverCts;
     private Task? _serverTask;
 
-    private Process? _bridgeProcess;
-    private CancellationTokenSource? _bridgeProcessCts;
-
-    private bool _ttsEnabled = true;
-    private string _ttsVoice = "hu-HU-TamasNeural";
-    private double _ttsVolume = 0.90;
-    private double _ttsRate = 1.0;
-    private int _ttsPitchHz = 0;
     private bool _useFollowerAvatar = true;
     private string _customFollowIconUrl = "";
     private string _customAlertSoundUrl = "";
@@ -62,7 +48,7 @@ public sealed partial class LiveEngine : IDisposable
     public string ApiKey { get; set; } = "";
     public string TikTokSessionId { get; set; } = "";
     public string TikTokTargetIdc { get; set; } = "";
-    public bool HasActiveSession => !string.IsNullOrEmpty(_lastRoomId);
+    public bool HasActiveSession => _bridgeClient.HasActiveSession;
     public event Action<List<KeyValuePair<string, long>>, List<KeyValuePair<string, long>>, long>? LeaderboardsUpdated;
 
     public bool HasConnectedOverlayClients
@@ -92,10 +78,35 @@ public sealed partial class LiveEngine : IDisposable
                        ?? Path.Combine(AppContext.BaseDirectory, "Overlay");
         Directory.CreateDirectory(_overlayRoot);
 
-        (_bridgeScriptPath, _bridgeWorkingDir) = ResolveBridgeScript();
-        _nodeExePath = ResolveNodeExecutable();
+        var (bridgeScriptPath, bridgeWorkingDir) = ResolveBridgeScript();
+        string nodeExePath = ResolveNodeExecutable();
 
-        _ttsWorkerTask = Task.Run(() => TtsWorkerLoopAsync(_lifecycleCts.Token));
+        _bridgeClient = new TikTokBridgeClient(nodeExePath, bridgeScriptPath, bridgeWorkingDir, _log);
+        _bridgeClient.SessionRoomChanged += ResetSessionStats;
+        _bridgeClient.ChatReceived += (user, text, userId) => EnqueueChatMessage(user, text, userId, isTest: false);
+        _bridgeClient.FollowReceived += (user, avatarUrl) => RegisterFollow(user, avatarUrl, isTest: false);
+        _bridgeClient.LikeReceived += (user, count, totalLikes, userId, silent) =>
+            RegisterLike(user, count, totalLikes, userId, silent);
+        _bridgeClient.GiftReceived += (user, giftName, count, coins, giftImageUrl, userId, giftId, silent) =>
+        {
+            if (AssetCatalog.TryGetGiftById(giftId, out var known))
+            {
+                bool preferHu = AppLocalization.CurrentLanguage.Equals("hu", StringComparison.OrdinalIgnoreCase);
+                if (string.IsNullOrWhiteSpace(giftName) || giftName.StartsWith("Gift #", StringComparison.Ordinal))
+                    giftName = preferHu || string.IsNullOrWhiteSpace(known.EnName) ? known.Name : known.EnName;
+                if (coins <= 1 && known.Coins > 1)
+                    coins = known.Coins;
+            }
+
+            RegisterGift(user, giftName, count, coins, giftImageUrl, userId, isTest: false, silent: silent);
+        };
+
+        _ttsService = new TtsService(
+            _appDataDir,
+            _log,
+            () => _bridgeClient.LastOnlineAtUtc,
+            () => HasConnectedOverlayClients,
+            BroadcastJson);
     }
 
     public static string? FindProjectRoot(string startDir)
@@ -198,16 +209,7 @@ public sealed partial class LiveEngine : IDisposable
     }
 
     public void UpdateTtsSettings(bool enabled, string voice, double volume, double? rate = null, int? pitchHz = null)
-    {
-        _ttsEnabled = enabled;
-        if (!string.IsNullOrWhiteSpace(voice))
-            _ttsVoice = voice.Trim();
-        _ttsVolume = Math.Clamp(volume, 0.0, 1.0);
-        if (rate.HasValue)
-            _ttsRate = Math.Clamp(rate.Value, 0.5, 2.0);
-        if (pitchHz.HasValue)
-            _ttsPitchHz = Math.Clamp(pitchHz.Value, -20, 20);
-    }
+        => _ttsService.UpdateSettings(enabled, voice, volume, rate, pitchHz);
 
     public void SetUseFollowerAvatar(bool enabled)
     {
@@ -215,12 +217,12 @@ public sealed partial class LiveEngine : IDisposable
     }
 
     public void UpdateOverlayState(
-    string layoutJson,
-    bool useFollowerAvatar,
-    string customFollowIconUrl,
-    string customAlertSoundUrl,
-    string customFollowSoundUrl = "",
-    string customLikeSoundUrl = "")
+        string layoutJson,
+        bool useFollowerAvatar,
+        string customFollowIconUrl,
+        string customAlertSoundUrl,
+        string customFollowSoundUrl = "",
+        string customLikeSoundUrl = "")
     {
         _overlayLayoutJson = layoutJson ?? "{}";
         _useFollowerAvatar = useFollowerAvatar;
@@ -273,14 +275,11 @@ public sealed partial class LiveEngine : IDisposable
 
         try
         {
-            _bridgeProcessCts?.Cancel();
-            _bridgeProcessCts?.Dispose();
+            _bridgeClient.Dispose();
         }
         catch
         {
         }
-
-        StopBridgeProcess();
 
         try
         {
@@ -295,11 +294,7 @@ public sealed partial class LiveEngine : IDisposable
 
         try
         {
-            _lifecycleCts.Cancel();
-            _ttsSignal.Release();
-            _ttsWorkerTask.Wait(TimeSpan.FromSeconds(1));
-            _lifecycleCts.Dispose();
-            _ttsSignal.Dispose();
+            _ttsService.Dispose();
         }
         catch
         {

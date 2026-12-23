@@ -1,0 +1,14 @@
+{
+  "id": "frame",
+  "name": "Egyéni Keret",
+  "version": "1.0.0",
+  "entryHtml": "view.html",
+  "entryCss": "style.css",
+  "entryJs": "script.js",
+  "defaultLayout": {
+    "x": 0,
+    "y": 0,
+    "visible": false
+  },
+  "settingsSchema": []
+}

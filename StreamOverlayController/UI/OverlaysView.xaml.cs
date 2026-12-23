@@ -73,7 +73,7 @@ public partial class OverlaysView : WpfUserControl
 
     public string FollowAlertTemplate
     {
-        get => DrawerFollowAlertTemplateTextBox?.Text ?? "{username} mostantól a közösség tagja!";
+        get => DrawerFollowAlertTemplateTextBox?.Text ?? AppLocalization.Get("default_tpl_follow");
         set
         {
             if (DrawerFollowAlertTemplateTextBox is not null)
@@ -83,7 +83,7 @@ public partial class OverlaysView : WpfUserControl
 
     public string LikeAlertTemplate
     {
-        get => DrawerLikeAlertTemplateTextBox?.Text ?? "{totallikecount} lájk mérföldkő elérve!";
+        get => DrawerLikeAlertTemplateTextBox?.Text ?? AppLocalization.Get("default_tpl_like");
         set
         {
             if (DrawerLikeAlertTemplateTextBox is not null)
@@ -422,6 +422,8 @@ public partial class OverlaysView : WpfUserControl
         if (TtsTestInputLabel is not null) TtsTestInputLabel.Text = AppLocalization.Get("tts_test_label");
         if (DrawerTtsTestTextBox is not null) DrawerTtsTestTextBox.Text = AppLocalization.Get("test_tts_message");
         if (SendTestChatBtn is not null) SendTestChatBtn.Content = AppLocalization.Get("tts_test_btn");
+        if (TtsEnabledCheckBox is not null) TtsEnabledCheckBox.Content = AppLocalization.Get("tts_enabled_label");
+        if (TtsVolumeLabel is not null) TtsVolumeLabel.Text = AppLocalization.Get("tts_volume_label");
 
         if (AudioUploadTitleText is not null) AudioUploadTitleText.Text = AppLocalization.Get("audio_upload_title");
         if (AudioUploadDescText is not null) AudioUploadDescText.Text = AppLocalization.Get("audio_upload_desc");
@@ -442,6 +444,15 @@ public partial class OverlaysView : WpfUserControl
             return true;
 
         string trimmed = current.Trim();
+
+        if (key == "default_tpl_like" &&
+            (trimmed.Equals("{totallikecount} lájk mérföldkő elérve!", StringComparison.OrdinalIgnoreCase) ||
+             trimmed.Equals("{totallikecount} likes milestone reached!", StringComparison.OrdinalIgnoreCase) ||
+             trimmed.Equals("{totallikecount} Likes-Meilenstein erreicht!", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
         return trimmed.Equals(AppLocalization.GetForLang("hu", key), StringComparison.OrdinalIgnoreCase)
             || trimmed.Equals(AppLocalization.GetForLang("en", key), StringComparison.OrdinalIgnoreCase)
             || trimmed.Equals(AppLocalization.GetForLang("de", key), StringComparison.OrdinalIgnoreCase);
@@ -573,7 +584,7 @@ public partial class OverlaysView : WpfUserControl
     {
         _activeDrawerModule = key.ToLowerInvariant();
 
-        OverlayDrawerColumn.Width = new GridLength(360);
+        OverlayDrawerColumn.Width = new GridLength(380);
         OverlayCustomizerDrawer.Visibility = Visibility.Visible;
 
         DrawerTitleText.Text = _activeDrawerModule switch
@@ -840,7 +851,7 @@ public partial class OverlaysView : WpfUserControl
         if (_engine is null || sender is not FrameworkElement fe || fe.Tag is not string module)
             return;
 
-        string url = $"{_engine.LocalOverlayUrl.TrimEnd('/')}/alert-overlay.html?module={module}";
+        string url = $"{_engine.LocalOverlayUrl.TrimEnd('/')}/core/overlay-host.html?module={module}";
         try
         {
             WpfClipboard.SetText(url);
@@ -1011,9 +1022,18 @@ public partial class OverlaysView : WpfUserControl
             bool isCoins = _activeDrawerModule == "coins";
             ApplyCardThemeToBorder(DrawerLeaderboardPreviewBox, box.CardTheme);
 
-            string fallbackTitle = isCoins ? "Ajándékozók" : "Kedvelők";
+            string fallbackTitle = isCoins
+                ? AppLocalization.Get("default_header_coins")
+                : AppLocalization.Get("default_header_likes");
             DrawerPreviewHeader.Text = string.IsNullOrWhiteSpace(box.HeaderText) ? fallbackTitle : box.HeaderText;
             DrawerPreviewHeader.Foreground = headerBrush;
+
+            string pPrefix = isCoins
+                ? AppLocalization.Get("test_gifter_name")
+                : AppLocalization.Get("test_liker_name");
+            DrawerPreviewUser1.Text = $"{pPrefix}1";
+            DrawerPreviewUser2.Text = $"{pPrefix}2";
+            DrawerPreviewUser3.Text = $"{pPrefix}3";
 
             DrawerPreviewUser1.Foreground = userBrush;
             DrawerPreviewUser2.Foreground = userBrush;
@@ -1065,7 +1085,7 @@ public partial class OverlaysView : WpfUserControl
                 g.Name.Equals("Rose", StringComparison.OrdinalIgnoreCase))
             ?? _giftCatalog.FirstOrDefault();
 
-        string giftName = sampleGift?.Name ?? "Rózsa";
+        string giftName = sampleGift?.Name ?? AppLocalization.Get("default_gift_name");
         string mode = _activeAlertPreviewMode;
         string templateText;
         string activeName;
@@ -1403,9 +1423,9 @@ public partial class OverlaysView : WpfUserControl
         if (AudioPickerModalTitle is not null)
             AudioPickerModalTitle.Text = _activeAudioSlot switch
             {
-                "follow" => "Követés alert hang kiválasztása",
-                "like" => "Lájk mérföldkő alert hang kiválasztása",
-                _ => "Ajándék alert hang kiválasztása"
+                "follow" => AppLocalization.Get("audio_modal_follow"),
+                "like" => AppLocalization.Get("audio_modal_like"),
+                _ => AppLocalization.Get("audio_modal_gift")
             };
 
         if (AudioPickerModalOverlay is not null)
@@ -1620,5 +1640,18 @@ public partial class OverlaysView : WpfUserControl
                 border.BorderThickness = new Thickness(0);
                 break;
         }
+    }
+    internal static string FormatSoundDisplayName(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return AppLocalization.Get("sound_default");
+
+        string name = Path.GetFileName(url.Trim('/'));
+        name = Uri.UnescapeDataString(name);
+        if (name.StartsWith("mi_", StringComparison.OrdinalIgnoreCase))
+            name = name[3..];
+
+        name = Path.GetFileNameWithoutExtension(name).Replace('_', ' ').Trim();
+        return string.IsNullOrWhiteSpace(name) ? AppLocalization.Get("sound_default") : name;
     }
 }

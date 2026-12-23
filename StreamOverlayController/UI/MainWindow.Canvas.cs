@@ -18,7 +18,7 @@ public partial class MainWindow
     private bool _canvasTestActive;
     private bool _isCanvasLiveMode;
     private string _canvasTestAlertMode = "gift"; // "gift" | "follow" | "like"
-    private string _canvasTestAlertUser = "TesztNéző";
+    private string _canvasTestAlertUser = "TesztAjándékozó1";
     private string _canvasTestGiftName = "Rózsa";
     private int _canvasTestGiftStreak;
     private BitmapImage? _canvasTestGiftImage;
@@ -439,10 +439,16 @@ public partial class MainWindow
             if (DesignerCoinsUser1Text is not null) DesignerCoinsUser1Text.Foreground = userBrush;
             if (DesignerCoinsUser2Text is not null) DesignerCoinsUser2Text.Foreground = userBrush;
             if (DesignerCoinsUser3Text is not null) DesignerCoinsUser3Text.Foreground = userBrush;
+            if (DesignerCoinsRank4Text is not null) DesignerCoinsRank4Text.Foreground = userBrush;
+            if (DesignerCoinsRank5Text is not null) DesignerCoinsRank5Text.Foreground = userBrush;
+            if (DesignerCoinsUser4Text is not null) DesignerCoinsUser4Text.Foreground = userBrush;
+            if (DesignerCoinsUser5Text is not null) DesignerCoinsUser5Text.Foreground = userBrush;
 
             if (DesignerCoinsVal1Text is not null) DesignerCoinsVal1Text.Foreground = valBrush;
             if (DesignerCoinsVal2Text is not null) DesignerCoinsVal2Text.Foreground = valBrush;
             if (DesignerCoinsVal3Text is not null) DesignerCoinsVal3Text.Foreground = valBrush;
+            if (DesignerCoinsVal4Text is not null) DesignerCoinsVal4Text.Foreground = valBrush;
+            if (DesignerCoinsVal5Text is not null) DesignerCoinsVal5Text.Foreground = valBrush;
 
             UiHelpers.ApplyFontFamily(border, item.FontFamily);
         }
@@ -460,10 +466,16 @@ public partial class MainWindow
             if (DesignerLikesUser1Text is not null) DesignerLikesUser1Text.Foreground = userBrush;
             if (DesignerLikesUser2Text is not null) DesignerLikesUser2Text.Foreground = userBrush;
             if (DesignerLikesUser3Text is not null) DesignerLikesUser3Text.Foreground = userBrush;
+            if (DesignerLikesRank4Text is not null) DesignerLikesRank4Text.Foreground = userBrush;
+            if (DesignerLikesRank5Text is not null) DesignerLikesRank5Text.Foreground = userBrush;
+            if (DesignerLikesUser4Text is not null) DesignerLikesUser4Text.Foreground = userBrush;
+            if (DesignerLikesUser5Text is not null) DesignerLikesUser5Text.Foreground = userBrush;
 
             if (DesignerLikesVal1Text is not null) DesignerLikesVal1Text.Foreground = valBrush;
             if (DesignerLikesVal2Text is not null) DesignerLikesVal2Text.Foreground = valBrush;
             if (DesignerLikesVal3Text is not null) DesignerLikesVal3Text.Foreground = valBrush;
+            if (DesignerLikesVal4Text is not null) DesignerLikesVal4Text.Foreground = valBrush;
+            if (DesignerLikesVal5Text is not null) DesignerLikesVal5Text.Foreground = valBrush;
 
             UiHelpers.ApplyFontFamily(border, item.FontFamily);
         }
@@ -1275,7 +1287,8 @@ public partial class MainWindow
             ? _giftCatalog[Random.Shared.Next(_giftCatalog.Count)]
             : new GiftCatalogEntry { Name = "Rózsa", Coins = 1 };
 
-        string[] testNames = ["TesztNéző", "Bence", "Kitti"];
+        string gPrefix = AppLocalization.Get("test_gifter_name");
+        string[] testNames = [$"{gPrefix}1", $"{gPrefix}2", $"{gPrefix}3", $"{gPrefix}4", $"{gPrefix}5"];
         string viewer = _canvasTestGiftStreak > 0 && _canvasTestAlertMode == "gift"
             ? _canvasTestAlertUser
             : testNames[Random.Shared.Next(testNames.Length)];
@@ -1305,7 +1318,8 @@ public partial class MainWindow
             _canvasTestActive = true;
         }
 
-        string[] followers = ["ÚjKövető", "Dóra", "Máté"];
+        string fPrefix = AppLocalization.Get("test_follower_name");
+        string[] followers = [$"{fPrefix}1", $"{fPrefix}2", $"{fPrefix}3", $"{fPrefix}4", $"{fPrefix}5"];
         string follower = followers[Random.Shared.Next(followers.Length)];
 
         _canvasTestAlertMode = "follow";
@@ -1326,7 +1340,8 @@ public partial class MainWindow
             _engine.ResetSessionStats();
         }
 
-        string[] likers = ["TesztNéző", "Anna", "Péter"];
+        string lPrefix = AppLocalization.Get("test_liker_name");
+        string[] likers = [$"{lPrefix}1", $"{lPrefix}2", $"{lPrefix}3", $"{lPrefix}4", $"{lPrefix}5"];
         string liker = likers[Random.Shared.Next(likers.Length)];
 
         _canvasTestAlertMode = "like";
@@ -1360,7 +1375,16 @@ public partial class MainWindow
         }
         if (DesignerCustomFollowImage is not null) DesignerCustomFollowImage.Visibility = Visibility.Collapsed;
         if (DesignerFollowBadge is not null) DesignerFollowBadge.Visibility = Visibility.Collapsed;
-        if (DesignerAlertPrefixText is not null) DesignerAlertPrefixText.Text = "TesztNéző 1 db Rózsa ";
+        if (DesignerAlertPrefixText is not null)
+        {
+            string gName = $"{AppLocalization.Get("test_gifter_name")}1";
+            DesignerAlertPrefixText.Text = AppLocalization.CurrentLanguage switch
+            {
+                "en" => $"{gName} sent 1x Rose ",
+                "de" => $"{gName} hat 1x Rose ",
+                _ => $"{gName} 1 db Rózsa "
+            };
+        }
         if (DesignerGiftItemImage is not null)
         {
             var roseEntry = _giftCatalog.FirstOrDefault(g =>
@@ -1553,7 +1577,7 @@ public partial class MainWindow
         }
 
         if (DesignerAlertPrefixText is not null)
-            DesignerAlertPrefixText.Text = "Alert Box (Élő)";
+            DesignerAlertPrefixText.Text = "Alert Box";
 
         if (DesignerAlertSuffixText is not null)
         {
@@ -1563,15 +1587,19 @@ public partial class MainWindow
     }
 
     private void UpdateCanvasLeaderboards(
-        List<KeyValuePair<string, long>> topCoins,
-        List<KeyValuePair<string, long>> topLikes)
+    List<KeyValuePair<string, long>> topCoins,
+    List<KeyValuePair<string, long>> topLikes)
     {
         UpdateLeaderboardRow(DesignerCoinsRow1, DesignerCoinsUser1Text, DesignerCoinsVal1Text, topCoins.ElementAtOrDefault(0), topCoins.Count >= 1);
         UpdateLeaderboardRow(DesignerCoinsRow2, DesignerCoinsUser2Text, DesignerCoinsVal2Text, topCoins.ElementAtOrDefault(1), topCoins.Count >= 2);
         UpdateLeaderboardRow(DesignerCoinsRow3, DesignerCoinsUser3Text, DesignerCoinsVal3Text, topCoins.ElementAtOrDefault(2), topCoins.Count >= 3);
+        UpdateLeaderboardRow(DesignerCoinsRow4, DesignerCoinsUser4Text, DesignerCoinsVal4Text, topCoins.ElementAtOrDefault(3), topCoins.Count >= 4);
+        UpdateLeaderboardRow(DesignerCoinsRow5, DesignerCoinsUser5Text, DesignerCoinsVal5Text, topCoins.ElementAtOrDefault(4), topCoins.Count >= 5);
 
         UpdateLeaderboardRow(DesignerLikesRow1, DesignerLikesUser1Text, DesignerLikesVal1Text, topLikes.ElementAtOrDefault(0), topLikes.Count >= 1);
         UpdateLeaderboardRow(DesignerLikesRow2, DesignerLikesUser2Text, DesignerLikesVal2Text, topLikes.ElementAtOrDefault(1), topLikes.Count >= 2);
         UpdateLeaderboardRow(DesignerLikesRow3, DesignerLikesUser3Text, DesignerLikesVal3Text, topLikes.ElementAtOrDefault(2), topLikes.Count >= 3);
+        UpdateLeaderboardRow(DesignerLikesRow4, DesignerLikesUser4Text, DesignerLikesVal4Text, topLikes.ElementAtOrDefault(3), topLikes.Count >= 4);
+        UpdateLeaderboardRow(DesignerLikesRow5, DesignerLikesUser5Text, DesignerLikesVal5Text, topLikes.ElementAtOrDefault(4), topLikes.Count >= 5);
     }
 }

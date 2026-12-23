@@ -2,35 +2,6 @@
 
 public sealed partial class LiveEngine
 {
-    private static readonly JsonSerializerOptions BridgeJsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-
-    private string _lastRoomId = "";
-    private DateTime _lastOnlineAtUtc = DateTime.MinValue;
-    private string _lastBridgeErrorMsg = "";
-    private DateTime _lastBridgeErrorAtUtc = DateTime.MinValue;
-
-    private sealed class BridgeEventPayload
-    {
-        public string Type { get; set; } = "";
-        public string State { get; set; } = "";
-        public string Message { get; set; } = "";
-        public string User { get; set; } = "";
-        public string Text { get; set; } = "";
-        public string GiftName { get; set; } = "";
-        public string GiftImageUrl { get; set; } = "";
-        public string AvatarUrl { get; set; } = "";
-        public int Count { get; set; } = 1;
-        public int Coins { get; set; } = 1;
-        public long TotalLikes { get; set; }
-        public string UserId { get; set; } = "";
-        public long GiftId { get; set; }
-        public string RoomId { get; set; } = "";
-        public bool Silent { get; set; }
-    }
-
     public void StartOverlayServer(int port = 8787)
     {
         if (_httpListener is { IsListening: true })
@@ -122,9 +93,21 @@ public sealed partial class LiveEngine
             }
 
             string rawPath = Uri.UnescapeDataString(ctx.Request.Url?.AbsolutePath ?? "/");
+            if (rawPath.Equals("/api/modules", StringComparison.OrdinalIgnoreCase))
+            {
+                byte[] modulesJson = await BuildModulesJsonAsync(ct);
+                ctx.Response.StatusCode = 200;
+                ctx.Response.ContentType = "application/json; charset=utf-8";
+                ctx.Response.Headers.Add("Cache-Control", "no-store");
+                ctx.Response.Headers.Add("X-Content-Type-Options", "nosniff");
+                ctx.Response.ContentLength64 = modulesJson.Length;
+                await ctx.Response.OutputStream.WriteAsync(modulesJson, ct);
+                ctx.Response.Close();
+                return;
+            }
             if (rawPath == "/" || string.IsNullOrWhiteSpace(rawPath))
             {
-                rawPath = "/alert-overlay.html";
+                rawPath = "/core/overlay-host.html";
             }
 
             string relPath = rawPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
@@ -227,6 +210,34 @@ public sealed partial class LiveEngine
         ".ogg" => "audio/ogg",
         _ => "application/octet-stream"
     };
+    private async Task<byte[]> BuildModulesJsonAsync(CancellationToken ct)
+    {
+        string modulesDir = Path.Combine(_overlayRoot, "modules");
+        if (!Directory.Exists(modulesDir))
+            return "[]"u8.ToArray();
+
+        var modules = new List<JsonElement>();
+
+        foreach (string dir in Directory.EnumerateDirectories(modulesDir))
+        {
+            string manifestPath = Path.Combine(dir, "module.json");
+            if (!File.Exists(manifestPath))
+                continue;
+
+            try
+            {
+                string json = await File.ReadAllTextAsync(manifestPath, Encoding.UTF8, ct);
+                using var doc = JsonDocument.Parse(json);
+                modules.Add(doc.RootElement.Clone());
+            }
+            catch
+            {
+                // Hibás vagy félkész module.json esetén csak kihagyjuk, ne akadjon meg a többi
+            }
+        }
+
+        return JsonSerializer.SerializeToUtf8Bytes(modules);
+    }
 
     private async Task HandleWebSocketClientAsync(WebSocket socket, CancellationToken ct)
     {
@@ -314,286 +325,9 @@ public sealed partial class LiveEngine
             c.Outbox.Writer.TryWrite(bytes);
     }
 
-    public async Task RunBridgeAsync(
+    public Task RunBridgeAsync(
         string channel,
         Action<string, string> onStatusChanged,
         CancellationToken cancellationToken)
-    {
-        string cleanChannel = (channel ?? "").Trim().TrimStart('@');
-        if (string.IsNullOrWhiteSpace(cleanChannel))
-        {
-            onStatusChanged("offline", AppLocalization.Get("status_missing_channel"));
-            return;
-        }
-
-        if (!File.Exists(_bridgeScriptPath))
-        {
-            _log(AppLocalization.Format("log_bridge_missing_js", _bridgeScriptPath));
-            onStatusChanged("offline", AppLocalization.Get("status_missing_js"));
-            return;
-        }
-
-        if (!IsNodeAvailable())
-        {
-            _log(AppLocalization.Get("log_bridge_missing_node"));
-            onStatusChanged("offline", AppLocalization.Get("status_missing_node"));
-            return;
-        }
-
-        if (!HasBridgeDependencies())
-        {
-            _log(AppLocalization.Get("log_bridge_missing_deps"));
-            onStatusChanged("offline", AppLocalization.Get("status_missing_deps"));
-            return;
-        }
-
-        string apiKey = (ApiKey ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(apiKey))
-        {
-            _log(AppLocalization.Get("log_bridge_missing_key"));
-            onStatusChanged("offline", AppLocalization.Get("status_missing_key"));
-            return;
-        }
-
-        StopBridgeProcess();
-
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        _bridgeProcessCts = linkedCts;
-
-        var psi = new ProcessStartInfo
-        {
-            FileName = _nodeExePath,
-            WorkingDirectory = _bridgeWorkingDir,
-            UseShellExecute = false,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8
-        };
-        psi.ArgumentList.Add(_bridgeScriptPath);
-        psi.ArgumentList.Add(cleanChannel);
-        psi.Environment["EULERSTREAM_API_KEY"] = apiKey;
-        psi.Environment["APP_LANG"] = AppLocalization.CurrentLanguage;
-
-        var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-        lock (_stateLock)
-        {
-            _bridgeProcess = process;
-        }
-
-        try
-        {
-            if (!process.Start())
-            {
-                _log(AppLocalization.Get("log_bridge_start_fail"));
-                onStatusChanged("offline", AppLocalization.Get("status_node_error"));
-                return;
-            }
-
-            onStatusChanged("waiting", AppLocalization.Format("status_watching_channel", cleanChannel));
-
-            var errTask = Task.Run(async () =>
-            {
-                try
-                {
-                    while (!process.HasExited && !linkedCts.Token.IsCancellationRequested)
-                    {
-                        string? errLine = await process.StandardError.ReadLineAsync(linkedCts.Token);
-                        if (errLine is null) break;
-
-                        string trimmed = errLine.Trim();
-                        if (string.IsNullOrWhiteSpace(trimmed))
-                            continue;
-
-                        bool debugEnabled = string.Equals(
-                            Environment.GetEnvironmentVariable("BRIDGE_DEBUG"),
-                            "1",
-                            StringComparison.OrdinalIgnoreCase);
-
-                        if (!debugEnabled && trimmed.StartsWith("[debug:web]", StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        _log($"[Bridge stderr] {trimmed}");
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                }
-                catch
-                {
-                }
-            }, linkedCts.Token);
-
-            while (!linkedCts.Token.IsCancellationRequested)
-            {
-                string? line = await process.StandardOutput.ReadLineAsync(linkedCts.Token);
-                if (line is null)
-                    break;
-
-                if (string.IsNullOrWhiteSpace(line))
-                    continue;
-
-                HandleBridgeStdoutLine(line.Trim(), onStatusChanged);
-            }
-
-            await Task.WhenAny(errTask, Task.Delay(300, CancellationToken.None));
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        finally
-        {
-            StopBridgeProcess();
-            onStatusChanged("offline", AppLocalization.Get("status_connection_closed"));
-        }
-    }
-
-    private void HandleBridgeStdoutLine(string line, Action<string, string> onStatusChanged)
-    {
-        try
-        {
-            var payload = JsonSerializer.Deserialize<BridgeEventPayload>(line, BridgeJsonOptions);
-            if (payload is null || string.IsNullOrWhiteSpace(payload.Type))
-                return;
-
-            switch (payload.Type.Trim().ToLowerInvariant())
-            {
-                case "status":
-                    string st = (payload.State ?? "offline").Trim().ToLowerInvariant();
-                    if (!string.IsNullOrWhiteSpace(payload.Message))
-                    {
-                        _log($"[Bridge] {payload.Message}");
-                    }
-                    if (st is "online" or "live")
-                    {
-                        _lastBridgeErrorMsg = "";
-                        _lastOnlineAtUtc = DateTime.UtcNow;
-                        if (!string.IsNullOrEmpty(payload.RoomId) && payload.RoomId != _lastRoomId)
-                        {
-                            _lastRoomId = payload.RoomId;
-                            ResetSessionStats();
-                        }
-                    }
-                    onStatusChanged(st, payload.Message ?? "");
-                    break;
-
-                case "chat":
-                    EnqueueChatMessage(payload.User, payload.Text, payload.UserId, isTest: false);
-                    break;
-
-                case "gift":
-                    {
-                        string giftName = payload.GiftName;
-                        int coins = payload.Coins;
-
-                        if (AssetCatalog.TryGetGiftById(payload.GiftId, out var known))
-                        {
-                            bool preferHu = AppLocalization.CurrentLanguage.Equals("hu", StringComparison.OrdinalIgnoreCase);
-                            if (string.IsNullOrWhiteSpace(giftName) || giftName.StartsWith("Gift #", StringComparison.Ordinal))
-                                giftName = preferHu || string.IsNullOrWhiteSpace(known.EnName) ? known.Name : known.EnName;
-                            if (coins <= 1 && known.Coins > 1)
-                                coins = known.Coins;
-                        }
-
-                        RegisterGift(payload.User, giftName, payload.Count, coins, payload.GiftImageUrl, payload.UserId, isTest: false, silent: payload.Silent);
-                        break;
-                    }
-
-                case "follow":
-                    RegisterFollow(payload.User, payload.AvatarUrl, isTest: false);
-                    break;
-
-                case "like":
-                    RegisterLike(payload.User, payload.Count, payload.TotalLikes, payload.UserId, silent: payload.Silent);
-                    break;
-
-                case "error":
-                    if (!string.IsNullOrWhiteSpace(payload.Message))
-                    {
-                        string msg = payload.Message.Trim();
-                        DateTime now = DateTime.UtcNow;
-                        bool isDuplicateRecent =
-                            string.Equals(msg, _lastBridgeErrorMsg, StringComparison.Ordinal) &&
-                            (now - _lastBridgeErrorAtUtc) < TimeSpan.FromSeconds(15);
-
-                        if (!isDuplicateRecent)
-                        {
-                            _lastBridgeErrorMsg = msg;
-                            _lastBridgeErrorAtUtc = now;
-                            _log(AppLocalization.Format("log_bridge_error_prefix", msg));
-                        }
-                    }
-                    break;
-            }
-        }
-        catch
-        {
-            _log($"[Bridge] {line}");
-        }
-    }
-
-    private bool IsNodeAvailable()
-    {
-        if (!_nodeExePath.Equals("node", StringComparison.OrdinalIgnoreCase))
-            return File.Exists(_nodeExePath);
-
-        try
-        {
-            using var p = Process.Start(new ProcessStartInfo
-            {
-                FileName = "node",
-                Arguments = "--version",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true
-            });
-            return p is not null && p.WaitForExit(3000) && p.ExitCode == 0;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private bool HasBridgeDependencies()
-    {
-        var dir = new DirectoryInfo(Path.GetDirectoryName(_bridgeScriptPath) ?? _bridgeWorkingDir);
-        for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
-        {
-            if (Directory.Exists(Path.Combine(dir.FullName, "node_modules", "tiktok-live-connector")))
-                return true;
-        }
-        return false;
-    }
-
-    private void StopBridgeProcess()
-    {
-        Process? proc;
-        lock (_stateLock)
-        {
-            proc = _bridgeProcess;
-            _bridgeProcess = null;
-        }
-
-        if (proc is null)
-            return;
-
-        try
-        {
-            if (!proc.HasExited)
-            {
-                proc.Kill(entireProcessTree: true);
-                proc.WaitForExit(1500);
-            }
-        }
-        catch
-        {
-        }
-        finally
-        {
-            try { proc.Dispose(); } catch { }
-        }
-    }
+        => _bridgeClient.RunAsync(channel, ApiKey, onStatusChanged, cancellationToken);
 }

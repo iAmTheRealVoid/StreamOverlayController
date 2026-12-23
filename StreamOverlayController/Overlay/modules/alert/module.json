@@ -1,0 +1,14 @@
+{
+  "id": "alert",
+  "name": "Értesítések (Alert + TTS)",
+  "version": "1.0.0",
+  "entryHtml": "view.html",
+  "entryCss": "style.css",
+  "entryJs": "script.js",
+  "defaultLayout": {
+    "x": 180,
+    "y": 240,
+    "visible": true
+  },
+  "settingsSchema": []
+}

@@ -1,0 +1,11 @@
+.module-root[data-module="frame"] {
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.module-root[data-module="frame"] #custom-frame-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
