@@ -126,6 +126,14 @@ StreamOverlayController/
 
 ---
 
+## Kódaláírási irányelvek (Code Signing Policy)
+
+* Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+* **Készítők és jóváhagyók:** A kiadásokat kizárólag a projekt karbantartója (`iAmTheRealVoid`) hagyja jóvá és készíti elő.
+* **Build folyamat:** Az aláírt binárisok és telepítők automatikusan, nyilvános **GitHub Actions** munkafolyamatban készülnek közvetlenül ebből a repóból.
+
+---
+
 ## Hozzájárulás és támogatás
 
 A **Stream Overlay Controller** teljesen ingyenes és nyílt forráskódú projekt, amelyet szabadidőmben fejlesztek. Ha hasznosnak találod az adásaidhoz, az alábbi módokon segítheted a további fejlesztést:
