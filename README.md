@@ -122,15 +122,6 @@ StreamOverlayController/
     ├── Overlay/            # core/overlay-host.* és modules/{alert,coins,frame,likes}
     ├── Styles/             # OverlayTheme.xaml
     └── Assets/             # gifts.json, gift-box.json, ikonok és hangok
-```
-
----
-
-## Kódaláírási irányelvek (Code Signing Policy)
-
-* Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-* **Készítők és jóváhagyók:** A kiadásokat kizárólag a projekt karbantartója (`iAmTheRealVoid`) hagyja jóvá és készíti elő.
-* **Build folyamat:** Az aláírt binárisok és telepítők automatikusan, nyilvános **GitHub Actions** munkafolyamatban készülnek közvetlenül ebből a repóból.
 
 ---
 
