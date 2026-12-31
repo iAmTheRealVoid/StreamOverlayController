@@ -28,6 +28,7 @@ project_index.txt
 logs/
 settings.json
 layout.json
+game-actions.json
 WebView2_TikTokLogin/
 *.WebView2/
 tts_*.mp3

@@ -1,6 +1,4 @@
-﻿using NAudio.Wave;
-
-namespace StreamOverlayController.Audio;
+﻿namespace StreamOverlayController.Audio;
 
 internal static class LocalSoundPlayer
 {

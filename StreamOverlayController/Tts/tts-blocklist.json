@@ -1,0 +1,33 @@
+{
+  "userCooldownSeconds": 5,
+  "duplicateWindowSeconds": 15,
+  "autoMuteViolations": 3,
+  "autoMuteWindowSeconds": 120,
+  "autoMuteDurationSeconds": 300,
+  "blockedWords": [
+    "allah akbar",
+    "kill yourself",
+    "nigger",
+    "neger",
+    "nigga",
+    "buzi",
+    "nyomorek",
+    "nxomorek",
+    "fityma",
+    "hitler",
+    "fasz",
+    "geci",
+    "kurva",
+    "bazdmeg",
+    "kocsog",
+    "cigany",
+    "zsido",
+    "retard"
+  ],
+  "blockedExactWords": [
+    "naci",
+    "kys"
+  ],
+  "mutedUsers": []
+}
+

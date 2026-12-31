@@ -178,6 +178,21 @@
     }
 
     connectWebSocket();
+
+    if (typeof ResizeObserver === "function") {
+      let lastW = window.innerWidth;
+      let lastH = window.innerHeight;
+      const ro = new ResizeObserver(() => {
+        if (window.innerWidth !== lastW || window.innerHeight !== lastH) {
+          lastW = window.innerWidth;
+          lastH = window.innerHeight;
+          window.dispatchEvent(new Event("resize"));
+        }
+      });
+      ro.observe(document.documentElement);
+    }
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 400);
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 1500);
   }
 
   boot();

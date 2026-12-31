@@ -1,4 +1,3 @@
-const https = require('https');
 const connector = require('tiktok-live-connector');
 
 const TikTokClient = connector.TikTokLiveConnection || connector.WebcastPushConnection;
@@ -13,8 +12,83 @@ const WebcastEvent = connector.WebcastEvent || {
 };
 const ControlEvent = connector.ControlEvent || {
     DISCONNECTED: 'disconnected',
-    ERROR: 'error'
+    ERROR: 'error',
+    DECODED_DATA: 'decodedData'
 };
+
+// Rendszer-/moderációs/ellenőrzési események, amelyeket külön logfájlba mentünk (UI nélkül)
+const SYSTEM_EVENT_KEYS = [
+    'ACCESS_CONTROL',
+    'ACCESS_RECALL',
+    'IN_ROOM_BANNER',
+    'CONTROL_MESSAGE',
+    'SYSTEM',
+    'ROOM_VERIFY',
+    'NOTICE',
+    'PERCEPTION',
+    'TOAST',
+    'MSG_DETECT',
+    'BOTTOM_MESSAGE',
+    'UNAUTHORIZED_MEMBER',
+    'ROOM_MESSAGE',
+    'ROOM_NOTIFY',
+    'PARTNERSHIP_PUNISH',
+    'GUIDE',
+    'CAPSULE'
+];
+
+const IGNORED_DECODED_METHODS = new Set([
+    'WebcastChatMessage',
+    'WebcastLikeMessage',
+    'WebcastGiftMessage',
+    'WebcastMemberMessage',
+    'WebcastRoomUserSeqMessage',
+    'WebcastSocialMessage',
+    'WebcastGameServerFeatureMessage',
+    'WebcastLinkMicBattle',
+    'WebcastLinkMicArmies',
+    'WebcastLinkMicMethod',
+    'WebcastLinkMicFanTicketMethod',
+    'WebcastLinkMicBattleItemCard',
+    'WebcastLinkMicBattleTask',
+    'WebcastLinkMicBattlePunishFinish',
+    'WebcastLinkLayerMessage',
+    'WebcastHourlyRankMessage',
+    'WebcastRankUpdateMessage',
+    'WebcastRankTextMessage',
+    'WebcastEmoteChatMessage',
+    'WebcastOecLiveShoppingMessage',
+    'WebcastCaptionMessage',
+    'WebcastBarrageMessage',
+    'WebcastGoalUpdateMessage',
+    'WebcastImDeleteMessage',
+    'WebcastRoomPinMessage',
+    'WebcastEnvelopeMessage',
+    'WebcastPollMessage'
+]);
+
+function safeJson(data, maxLen = 1500) {
+    try {
+        const s = JSON.stringify(data, (_, v) => {
+            if (typeof v === 'bigint') return v.toString();
+            if (v instanceof Uint8Array || Buffer.isBuffer(v)) return `<bytes:${v.length}>`;
+            return v;
+        });
+        return s && s.length > maxLen ? s.slice(0, maxLen) + '...<truncated>' : (s || '');
+    } catch (e) {
+        return String(e?.message || e);
+    }
+}
+
+function emitSystemEvent(eventName, data) {
+    try {
+        emit({
+            type: 'sys_event',
+            eventName: String(eventName || 'unknown'),
+            dataJson: safeJson(data)
+        });
+    } catch {}
+}
 
 const rawChannel = (process.argv[2] || '').trim().replace(/^@+/, '');
 const signApiKey = (process.env.EULERSTREAM_API_KEY || '').trim();
@@ -98,8 +172,7 @@ if (typeof TikTokClient !== 'function') {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const SLEEP_POLL_MS = 2000;       // Ennyinként nézi a weboldalt alvó módban
-const WEB_TIMEOUT_MS = 4500;      // Rövid timeout, hogy ne ragadjon be kérés
+const SLEEP_POLL_MS = 5000;       // Ennyinként ellenőrzi, hogy élő-e a csatorna (kíméli a kvótát)
 const ONLINE_SETTLE_MS = 700;    // Rövid védelem azonnali streamEnd ellen
 const GIFT_STREAK_IDLE_MS = 4000;
 const pendingStreaks = new Map();
@@ -118,56 +191,10 @@ function getBackoffMs(isSignIssue) {
     return Math.min(30000, 4000 * Math.pow(2, exp - 1));
 }
 
-function fetchHtml(url, redirects = 0) {
-    return new Promise((resolve, reject) => {
-        if (redirects > 4) return reject(new Error('too_many_redirects'));
-
-        const req = https.get(url, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                'Accept-Language': 'en-US,en;q=0.9'
-            }
-        }, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                const nextUrl = new URL(res.headers.location, url).toString();
-                res.resume();
-                return resolve(fetchHtml(nextUrl, redirects + 1));
-            }
-
-            let body = '';
-            res.setEncoding('utf8');
-            res.on('data', (chunk) => { body += chunk; });
-            res.on('end', () => resolve(body));
-        });
-
-        req.on('error', reject);
-        req.setTimeout(WEB_TIMEOUT_MS, () => {
-            req.destroy(new Error('fetch_timeout'));
-        });
-    });
-}
-
-async function checkLiveFromWeb(username) {
-    const html = await fetchHtml(`https://www.tiktok.com/@${encodeURIComponent(username)}/live?_t=${Date.now()}`);
-
-    // Szigorúan csak a liveRoomUserInfo / roomInfo blokkban nézzük a status értéket
-    const statusMatch =
-        html.match(/"liveRoomUserInfo"\s*:\s*\{[\s\S]*?"status"\s*:\s*(\d+)/) ||
-        html.match(/"roomInfo"\s*:\s*\{[\s\S]*?"status"\s*:\s*(\d+)/);
-
-    const status = statusMatch ? Number(statusMatch[1]) : null;
-    const roomMatch =
-        html.match(/"liveRoomUserInfo"\s*:\s*\{[\s\S]*?"roomId"\s*:\s*"(\d+)"/) ||
-        html.match(/"roomInfo"\s*:\s*\{[\s\S]*?"roomId"\s*:\s*"(\d+)"/);
-    const roomId = roomMatch && roomMatch[1] !== '0' ? roomMatch[1] : null;
-
-    dbg('web', { len: html.length, status, roomId });
-
-    if ((status === 1 || status === 2) && roomId) {
-    return roomId;
-    }
-    return null;
+async function checkIsLive(conn) {
+    const isLive = await conn.fetchIsLive();
+    dbg('probe', { isLive: Boolean(isLive) });
+    return Boolean(isLive);
 }
 
 function extractUser(data) {
@@ -299,6 +326,27 @@ function createClient(hooks) {
         }
     });
 
+    // Rendszerszintű / moderációs / ellenőrzési események csendes naplózása (UI nélkül)
+    const loggedEvents = new Set();
+    for (const key of SYSTEM_EVENT_KEYS) {
+        const ev = WebcastEvent[key];
+        if (!ev || loggedEvents.has(ev)) continue;
+        loggedEvents.add(ev);
+        conn.on(ev, (data) => {
+            emitSystemEvent(`webcast:${key}`, data);
+        });
+    }
+
+    if (ControlEvent.DECODED_DATA) {
+        conn.on(ControlEvent.DECODED_DATA, (method, decoded) => {
+            const name = String(method || '').trim();
+            if (!name || IGNORED_DECODED_METHODS.has(name)) return;
+            // A már név szerint naplózott fő ellenőrző üzenetek ne duplázódjanak teljesen értelmetlenül,
+            // de minden ismeretlen/ritka Webcast üzenet bekerüljön a fájlba.
+            emitSystemEvent(`decoded:${name}`, decoded);
+        });
+    }
+
     conn.markOnline = () => { confirmedOnline = true; };
     return conn;
 }
@@ -316,22 +364,34 @@ function createClient(hooks) {
                 activeConnection = null;
             }
 
-            // 1. Alvó ellenőrzés: amíg a weboldal nem mond status: 2-t, nem hívjuk a connect()-et
-            const webRoomId = await checkLiveFromWeb(rawChannel).catch((e) => {
-                dbg('web_err', String(e?.message || e));
-                return null;
+            // 1. Várakozó ellenőrzés a tiktok-live-connector beépített fetchIsLive() hívásával
+            // (HTML -> TikTok API Live végpont -> EulerStream fallback)
+            const probeConn = new TikTokClient(rawChannel, {
+                signApiKey,
+                fetchRoomInfoOnConnect: false,
+                enableExtendedGiftInfo: false,
+                processInitialData: false
+            });
+            const isLive = await checkIsLive(probeConn).catch((e) => {
+                const msg = String(e?.message || e);
+                dbg('probe_err', msg);
+                if (isSignError(msg)) {
+                    signFailures += 1;
+                    lastWasSignIssue = true;
+                }
+                return false;
             });
 
-            if (!webRoomId) {
+            if (!isLive) {
                 if (!lastWaitingEmitted) {
                     emitStatus('waiting', '');
                     lastWaitingEmitted = true;
                 }
-                await sleep(SLEEP_POLL_MS);
+                await sleep(getBackoffMs(lastWasSignIssue));
                 continue;
             }
 
-            // 2. Ha tényleg élő (status: 2), rácsatlakozunk a connectorral
+            // 2. Ha élő a csatorna, rácsatlakozunk a connectorral
             let earlyAbort = false;
             const conn = createClient({
                 onStreamEnd: () => { earlyAbort = true; },
@@ -341,7 +401,7 @@ function createClient(hooks) {
             activeConnection = conn;
 
             const state = await conn.connect();
-            const roomId = state?.roomId ? String(state.roomId) : webRoomId;
+            const roomId = state?.roomId ? String(state.roomId) : '';
 
             if (earlyAbort || !roomId || isShuttingDown) {
                 try { await conn.disconnect(); } catch {}

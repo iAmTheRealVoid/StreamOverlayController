@@ -4,13 +4,62 @@ public sealed partial class LiveEngine : IDisposable
 {
     private sealed class OverlayClient(WebSocket socket)
     {
+        private readonly object _lock = new();
+        private readonly Dictionary<string, byte[]> _coalesced = new(StringComparer.Ordinal);
+        private readonly Queue<byte[]> _events = new();
+        private readonly Channel<bool> _signal = Channel.CreateBounded<bool>(
+            new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
+        private bool _completed;
+
         public WebSocket Socket { get; } = socket;
-        public Channel<byte[]> Outbox { get; } = Channel.CreateBounded<byte[]>(
-            new BoundedChannelOptions(200)
+
+        public void Enqueue(byte[] payload, string? coalesceKey = null)
+        {
+            lock (_lock)
             {
-                FullMode = BoundedChannelFullMode.DropOldest,
-                SingleReader = true
-            });
+                if (_completed) return;
+                if (!string.IsNullOrEmpty(coalesceKey))
+                {
+                    _coalesced[coalesceKey] = payload;
+                }
+                else
+                {
+                    while (_events.Count >= 120) _events.Dequeue();
+                    _events.Enqueue(payload);
+                }
+            }
+            _signal.Writer.TryWrite(true);
+        }
+
+        public void Complete()
+        {
+            lock (_lock) _completed = true;
+            _signal.Writer.TryComplete();
+        }
+
+        public async ValueTask<List<byte[]>?> DrainAsync(CancellationToken ct)
+        {
+            while (true)
+            {
+                List<byte[]>? batch = null;
+                lock (_lock)
+                {
+                    if (_coalesced.Count > 0 || _events.Count > 0)
+                    {
+                        batch = new List<byte[]>(_coalesced.Count + _events.Count);
+                        foreach (var item in _coalesced.Values) batch.Add(item);
+                        _coalesced.Clear();
+                        while (_events.Count > 0) batch.Add(_events.Dequeue());
+                        return batch;
+                    }
+                    if (_completed) return null;
+                }
+
+                if (!await _signal.Reader.WaitToReadAsync(ct))
+                    return null;
+                while (_signal.Reader.TryRead(out _)) { }
+            }
+        }
     }
 
     private readonly List<OverlayClient> _clients = [];
@@ -19,6 +68,7 @@ public sealed partial class LiveEngine : IDisposable
     private readonly string _overlayRoot;
     private readonly TikTokBridgeClient _bridgeClient;
     private readonly TtsService _ttsService;
+    private readonly GameActionService _gameActions;
     private readonly object _stateLock = new();
     private readonly object _broadcastLock = new();
 
@@ -49,7 +99,12 @@ public sealed partial class LiveEngine : IDisposable
     public string TikTokSessionId { get; set; } = "";
     public string TikTokTargetIdc { get; set; } = "";
     public bool HasActiveSession => _bridgeClient.HasActiveSession;
+    internal GameActionService GameActions => _gameActions;
+    internal TtsService Tts => _ttsService;
     public event Action<List<KeyValuePair<string, long>>, List<KeyValuePair<string, long>>, long>? LeaderboardsUpdated;
+    public event Action<string, string>? BridgeSystemEventReceived; // eventName, dataJson (fájlba, UI nélkül)
+    public event Action<string, string>? AccessControlAlertDetected; // sourceLabel, rawData
+    public event Action<string>? TtsMessageFiltered; // szűrt TTS üzenet (fájlba, UI nélkül)
 
     public bool HasConnectedOverlayClients
     {
@@ -67,10 +122,7 @@ public sealed partial class LiveEngine : IDisposable
     {
         _log = log ?? (_ => { });
 
-        _appDataDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "StreamOverlayController");
-        Directory.CreateDirectory(_appDataDir);
+        _appDataDir = UiHelpers.GetAppDataDir();
 
         CleanupOldTtsFiles();
 
@@ -87,6 +139,15 @@ public sealed partial class LiveEngine : IDisposable
         _bridgeClient.FollowReceived += (user, avatarUrl) => RegisterFollow(user, avatarUrl, isTest: false);
         _bridgeClient.LikeReceived += (user, count, totalLikes, userId, silent) =>
             RegisterLike(user, count, totalLikes, userId, silent);
+        _bridgeClient.SystemEventReceived += (eventName, dataJson) =>
+        {
+            BridgeSystemEventReceived?.Invoke(eventName, dataJson);
+            if (eventName.Contains("ACCESS_CONTROL", StringComparison.OrdinalIgnoreCase) ||
+                eventName.Contains("WebcastAccessControlMessage", StringComparison.OrdinalIgnoreCase))
+            {
+                AccessControlAlertDetected?.Invoke($"Bridge ({eventName})", dataJson);
+            }
+        };
         _bridgeClient.GiftReceived += (user, giftName, count, coins, giftImageUrl, userId, giftId, silent) =>
         {
             if (AssetCatalog.TryGetGiftById(giftId, out var known))
@@ -106,7 +167,18 @@ public sealed partial class LiveEngine : IDisposable
             _log,
             () => _bridgeClient.LastOnlineAtUtc,
             () => HasConnectedOverlayClients,
-            BroadcastJson);
+            BroadcastJson,
+            msg => TtsMessageFiltered?.Invoke(msg));
+
+        _gameActions = new GameActionService(_appDataDir, _log);
+        _gameActions.ConfigChanged += () => BroadcastJson(_gameActions.BuildGameGuidePayload(), coalesceKey: "game_guide");
+        _gameActions.RuleTriggered += ruleId => BroadcastJson(new { type = "game_guide_trigger", ruleId });
+    }
+
+    public string GetGameGuideUrl(string theme = "glass")
+    {
+        string safeTheme = string.IsNullOrWhiteSpace(theme) ? "glass" : theme.Trim().ToLowerInvariant();
+        return $"{LocalOverlayUrl}game-guide.html?theme={Uri.EscapeDataString(safeTheme)}";
     }
 
     public static string? FindProjectRoot(string startDir)
@@ -246,7 +318,7 @@ public sealed partial class LiveEngine : IDisposable
         var segments = t.Replace('\\', '/')
             .Trim('/')
             .Split('/', StringSplitOptions.RemoveEmptyEntries)
-            .Select(Uri.EscapeDataString);
+            .Select(s => Uri.EscapeDataString(Uri.UnescapeDataString(s)));
 
         return "/" + string.Join('/', segments);
     }
@@ -300,11 +372,19 @@ public sealed partial class LiveEngine : IDisposable
         {
         }
 
+        try
+        {
+            _gameActions.Dispose();
+        }
+        catch
+        {
+        }
+
         lock (_broadcastLock)
         {
             foreach (var c in _clients)
             {
-                try { c.Outbox.Writer.TryComplete(); } catch { }
+                try { c.Complete(); } catch { }
                 try { c.Socket.Dispose(); } catch { }
             }
             _clients.Clear();

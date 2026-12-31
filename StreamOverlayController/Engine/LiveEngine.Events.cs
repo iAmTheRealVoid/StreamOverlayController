@@ -36,6 +36,11 @@ public sealed partial class LiveEngine
             _log(AppLocalization.Format("log_gift_received", cleanUser, cleanGift, count, totalCoins));
         }
 
+        if (!isTest && !silent)
+        {
+            _gameActions.HandleGift(cleanUser, cleanGift, count, totalCoins);
+        }
+
         DateTime now = DateTime.UtcNow;
         bool shouldAlert = isTest;
         if (!shouldAlert && !silent)
@@ -104,6 +109,11 @@ public sealed partial class LiveEngine
 
         _log(AppLocalization.Format("log_follow_received", cleanUser));
 
+        if (!isTest)
+        {
+            _gameActions.HandleFollow(cleanUser);
+        }
+
         string resolvedIconUrl = "";
         if (_useFollowerAvatar && !string.IsNullOrWhiteSpace(avatarUrl))
         {
@@ -131,7 +141,7 @@ public sealed partial class LiveEngine
         string userKey = ResolveUserKey(cleanUser, userId);
         int reportedDelta = Math.Max(1, likeCount);
 
-        long milestoneReached = 0;
+        long currentTotalLikes;
         lock (_stateLock)
         {
             int effectiveDelta = reportedDelta;
@@ -158,12 +168,17 @@ public sealed partial class LiveEngine
             }
 
             _userLikes[userKey] = _userLikes.GetValueOrDefault(userKey, 0) + effectiveDelta;
+            currentTotalLikes = _totalLikes;
 
             while (_totalLikes >= _nextLikeMilestone)
             {
-                milestoneReached = _nextLikeMilestone;
                 _nextLikeMilestone += 500;
             }
+        }
+
+        if (!silent)
+        {
+            _gameActions.HandleLikeTotal(currentTotalLikes);
         }
 
         RequestLeaderboardBroadcast();
@@ -195,6 +210,7 @@ public sealed partial class LiveEngine
 
     public void ResetSessionStats()
     {
+        _gameActions.ResetSessionTracking();
         lock (_stateLock)
         {
             _userCoins.Clear();
@@ -344,7 +360,7 @@ public sealed partial class LiveEngine
             topCoins = topCoins.Select((kv, idx) => new { rank = idx + 1, user = kv.Key, coins = kv.Value }).ToList(),
             topLikes = topLikes.Select((kv, idx) => new { rank = idx + 1, user = kv.Key, likes = kv.Value }).ToList(),
             totalLikes
-        });
+        }, coalesceKey: "leaderboards");
     }
 
     private int _leaderboardDirty;
@@ -374,7 +390,7 @@ public sealed partial class LiveEngine
 
     private void BroadcastStateSnapshot()
     {
-        BroadcastJson(BuildStateObject());
+        BroadcastJson(BuildStateObject(), coalesceKey: "state");
         BroadcastLeaderboards();
     }
 }

@@ -9,12 +9,14 @@ public sealed class MyInstantSearchResult
 public sealed class MyInstantsService : IDisposable
 {
     private static readonly HttpClient Http = CreateHttpClient();
+    private const int MaxHtmlBytes = 2 * 1024 * 1024;
+    private const int MaxAudioBytes = 12 * 1024 * 1024;
 
     private CancellationTokenSource? _previewCts;
 
     private static HttpClient CreateHttpClient()
     {
-        var client = new HttpClient
+        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
         {
             Timeout = TimeSpan.FromSeconds(12)
         };
@@ -29,12 +31,12 @@ public sealed class MyInstantsService : IDisposable
             ? "https://www.myinstants.com/en/index/hu/"
             : $"https://www.myinstants.com/en/search/?name={Uri.EscapeDataString(trimmed)}";
 
-        string html = await Http.GetStringAsync(url, ct);
+        string html = Encoding.UTF8.GetString(await DownloadAsync(new Uri(url), MaxHtmlBytes, ct));
 
         var matches = Regex.Matches(
             html,
             @"play\('(?<mp3>/media/sounds/[^']+\.mp3)'[^>]*\).*?class=""instant-link[^""]*""[^>]*>(?<title>[^<]+)</a>",
-            RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            RegexOptions.Singleline | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
         var list = new List<MyInstantSearchResult>();
         foreach (Match m in matches)
@@ -77,7 +79,7 @@ public sealed class MyInstantsService : IDisposable
 
         try
         {
-            byte[] bytes = await Http.GetByteArrayAsync(mp3Url, token);
+            byte[] bytes = await DownloadAudioAsync(mp3Url, token);
             await LocalSoundPlayer.PlayMp3BytesAsync(bytes, volume, token);
         }
         catch (OperationCanceledException)
@@ -91,14 +93,57 @@ public sealed class MyInstantsService : IDisposable
     public async Task<string> DownloadToAssetsAsync(MyInstantSearchResult item, string assetsDir, CancellationToken ct = default)
     {
         Directory.CreateDirectory(assetsDir);
-        byte[] bytes = await Http.GetByteArrayAsync(item.Mp3Url, ct);
+        byte[] bytes = await DownloadAudioAsync(item.Mp3Url, ct);
 
         string safeName = Regex.Replace(item.Title, @"[^\w\-]", "_");
-        string fileName = $"mi_{safeName}.mp3";
+        if (safeName.Length > 60) safeName = safeName[..60];
+        string fileName = $"mi_{safeName}_{Guid.NewGuid():N}.mp3";
         string destFile = Path.Combine(assetsDir, fileName);
 
         await File.WriteAllBytesAsync(destFile, bytes, ct);
         return fileName;
+    }
+
+    private static async Task<byte[]> DownloadAudioAsync(string rawUrl, CancellationToken ct)
+    {
+        if (!Uri.TryCreate(rawUrl, UriKind.Absolute, out var url)
+            || !url.AbsolutePath.StartsWith("/media/sounds/", StringComparison.Ordinal)
+            || !url.AbsolutePath.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Unsupported sound URL.");
+
+        byte[] bytes = await DownloadAsync(url, MaxAudioBytes, ct);
+        bool id3 = bytes.Length > 10 && bytes.AsSpan(0, 3).SequenceEqual("ID3"u8);
+        bool mpeg = bytes.Length > 4 && bytes[0] == 0xff && (bytes[1] & 0xe0) == 0xe0;
+        if (!id3 && !mpeg)
+            throw new InvalidDataException("Unsupported audio data.");
+        return bytes;
+    }
+
+    private static async Task<byte[]> DownloadAsync(Uri url, int limit, CancellationToken ct)
+    {
+        if (url.Scheme != Uri.UriSchemeHttps
+            || !url.Host.Equals("www.myinstants.com", StringComparison.OrdinalIgnoreCase)
+            || !url.IsDefaultPort || !string.IsNullOrEmpty(url.UserInfo))
+            throw new InvalidDataException("Unexpected MyInstants destination.");
+
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(TimeSpan.FromSeconds(12));
+        using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+        response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentLength > limit)
+            throw new InvalidDataException("The response exceeds the download size limit.");
+
+        await using var remote = await response.Content.ReadAsStreamAsync(deadline.Token);
+        using var memory = new MemoryStream();
+        byte[] buffer = new byte[16384];
+        int read;
+        while ((read = await remote.ReadAsync(buffer, deadline.Token)) > 0)
+        {
+            if (memory.Length + read > limit)
+                throw new InvalidDataException("The response exceeds the download size limit.");
+            memory.Write(buffer, 0, read);
+        }
+        return memory.ToArray();
     }
 
     public void Dispose()

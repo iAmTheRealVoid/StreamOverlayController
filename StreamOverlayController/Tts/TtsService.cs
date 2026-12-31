@@ -1,17 +1,34 @@
 ﻿namespace StreamOverlayController;
 
+internal sealed record TtsActivityItem(
+    DateTime Timestamp,
+    string User,
+    string UserKey,
+    string Text,
+    bool WasFiltered,
+    string FilterReason);
+
 internal sealed class TtsService : IDisposable
 {
-    private sealed record TtsQueueItem(string User, string UserId, string Text, string SpokenText, bool IsTest);
+    private sealed record TtsQueueItem(string User, string UserKey, string UserId, string Text, string SpokenText, bool IsTest);
 
     private readonly EdgeNeuralTtsProvider _provider = new();
-    private readonly ConcurrentQueue<TtsQueueItem> _queue = new();
-    private readonly SemaphoreSlim _signal = new(0);
+    private readonly TtsSpamFilter _spamFilter;
+
+    internal TtsSpamFilter SpamFilter => _spamFilter;
+    public event Action<TtsActivityItem>? ActivityRecorded;
+    private readonly Channel<TtsQueueItem> _queue = Channel.CreateBounded<TtsQueueItem>(
+        new BoundedChannelOptions(25)
+        {
+            FullMode = BoundedChannelFullMode.DropOldest,
+            SingleReader = true
+        });
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _workerTask;
 
     private readonly string _appDataDir;
     private readonly Action<string> _log;
+    private readonly Action<string>? _onFiltered;
     private readonly Func<DateTime> _getLastOnlineAtUtc;
     private readonly Func<bool> _hasConnectedOverlayClients;
     private readonly Action<object> _broadcastJson;
@@ -24,6 +41,7 @@ internal sealed class TtsService : IDisposable
 
     private string _lastSpeakerKey = "";
     private DateTime _lastSpokenAtUtc = DateTime.MinValue;
+    private DateTime _lastCacheCleanupUtc = DateTime.MinValue;
     private bool _disposed;
 
     public TtsService(
@@ -31,10 +49,13 @@ internal sealed class TtsService : IDisposable
         Action<string> log,
         Func<DateTime> getLastOnlineAtUtc,
         Func<bool> hasConnectedOverlayClients,
-        Action<object> broadcastJson)
+        Action<object> broadcastJson,
+        Action<string>? onFiltered = null)
     {
         _appDataDir = appDataDir;
+        _spamFilter = new TtsSpamFilter(appDataDir);
         _log = log;
+        _onFiltered = onFiltered;
         _getLastOnlineAtUtc = getLastOnlineAtUtc;
         _hasConnectedOverlayClients = hasConnectedOverlayClients;
         _broadcastJson = broadcastJson;
@@ -62,10 +83,30 @@ internal sealed class TtsService : IDisposable
             userId,
             _lastSpeakerKey,
             _lastSpokenAtUtc,
-            out bool updateSpeakerState);
+            out bool updateSpeakerState,
+            isBlockedName: _spamFilter.IsBlockedNickname);
 
         if (result is null)
             return;
+
+        if (!_spamFilter.ShouldAllowMessage(
+                result.Value.SpeakerKey,
+                username,
+                message,
+                result.Value.CleanText,
+                isTest,
+                out string blockReason))
+        {
+            _onFiltered?.Invoke($"[{blockReason}] ({username}) {message}");
+            ActivityRecorded?.Invoke(new TtsActivityItem(
+                DateTime.Now,
+                result.Value.CleanUser,
+                result.Value.SpeakerKey,
+                string.IsNullOrWhiteSpace(message) ? result.Value.CleanText : message.Trim(),
+                WasFiltered: true,
+                FilterReason: blockReason));
+            return;
+        }
 
         if (updateSpeakerState)
         {
@@ -75,37 +116,25 @@ internal sealed class TtsService : IDisposable
 
         // Reconnect burst védelem: online után 3 másodpercig max. 2 üzenet marad a sorban
         bool isReconnectBurst = (DateTime.UtcNow - _getLastOnlineAtUtc()) < TimeSpan.FromSeconds(3);
-        int maxQueue = isReconnectBurst ? 2 : 25;
-
-        while (_queue.Count >= maxQueue)
+        if (isReconnectBurst)
         {
-            _queue.TryDequeue(out _);
+            while (_queue.Reader.Count >= 2 && _queue.Reader.TryRead(out _)) { }
         }
 
-        _queue.Enqueue(new TtsQueueItem(
+        _queue.Writer.TryWrite(new TtsQueueItem(
             result.Value.CleanUser,
+            result.Value.SpeakerKey,
             userId?.Trim() ?? "",
             result.Value.CleanText,
             result.Value.FinalSpeech,
             isTest));
-
-        _signal.Release();
     }
 
     private async Task WorkerLoopAsync(CancellationToken ct)
     {
-        while (!ct.IsCancellationRequested)
+        try
         {
-            try
-            {
-                await _signal.WaitAsync(ct);
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-
-            while (_queue.TryDequeue(out var item))
+            await foreach (var item in _queue.Reader.ReadAllAsync(ct))
             {
                 if (ct.IsCancellationRequested || !_enabled)
                     continue;
@@ -128,10 +157,18 @@ internal sealed class TtsService : IDisposable
                     string fileName = $"tts_{Guid.NewGuid():N}.mp3";
                     string filePath = Path.Combine(_appDataDir, fileName);
                     await File.WriteAllBytesAsync(filePath, mp3Bytes, ct);
+                    TrimAudioCache();
 
                     if (!item.IsTest)
                     {
                         _log(AppLocalization.Format("log_tts_spoken", item.User, item.Text));
+                        ActivityRecorded?.Invoke(new TtsActivityItem(
+                            DateTime.Now,
+                            item.User,
+                            item.UserKey,
+                            item.Text,
+                            WasFiltered: false,
+                            FilterReason: ""));
                     }
 
                     _broadcastJson(new
@@ -166,6 +203,41 @@ internal sealed class TtsService : IDisposable
                 }
             }
         }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void TrimAudioCache()
+    {
+        DateTime now = DateTime.UtcNow;
+        if (now - _lastCacheCleanupUtc < TimeSpan.FromMinutes(1))
+            return;
+        _lastCacheCleanupUtc = now;
+
+        try
+        {
+            var files = new DirectoryInfo(_appDataDir)
+                .GetFiles("tts_*.mp3")
+                .OrderBy(f => f.LastWriteTimeUtc)
+                .ToArray();
+
+            long totalBytes = files.Sum(f => f.Length);
+            foreach (var file in files)
+            {
+                TimeSpan age = now - file.LastWriteTimeUtc;
+                if (age < TimeSpan.FromMinutes(2)
+                    || (age < TimeSpan.FromHours(1) && totalBytes <= 32 * 1024 * 1024))
+                    break;
+
+                long len = file.Length;
+                file.Delete();
+                totalBytes -= len;
+            }
+        }
+        catch
+        {
+        }
     }
 
     public void Dispose()
@@ -176,11 +248,10 @@ internal sealed class TtsService : IDisposable
 
         try
         {
+            _queue.Writer.TryComplete();
             _cts.Cancel();
-            _signal.Release();
             _workerTask.Wait(TimeSpan.FromSeconds(1));
             _cts.Dispose();
-            _signal.Dispose();
         }
         catch
         {

@@ -1,4 +1,4 @@
-#define MyAppVersion "1.0.4"
+#define MyAppVersion "1.0.5"
 
 [Setup]
 AppId={{8E4F2A1B-9C3D-4E5F-A1B2-C3D4E5F60718}
@@ -48,7 +48,7 @@ german.RemoveUserDataPrompt=Möchtest du auch gespeicherte Einstellungen, das La
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "StreamOverlayController\bin\Release\net10.0-windows\publish\win-x64\*"; DestDir: "{app}"; Excludes: "*.log,settings.json,layout.json,logs\*,WebView2_TikTokLogin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "StreamOverlayController\bin\Release\net10.0-windows\publish\win-x64\*"; DestDir: "{app}"; Excludes: "*.log,settings.json,layout.json,game-actions.json,logs\*,WebView2_TikTokLogin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Stream Overlay Controller"; Filename: "{app}\StreamOverlayController.exe"

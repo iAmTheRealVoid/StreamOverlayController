@@ -1,4 +1,5 @@
-﻿global using StreamOverlayController.Audio;
+﻿global using NAudio.Wave;
+global using StreamOverlayController.Audio;
 global using StreamOverlayController.Services;
 global using StreamOverlayController.Tts;
 global using StreamOverlayController.UI;
@@ -15,6 +16,7 @@ global using System.Runtime.InteropServices;
 global using System.Security.Cryptography;
 global using System.Text;
 global using System.Text.Json;
+global using System.Text.Json.Serialization;
 global using System.Text.RegularExpressions;
 global using System.Threading.Channels;
 global using System.Windows;
@@ -24,6 +26,7 @@ global using System.Windows.Data;
 global using System.Windows.Input;
 global using System.Windows.Media;
 global using System.Windows.Media.Animation;
+global using System.Windows.Media.Effects;
 global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 

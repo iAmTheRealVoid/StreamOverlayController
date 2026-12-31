@@ -2,11 +2,6 @@
 
 public sealed class TikTokBridgeClient : IDisposable
 {
-    private static readonly JsonSerializerOptions BridgeJsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-
     private readonly string _nodeExePath;
     private readonly string _bridgeScriptPath;
     private readonly string _bridgeWorkingDir;
@@ -31,6 +26,7 @@ public sealed class TikTokBridgeClient : IDisposable
     public event Action<string, string, int, int, string, string, long, bool>? GiftReceived; // user, giftName, count, coins, giftImageUrl, userId, giftId, silent
     public event Action<string, string>? FollowReceived; // user, avatarUrl
     public event Action<string, int, long, string, bool>? LikeReceived; // user, count, totalLikes, userId, silent
+    public event Action<string, string>? SystemEventReceived; // eventName, dataJson (UI nélkül, fájlba)
 
     private sealed class BridgeEventPayload
     {
@@ -49,6 +45,8 @@ public sealed class TikTokBridgeClient : IDisposable
         public long GiftId { get; set; }
         public string RoomId { get; set; } = "";
         public bool Silent { get; set; }
+        public string EventName { get; set; } = "";
+        public string DataJson { get; set; } = "";
     }
 
     public TikTokBridgeClient(
@@ -126,6 +124,7 @@ public sealed class TikTokBridgeClient : IDisposable
         psi.ArgumentList.Add(cleanChannel);
         psi.Environment["EULERSTREAM_API_KEY"] = cleanKey;
         psi.Environment["APP_LANG"] = AppLocalization.CurrentLanguage;
+        psi.Environment["BRIDGE_DEBUG"] = "1";
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         lock (_lock)
@@ -142,12 +141,13 @@ public sealed class TikTokBridgeClient : IDisposable
                 return;
             }
 
-            _log($"[Bridge DBG] Elindítva (PID={process.Id}) | node={_nodeExePath} | script={_bridgeScriptPath} | dir={_bridgeWorkingDir} | ch={cleanChannel}");
+            _log($"[debug:bridge] Start PID={process.Id} ch={cleanChannel} node={_nodeExePath}");
 
             onStatusChanged("waiting", AppLocalization.Format("status_watching_channel", cleanChannel));
 
             var errTask = Task.Run(async () =>
             {
+                string lastErrLine = "";
                 try
                 {
                     while (!process.HasExited && !linkedCts.Token.IsCancellationRequested)
@@ -159,14 +159,18 @@ public sealed class TikTokBridgeClient : IDisposable
                         if (string.IsNullOrWhiteSpace(trimmed))
                             continue;
 
-                        // IDEIGLENES DEBUG: minden stderr sort kiírunk
-                        // bool debugEnabled = string.Equals(
-                        //     Environment.GetEnvironmentVariable("BRIDGE_DEBUG"),
-                        //     "1",
-                        //     StringComparison.OrdinalIgnoreCase);
-                        //
-                        // if (!debugEnabled && trimmed.StartsWith("[debug:web]", StringComparison.OrdinalIgnoreCase))
-                        //     continue;
+                        // Deduplikáljuk az egymás utáni azonos [debug:web] / [debug:probe] sorokat, hogy ne spameljen
+                        if (trimmed.StartsWith("[debug:web]", StringComparison.OrdinalIgnoreCase) ||
+                            trimmed.StartsWith("[debug:probe]", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (string.Equals(trimmed, lastErrLine, StringComparison.Ordinal))
+                                continue;
+                            lastErrLine = trimmed;
+                        }
+                        else
+                        {
+                            lastErrLine = "";
+                        }
 
                         _log($"[Bridge stderr] {trimmed}");
                     }
@@ -191,7 +195,7 @@ public sealed class TikTokBridgeClient : IDisposable
                 HandleStdoutLine(line.Trim(), onStatusChanged);
             }
 
-            _log($"[Bridge DBG] stdout vége | HasExited={process.HasExited} | ExitCode={(process.HasExited ? process.ExitCode : -1)}");
+            _log($"[debug:bridge] Exit HasExited={process.HasExited} ExitCode={(process.HasExited ? process.ExitCode : -1)}");
 
             await Task.WhenAny(errTask, Task.Delay(300, CancellationToken.None));
         }
@@ -207,11 +211,9 @@ public sealed class TikTokBridgeClient : IDisposable
 
     private void HandleStdoutLine(string line, Action<string, string> onStatusChanged)
     {
-        _log($"[Bridge RAW] {line}");
-
         try
         {
-            var payload = JsonSerializer.Deserialize<BridgeEventPayload>(line, BridgeJsonOptions);
+            var payload = JsonSerializer.Deserialize<BridgeEventPayload>(line, UiHelpers.JsonReadOptions);
             if (payload is null || string.IsNullOrWhiteSpace(payload.Type))
                 return;
 
@@ -264,6 +266,10 @@ public sealed class TikTokBridgeClient : IDisposable
                         payload.TotalLikes,
                         payload.UserId,
                         payload.Silent);
+                    break;
+
+                case "sys_event":
+                    SystemEventReceived?.Invoke(payload.EventName ?? "", payload.DataJson ?? "");
                     break;
 
                 case "error":

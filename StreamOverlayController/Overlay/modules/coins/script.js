@@ -14,6 +14,8 @@ window.OverlayHost.register("coins", {
     this.currentLayout = null;
     this.lastRows = [];
     this.currentLang = "hu";
+    this._rowPool = [];
+    this._emptyEl = null;
 
     this._onResize = () => {
       if (this.currentLayout) this.applyCoinsLayout(this.currentLayout);
@@ -92,58 +94,38 @@ window.OverlayHost.register("coins", {
     this.render();
   },
 
-  render() {
-    if (!this.list) return;
-    const lang = this.getLang();
-    const cfg = this.getCfg();
-    const userColor = cfg.UserColorHex || "#F8FAFC";
-    const valColor = cfg.ValueColorHex || cfg.ColorHex || "#F59E0B";
-    const usePodium = cfg.UsePodiumColors !== false;
-
+  ensurePool() {
+    if (this._rowPool.length > 0 || !this.list) return;
     this.list.innerHTML = "";
 
-    if (!this.lastRows.length) {
-      const empty = document.createElement("div");
-      empty.className = "lb-row";
-      empty.style.opacity = "0.6";
-      empty.textContent = lang.noData;
-      this.list.appendChild(empty);
-      return;
-    }
+    const empty = document.createElement("div");
+    empty.className = "lb-row";
+    empty.style.opacity = "0.6";
+    empty.style.display = "none";
+    this.list.appendChild(empty);
+    this._emptyEl = empty;
 
-    this.lastRows.slice(0, 5).forEach((r, idx) => {
-      const rank = idx + 1;
+    for (let i = 0; i < 5; i++) {
       const row = document.createElement("div");
       row.className = "lb-row";
+      row.style.display = "none";
 
       const leftGroup = document.createElement("span");
       leftGroup.className = "lb-user-group";
 
       const badge = document.createElement("span");
-      const applyRankStyle = usePodium && rank <= 3;
-      badge.className = `lb-rank-badge ${applyRankStyle ? `rank-${rank}` : "rank-neutral"}`;
-      badge.textContent = String(rank);
-      if (!applyRankStyle) {
-        badge.style.background = "transparent";
-        badge.style.border = "none";
-        badge.style.boxShadow = "none";
-        badge.style.color = userColor;
-      }
+      badge.textContent = String(i + 1);
 
       const userSpan = document.createElement("span");
       userSpan.className = "lb-user";
-      userSpan.style.color = userColor;
-      userSpan.textContent = r.user || lang.viewer;
 
       leftGroup.appendChild(badge);
       leftGroup.appendChild(userSpan);
 
       const scoreSpan = document.createElement("span");
       scoreSpan.className = "lb-score";
-      scoreSpan.style.color = valColor;
 
       const valText = document.createElement("span");
-      valText.textContent = Number(r.coins || 0).toLocaleString(lang.locale);
       scoreSpan.appendChild(valText);
 
       const coinImg = document.createElement("img");
@@ -155,6 +137,59 @@ window.OverlayHost.register("coins", {
       row.appendChild(leftGroup);
       row.appendChild(scoreSpan);
       this.list.appendChild(row);
-    });
+      this._rowPool.push({ row, badge, userSpan, scoreSpan, valText });
+    }
+  },
+
+  render() {
+    if (!this.list) return;
+    this.ensurePool();
+
+    const lang = this.getLang();
+    const cfg = this.getCfg();
+    const userColor = cfg.UserColorHex || "#F8FAFC";
+    const valColor = cfg.ValueColorHex || cfg.ColorHex || "#F59E0B";
+    const usePodium = cfg.UsePodiumColors !== false;
+
+    const count = Math.min(this.lastRows.length, 5);
+    if (this._emptyEl) {
+      this._emptyEl.style.display = count === 0 ? "" : "none";
+      if (count === 0) this._emptyEl.textContent = lang.noData;
+    }
+
+    for (let idx = 0; idx < 5; idx++) {
+      const slot = this._rowPool[idx];
+      if (idx >= count) {
+        slot.row.style.display = "none";
+        continue;
+      }
+
+      const r = this.lastRows[idx];
+      const rank = idx + 1;
+      slot.row.style.display = "";
+
+      const applyRankStyle = usePodium && rank <= 3;
+      const badgeClass = `lb-rank-badge ${applyRankStyle ? `rank-${rank}` : "rank-neutral"}`;
+      if (slot.badge.className !== badgeClass) slot.badge.className = badgeClass;
+      if (!applyRankStyle) {
+        slot.badge.style.background = "transparent";
+        slot.badge.style.border = "none";
+        slot.badge.style.boxShadow = "none";
+        slot.badge.style.color = userColor;
+      } else {
+        slot.badge.style.background = "";
+        slot.badge.style.border = "";
+        slot.badge.style.boxShadow = "";
+        slot.badge.style.color = "";
+      }
+
+      slot.userSpan.style.color = userColor;
+      const userName = r.user || lang.viewer;
+      if (slot.userSpan.textContent !== userName) slot.userSpan.textContent = userName;
+
+      slot.scoreSpan.style.color = valColor;
+      const formatted = Number(r.coins || 0).toLocaleString(lang.locale);
+      if (slot.valText.textContent !== formatted) slot.valText.textContent = formatted;
+    }
   }
 });

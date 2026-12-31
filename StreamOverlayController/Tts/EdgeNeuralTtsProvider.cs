@@ -9,7 +9,7 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
 
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
     private static DateTime _lastRequestFinishedUtc = DateTime.MinValue;
-    private static readonly TimeSpan MinDelayBetweenRequests = TimeSpan.FromMilliseconds(350);
+    private static readonly TimeSpan MinDelayBetweenRequests = TimeSpan.FromMilliseconds(500);
 
     public string ProviderId => "edge-neural";
 
@@ -40,7 +40,7 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
                 await Task.Delay(MinDelayBetweenRequests - elapsed, cancellationToken);
             }
 
-            const int maxAttempts = 3;
+            const int maxAttempts = 4;
             for (int attempt = 1; attempt <= maxAttempts; attempt++)
             {
                 try
@@ -51,7 +51,14 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
                     attempt < maxAttempts &&
                     ex.Message.Contains("429", StringComparison.Ordinal))
                 {
-                    await Task.Delay(TimeSpan.FromMilliseconds(800 * attempt), cancellationToken);
+                    int baseDelayMs = attempt switch
+                    {
+                        1 => 1200,
+                        2 => 2500,
+                        _ => 4500
+                    };
+                    int jitterMs = Random.Shared.Next(150, 450);
+                    await Task.Delay(TimeSpan.FromMilliseconds(baseDelayMs + jitterMs), cancellationToken);
                 }
             }
 

@@ -1,0 +1,423 @@
+<UserControl x:Class="StreamOverlayController.UI.TtsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent"
+             Foreground="#F8FAFC">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. FEJLÉC + FŐKAPCSOLÓ -->
+        <Border Grid.Row="0"
+                Background="#020617"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16,12"
+                Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left">
+                    <TextBlock x:Name="HeaderTitleText"
+                               Text="Chat &amp; TTS Felolvasó"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="#F8FAFC"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0" />
+
+                    <Border x:Name="StatusBadge"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10,4"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="StatusBadgeText"
+                                   Text="KIKAPCSOLVA"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#94A3B8" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right">
+                    <CheckBox x:Name="TtsEnabledCheckBox"
+                              Content="Felolvasás (TTS) engedélyezése"
+                              Foreground="#F8FAFC"
+                              FontWeight="SemiBold"
+                              FontSize="13"
+                              IsChecked="False"
+                              VerticalAlignment="Center"
+                              Margin="0,0,14,0"
+                              Checked="TtsEnabledCheckBox_Changed"
+                              Unchecked="TtsEnabledCheckBox_Changed" />
+
+                    <Button x:Name="ResetTtsButton"
+                            Content="Alaphelyzet"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            Foreground="#E2E8F0"
+                            Padding="12,6"
+                            Click="ResetTtsButton_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. FŐ TARTALOM: BAL BEÁLLÍTÁSOK | JOBB ÉLŐ TTS LISTA -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="390" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- BAL OSZLOP -->
+            <ScrollViewer Grid.Column="0"
+                          Style="{StaticResource DiscordScrollViewerStyle}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Hangbeállítások kártya -->
+                    <Border Background="#020617"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14"
+                            Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="VoiceCardTitleText"
+                                       Text="Hangbeállítások (Edge Neural)"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="#22C55E"
+                                       Margin="0,0,0,10" />
+
+                            <TextBlock x:Name="SettingsTtsVoiceLabel"
+                                       Text="TTS Felolvasó hang (Edge Neural):"
+                                       FontSize="12"
+                                       Foreground="#CBD5E1"
+                                       Margin="0,0,0,4" />
+                            <ComboBox x:Name="SettingsTtsVoiceComboBox"
+                                      Height="32"
+                                      DisplayMemberPath="DisplayName"
+                                      SelectedValuePath="VoiceId"
+                                      Margin="0,0,0,12"
+                                      SelectionChanged="SettingsTtsVoiceComboBox_SelectionChanged" />
+
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock x:Name="TtsRateValueText"
+                                           DockPanel.Dock="Right"
+                                           Text="1.00x"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#38BDF8" />
+                                <TextBlock x:Name="TtsRateLabel"
+                                           Text="Hangsebesség:"
+                                           FontSize="12"
+                                           Foreground="#CBD5E1" />
+                            </DockPanel>
+                            <Slider x:Name="TtsRateSlider"
+                                    Minimum="0.50"
+                                    Maximum="1.75"
+                                    Value="1.00"
+                                    TickFrequency="0.05"
+                                    IsSnapToTickEnabled="True"
+                                    Tag="1.00x"
+                                    Margin="0,0,0,12"
+                                    ValueChanged="TtsProsodySlider_ValueChanged" />
+
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock x:Name="TtsPitchValueText"
+                                           DockPanel.Dock="Right"
+                                           Text="+0 Hz"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#38BDF8" />
+                                <TextBlock x:Name="TtsPitchLabel"
+                                           Text="Hangmagasság:"
+                                           FontSize="12"
+                                           Foreground="#CBD5E1" />
+                            </DockPanel>
+                            <Slider x:Name="TtsPitchSlider"
+                                    Minimum="-20"
+                                    Maximum="20"
+                                    Value="0"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Tag="+0 Hz"
+                                    Margin="0,0,0,12"
+                                    ValueChanged="TtsProsodySlider_ValueChanged" />
+
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock x:Name="TtsVolumeValueText"
+                                           DockPanel.Dock="Right"
+                                           Text="90%"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#38BDF8" />
+                                <TextBlock x:Name="TtsVolumeLabel"
+                                           Text="TTS Hangerő:"
+                                           FontSize="12"
+                                           Foreground="#CBD5E1" />
+                            </DockPanel>
+                            <Slider x:Name="TtsVolumeSlider"
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Value="90"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Tag="90%"
+                                    ValueChanged="TtsVolumeSlider_ValueChanged" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Élő tesztelés kártya -->
+                    <Border Background="#020617"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14"
+                            Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="TestCardTitleText"
+                                       Text="Élő tesztelés"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="#38BDF8"
+                                       Margin="0,0,0,8" />
+
+                            <TextBlock x:Name="TtsTestInputLabel"
+                                       Text="Teszt üzenet felolvasása:"
+                                       FontSize="12"
+                                       Foreground="#CBD5E1"
+                                       Margin="0,0,0,4" />
+                            <TextBox x:Name="DrawerTtsTestTextBox"
+                                     Height="32"
+                                     Padding="10,0"
+                                     VerticalContentAlignment="Center"
+                                     Text="Szia! Ez egy élő TTS teszt üzenet."
+                                     Margin="0,0,0,8"
+                                     KeyDown="TestChatTextBox_KeyDown" />
+                            <Button x:Name="SendTestChatBtn"
+                                    Content="▶ Szöveg felolvasása (TTS)"
+                                    Background="#166534"
+                                    Foreground="#F0FDF4"
+                                    BorderBrush="#22864B"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Padding="12,6"
+                                    Click="SendTestChat_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Anti-Spam & Szótár kártya -->
+                    <Border Background="#020617"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14">
+                        <StackPanel>
+                            <TextBlock x:Name="ShieldCardTitleText"
+                                       Text="Anti-Spam &amp; Kiejtési szótár"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="#F59E0B"
+                                       Margin="0,0,0,6" />
+
+                            <TextBlock x:Name="ShieldSummaryText"
+                                       Text=""
+                                       FontSize="11.5"
+                                       Foreground="#94A3B8"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,10" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="OpenBlocklistBtn"
+                                        Grid.Column="0"
+                                        Content="🛡 Tiltólista &amp; Némítottak"
+                                        Style="{StaticResource ActionButtonStyle}"
+                                        Background="#1E293B"
+                                        BorderBrush="#334155"
+                                        Foreground="#F8FAFC"
+                                        Padding="10,7"
+                                        FontSize="11.5"
+                                        Click="OpenBlocklistBtn_Click" />
+                                <Button x:Name="OpenDictionaryBtn"
+                                        Grid.Column="2"
+                                        Content="📖 Kiejtési szótár"
+                                        Style="{StaticResource ActionButtonStyle}"
+                                        Background="#1E293B"
+                                        BorderBrush="#334155"
+                                        Foreground="#F8FAFC"
+                                        Padding="10,7"
+                                        FontSize="11.5"
+                                        Click="OpenDictionaryBtn_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- JOBB OSZLOP: ÉLŐ TTS ÜZENETLISTA + 1 KATTINTÁSOS NÉMÍTÁS -->
+            <Border Grid.Column="2"
+                    Background="#020617"
+                    BorderBrush="#1E293B"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0"
+                               Margin="0,0,0,8">
+                        <TextBlock x:Name="FeedTitleText"
+                                   Text="Legutóbbi TTS üzenetek"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC"
+                                   VerticalAlignment="Center" />
+
+                        <StackPanel Orientation="Horizontal"
+                                    DockPanel.Dock="Right"
+                                    HorizontalAlignment="Right">
+                            <Button x:Name="FilterAllBtn"
+                                    Content="Mind"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Padding="10,3"
+                                    FontSize="11.5"
+                                    Margin="0,0,5,0"
+                                    Tag="all"
+                                    Click="FeedFilterBtn_Click" />
+                            <Button x:Name="FilterSpokenBtn"
+                                    Content="Felolvasva"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Padding="10,3"
+                                    FontSize="11.5"
+                                    Margin="0,0,5,0"
+                                    Tag="spoken"
+                                    Click="FeedFilterBtn_Click" />
+                            <Button x:Name="FilterFilteredBtn"
+                                    Content="Szűrve"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Padding="10,3"
+                                    FontSize="11.5"
+                                    Margin="0,0,8,0"
+                                    Tag="filtered"
+                                    Click="FeedFilterBtn_Click" />
+                            <Button x:Name="ClearFeedBtn"
+                                    Content="Törlés"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Padding="10,3"
+                                    FontSize="11.5"
+                                    Click="ClearFeedBtn_Click" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <TextBlock x:Name="FeedFeedbackText"
+                               Grid.Row="1"
+                               Text=""
+                               FontSize="11.5"
+                               Foreground="#4ADE80"
+                               Visibility="Collapsed"
+                               Margin="0,0,0,6" />
+
+                    <Grid Grid.Row="2">
+                        <TextBlock x:Name="FeedEmptyText"
+                                   Text="Még nem érkezett TTS üzenet ebben a nézetben."
+                                   FontSize="12.5"
+                                   Foreground="#64748B"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+
+                        <ListBox x:Name="TtsFeedListBox"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 HorizontalContentAlignment="Stretch"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0,0,0,5" />
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <ContentPresenter />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#0F172A"
+                                            BorderBrush="#1E293B"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="10,7">
+                                        <DockPanel>
+                                            <Button Content="🔇"
+                                                    DockPanel.Dock="Right"
+                                                    Style="{StaticResource MiniIconButtonStyle}"
+                                                    ToolTip="{Binding MuteTooltip}"
+                                                    Tag="{Binding}"
+                                                    Margin="8,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Click="MuteFeedUserBtn_Click" />
+
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal"
+                                                            Margin="0,0,0,2">
+                                                    <TextBlock Text="{Binding TimeText}"
+                                                               FontSize="11"
+                                                               FontFamily="Consolas"
+                                                               Foreground="#64748B"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,6,0" />
+                                                    <Border Background="{Binding BadgeBackground}"
+                                                            CornerRadius="4"
+                                                            Padding="5,1"
+                                                            Margin="0,0,6,0">
+                                                        <TextBlock Text="{Binding BadgeText}"
+                                                                   FontSize="9.5"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{Binding BadgeForeground}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding User}"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#38BDF8"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <TextBlock Text="{Binding Message}"
+                                                           FontSize="12"
+                                                           Foreground="#E2E8F0"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
+

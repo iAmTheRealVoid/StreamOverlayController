@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Release](https://img.shields.io/badge/Verzió-v1.0.4-22C55E?style=for-the-badge)
+![Release](https://img.shields.io/badge/Verzió-v1.0.5-22C55E?style=for-the-badge)
 ![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=for-the-badge)
 
 </div>
@@ -21,10 +21,12 @@
 | **Élő Ranglisták** | Valós idejű **Top Ajándékozók** (érme számláló) és **Top Kedvelők** (lájk számláló) dobogós kiemeléssel, testreszabható kártyatémákkal és automatikus szobaváltásos nullázással. |
 | **Animált Értesítések (Alerts)** | Testreszabható, három nyelven szinkronizált sablonok (tooltippel és régi `Like` mérföldkő sablon-fallbackkel), letisztult hangnév-megjelenítés (`MyInstants` integrációval) és ikonok ajándékozáshoz, új követőkhöz és lájk mérföldkövekhez. |
 | **TikTok Fiók** | Beépített WebView2 bejelentkező modul és titkosított tárolás (`SecretStore`) *(tesztelés alatt — átmenetileg nem aktív, a felületen inaktív/szürkített állapotban jelenik meg)*. |
-| **Neural TTS (Szövegfelolvasó)** | Különválasztott `TtsService` + `TtsTextProcessor` architektúra élő frissülő `tts-dictionary.json` szótárral: okos név- és szövegszűrés, `@válasz` felismerés magyar `-nak/-nek` ragozással, változatos felvezetők és újracsatlakozási burst védelem. |
+| **Neural TTS (Szövegfelolvasó)** | Önálló **TTS** menüpont, élő üzenetlista (`Mind` / `Felolvasva` / `Szűrve`) 1 kattintásos `🔇` némítással és sötét fejléces modal szerkesztőkkel (**Tiltólista & Némítottak**, kereshető és előhallgatható **Kiejtési szótár**). Különválasztott `TtsService` + `TtsTextProcessor` + `TtsSpamFilter` architektúra élőben újratöltődő `tts-dictionary.json` és `tts-blocklist.json` fájlokkal: anti-spam (`5 mp` cooldown, `15 mp` duplikáció-szűrés, szó-/szótag-flood és nem-latin/szimbólum tiltás, auto-mute, troll becenév cseréje fallback névre), díszített/hasonmás nevek normalizálása `userId` fallbackkel, domain-pont kimondás, kontextusfüggő `nm`, `@válasz` felismerés magyar `-nak/-nek` ragozással és Edge TTS `429` exponenciális backoff. |
+| **Játékvezérlés (GameControl) & Útmutató Overlay** | Nézői eseményekre (`follow`, `gift`, `like`) kötött billentyűzet-/egér-műveletsorok, ellentétes mozgásgombok automatikus felengedése/visszaállítása (`W↔S`, `A↔D`, nyilak), vészfék gyorsbillentyű (`F9`) és élő `/game-guide.html` útmutató overlay (`glass`, `dark`, `neon`, `transparent`). Indításkor alapból kikapcsolva indul, beépített anti-cheat védelemmel *(lásd lent)*. |
+| **TikTok Studio ellenőrzés-figyelő** | A TikTok LIVE Studio legfrissebb `LS-renderer*.log` fájljának inkrementális figyelése (`IMMsgAccessControl` / `WebcastAccessControlMessage`): fókuszlopás nélküli, felül maradó 5 perces visszaszámláló ablak + `NAudio` hangjelzés, manuális tesztgomb a Beállításokban, valamint UI nélküli háttérnaplózás (`bridge_events_*.log`, `tts_filter_*.log`, `studio_watcher_*.log`). |
 | **Moduláris WebSocket Overlay** | Alacsony késleltetésű helyi szerver és központi host (`/core/overlay-host.html`), amely dinamikusan tölti be a `coins`, `likes`, `alert` és `frame` modulokat **TikTok Live Studio** vagy **OBS Studio** alá. |
 | **Automatikus frissítés** | Beépített verzióellenőrzés (`UpdateCheckerDialog` — indításkor és kézileg a Beállításokban) egykattintásos letöltéssel és telepítéssel. |
-| **Többnyelvű felület** | Teljes magyar, angol és német nyelvi támogatás — automatikus, reset nélküli előnézet- és sablon-szinkronnal a felület és a böngészős overlay között. |
+| **Többnyelvű felület** | Teljes magyar, angol és német (`hu` / `en` / `de`) nyelvi támogatás — a teljes felületen, a Játékvezérlésen, a Studio-riasztó ablakon és a TTS felvezetőkön is, reset nélküli előnézet- és sablon-szinkronnal. |
 
 ---
 
@@ -78,6 +80,20 @@ A TikTok Live kapcsolat működéséhez egy ingyenes **EulerStream** (Sign API) 
 > | `?module=likes` | Csak a Top Kedvelők ranglista |
 > | `?module=alert` | Csak az animált értesítések (Alert Box) |
 > | `?module=frame` | Csak az egyedi képkeret |
+> | `/game-guide.html?theme=transparent` | Élő Játékvezérlés útmutató overlay (`glass`, `dark`, `neon`, `transparent`; opcionális `&keys=1`, `&title=...`) |
+
+---
+
+## Játékvezérlés (GameControl) és Anti-Cheat figyelmeztetés
+
+> [!WARNING]
+> **A Játékvezérlés (GameControl) funkció használata NEM ajánlott online multiplayer, kernel-szintű anti-cheattel védett játékokban** (pl. Rainbow Six Siege / BattlEye, Call of Duty: Warzone / Ricochet, Valorant / Vanguard, Fortnite, CS2, Apex Legends, Escape from Tarkov, PUBG stb.).
+>
+> Ezekben a játékokban a külső, aláíratlan alkalmazásból küldött `SendInput` billentyűzet-/egérparancsok és az alacsony szintű input-hookok makrózásnak vagy automatizálásnak látszhatnak, ami **kick, shadowban vagy tiltás** kockázatával járhat. A Játékvezérlés kizárólag **single-player, offline, böngészős vagy casual/party játékokhoz** ajánlott.
+
+Beépített biztonsági védelmek:
+* **Alapértelmezés szerint minden indításkor kikapcsolva indul** (`Enabled = false`) — kikapcsolt állapotban **egyetlen Win32 billentyűzet- vagy egér-hook sem fut**, így az overlay-ek, a TTS és a Studio-figyelő önmagukban biztonságosan használhatók R6, Warzone és más kompetitív játékok mellett is.
+* **Automatikus anti-cheat védőháló:** ha a Játékvezérlés mégis bekapcsolva maradna, és egy védett játék kerül fókuszba, a rendszer automatikusan megtagadja az input-küldést, naplózza az eseményt, és azonnal kikapcsolja magát (a hookokat is levéve).
 
 ---
 
@@ -116,10 +132,12 @@ StreamOverlayController/
     ├── SecretStore.cs      # Titkosított kulcs-/session-tároló
     ├── tiktok-bridge.js    # Node.js TikTok Live híd
     ├── Audio/              # Helyi hanglejátszás (LocalSoundPlayer)
-    ├── Engine/             # LiveEngine, Events, Server, TikTokBridgeClient
-    ├── Tts/                # EdgeNeuralTtsProvider, TtsService, TtsTextProcessor, tts-dictionary.json
-    ├── UI/                 # WPF nézetek, vászon szerkesztő, dialógusok, UiHelpers, UpdateCheckerDialog
-    ├── Overlay/            # core/overlay-host.* és modules/{alert,coins,frame,likes}
+    ├── Engine/             # LiveEngine, LiveEngine.Events, LiveEngine.Server
+    ├── GameControl/        # GameControlModels, GameActionService, GameInputController
+    ├── TikTok/             # TikTokBridgeClient, TikTokStudioWatcher
+    ├── Tts/                # EdgeNeuralTtsProvider, TtsService, TtsTextProcessor, TtsSpamFilter, tts-dictionary.json, tts-blocklist.json
+    ├── UI/                 # MainWindow.*, OverlaysView.*, TtsView.*, TtsBlocklistDialog, TtsDictionaryDialog, GameControlView.*, StudioAlertWindow, dialógusok, UiHelpers, UpdateCheckerDialog
+    ├── Overlay/            # core/overlay-host.*, modules/{alert,coins,frame,likes} és game-guide.*
     ├── Styles/             # OverlayTheme.xaml
     └── Assets/             # gifts.json, gift-box.json, ikonok és hangok
 ```

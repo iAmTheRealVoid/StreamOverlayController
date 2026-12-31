@@ -121,5 +121,6 @@
   font-size: 12px;
   line-height: 1;
   color: #ef4444;
+  will-change: transform;
   animation: likesHeartPulse 1.05s ease-in-out infinite;
 }

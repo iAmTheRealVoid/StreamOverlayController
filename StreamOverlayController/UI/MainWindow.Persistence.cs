@@ -1,5 +1,4 @@
 ﻿using Microsoft.Win32;
-using StreamOverlayController.UI;
 
 namespace StreamOverlayController;
 
@@ -7,16 +6,6 @@ public partial class MainWindow
 {
     private const string WindowsRunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string WindowsRunAppName = "StreamOverlayController";
-
-    private static readonly JsonSerializerOptions JsonWriteOptions = new()
-    {
-        WriteIndented = true
-    };
-
-    private static readonly JsonSerializerOptions JsonReadOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
 
     private void LoadSettings()
     {
@@ -27,7 +16,7 @@ public partial class MainWindow
             if (File.Exists(_settingsPath))
             {
                 string json = File.ReadAllText(_settingsPath);
-                var loaded = JsonSerializer.Deserialize<AppSettings>(json, JsonReadOptions);
+                var loaded = JsonSerializer.Deserialize<AppSettings>(json, UiHelpers.JsonReadOptions);
                 if (loaded is not null)
                     settings = loaded;
             }
@@ -78,12 +67,14 @@ public partial class MainWindow
         string followSoundName = UiHelpers.FormatSoundDisplayName(_customFollowSoundUrl);
 
         OverlaysViewControl.ApplySettingsValues(
-            settings.TtsVoice ?? "hu-HU-TamasNeural",
             (int)Math.Round(_alertVolume * 100),
             giftSoundName,
+            followSoundName);
+
+        TtsViewControl.ApplySettingsValues(
+            settings.TtsVoice ?? "hu-HU-TamasNeural",
             settings.TtsRate,
             settings.TtsPitchHz,
-            followSoundName,
             settings.TtsEnabled,
             settings.TtsVolumePercent);
     }
@@ -96,16 +87,16 @@ public partial class MainWindow
             EulerApiKeyProtected = SecretStore.Protect(SettingsApiKeyBox?.Password),
             TikTokSessionIdProtected = SecretStore.Protect(_engine.TikTokSessionId),
             TikTokTargetIdc = _engine.TikTokTargetIdc ?? "",
-            TtsVoice = OverlaysViewControl.SelectedTtsVoiceId,
+            TtsVoice = TtsViewControl.SelectedTtsVoiceId,
             Language = (SettingsLanguageComboBox?.SelectedItem as LanguageOption)?.Code ?? "hu",
             CustomFollowIconUrl = _customFollowIconUrl,
-            TtsEnabled = OverlaysViewControl.IsTtsEnabled,
+            TtsEnabled = TtsViewControl.IsTtsEnabled,
             AutoConnectOnStartup = SettingsAutoConnectCheckBox?.IsChecked ?? false,
             StartWithWindows = SettingsStartWithWindowsCheckBox?.IsChecked ?? false,
             StartMinimized = SettingsStartMinimizedCheckBox?.IsChecked ?? false,
-            TtsRate = OverlaysViewControl.TtsRate,
-            TtsPitchHz = OverlaysViewControl.TtsPitchHz,
-            TtsVolumePercent = OverlaysViewControl.TtsVolumePercent
+            TtsRate = TtsViewControl.TtsRate,
+            TtsPitchHz = TtsViewControl.TtsPitchHz,
+            TtsVolumePercent = TtsViewControl.TtsVolumePercent
         };
     }
 
@@ -116,8 +107,8 @@ public partial class MainWindow
             Directory.CreateDirectory(_appDataDir);
             var settings = CollectSettingsFromUi();
             ApplyWindowsAutoStart(settings.StartWithWindows);
-            string json = JsonSerializer.Serialize(settings, JsonWriteOptions);
-            File.WriteAllText(_settingsPath, json);
+            string json = JsonSerializer.Serialize(settings, UiHelpers.JsonWriteOptions);
+            UiHelpers.WriteFileAtomic(_settingsPath, json);
         }
         catch (Exception ex)
         {
@@ -168,7 +159,7 @@ public partial class MainWindow
             }
 
             string json = File.ReadAllText(_layoutPath);
-            var data = JsonSerializer.Deserialize<DesignerLayoutData>(json, JsonReadOptions);
+            var data = JsonSerializer.Deserialize<DesignerLayoutData>(json, UiHelpers.JsonReadOptions);
             if (data is null)
             {
                 ActivateLayoutProfile(_isPortraitMode);
@@ -197,14 +188,9 @@ public partial class MainWindow
             OverlaysViewControl.SetLikeSoundDisplayName(likeSoundName);
 
             OverlaysViewControl.ApplySettingsValues(
-                OverlaysViewControl.SelectedTtsVoiceId,
                 (int)Math.Round(_alertVolume * 100),
                 giftSoundName,
-                OverlaysViewControl.TtsRate,
-                OverlaysViewControl.TtsPitchHz,
-                followSoundName,
-                OverlaysViewControl.IsTtsEnabled,
-                OverlaysViewControl.TtsVolumePercent);
+                followSoundName);
 
             ApplyProfileToDictionary(_landscapeBoxes, data.LandscapeCoins, data.LandscapeLikes, data.LandscapeAlert, data.LandscapeFrame);
             ApplyProfileToDictionary(_portraitBoxes, data.PortraitCoins, data.PortraitLikes, data.PortraitAlert, data.PortraitFrame);
@@ -292,7 +278,7 @@ public partial class MainWindow
 
     private string BuildLayoutJsonPayload()
     {
-        return JsonSerializer.Serialize(BuildDesignerLayoutData(), JsonReadOptions);
+        return JsonSerializer.Serialize(BuildDesignerLayoutData(), UiHelpers.JsonReadOptions);
     }
 
     private void SaveLayout()
@@ -300,8 +286,8 @@ public partial class MainWindow
         try
         {
             Directory.CreateDirectory(_appDataDir);
-            string json = JsonSerializer.Serialize(BuildDesignerLayoutData(), JsonWriteOptions);
-            File.WriteAllText(_layoutPath, json);
+            string json = JsonSerializer.Serialize(BuildDesignerLayoutData(), UiHelpers.JsonWriteOptions);
+            UiHelpers.WriteFileAtomic(_layoutPath, json);
         }
         catch (Exception ex)
         {

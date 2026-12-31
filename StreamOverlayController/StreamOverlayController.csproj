@@ -11,7 +11,7 @@
 		<AssemblyName>StreamOverlayController</AssemblyName>
 		<RootNamespace>StreamOverlayController</RootNamespace>
 		<Product>Stream Overlay Controller</Product>
-		<Version>1.0.4</Version>
+		<Version>1.0.5</Version>
 		<Authors>void.hu</Authors>
 		<Description>Lightweight TikTok Live Overlay Controller &amp; Neural TTS</Description>
 	</PropertyGroup>
@@ -37,16 +37,11 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
-		<None Update="Overlay\core\overlay-host.css">
-		  <Generator>MSBuild:Compile</Generator>
-		</None>
-		<None Update="Overlay\core\overlay-host.html">
-		  <Generator>MSBuild:Compile</Generator>
-		</None>
-		<None Update="Overlay\core\overlay-host.js">
-		  <Generator>MSBuild:Compile</Generator>
-		</None>
 		<None Update="Tts\tts-dictionary.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+		</None>
+		<None Update="Tts\tts-blocklist.json">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
@@ -66,12 +61,6 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Overlay\modules\likes\" />
-	  <Folder Include="Overlay\modules\coins\" />
-	  <Folder Include="Overlay\modules\alert\" />
 	</ItemGroup>
 
 </Project>

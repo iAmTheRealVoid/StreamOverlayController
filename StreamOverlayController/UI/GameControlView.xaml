@@ -1,0 +1,622 @@
+<UserControl x:Class="StreamOverlayController.UI.GameControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent"
+             Foreground="#F8FAFC">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="110" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. FEJLÉC + FŐKAPCSOLÓ -->
+        <Border Grid.Row="0"
+                Background="#020617"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16,12"
+                Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left">
+                    <TextBlock x:Name="HeaderTitleText"
+                               Text="Játékvezérlés"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="#F8FAFC"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0" />
+
+                    <Border x:Name="StatusBadge"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10,4"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="StatusBadgeText"
+                                   Text="INAKTÍV"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#94A3B8" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right">
+                    <CheckBox x:Name="MasterEnableCheckBox"
+                              Content="Aktív"
+                              Foreground="#F8FAFC"
+                              FontWeight="SemiBold"
+                              FontSize="13"
+                              VerticalAlignment="Center"
+                              Margin="0,0,14,0"
+                              Checked="MasterEnableCheckBox_Changed"
+                              Unchecked="MasterEnableCheckBox_Changed" />
+
+                    <Button x:Name="ResetDefaultsButton"
+                            Content="Eat the Earth alapok"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            Foreground="#E2E8F0"
+                            Padding="12,6"
+                            Margin="0,0,8,0"
+                            Click="ResetDefaultsButton_Click" />
+
+                    <Button x:Name="SaveConfigButton"
+                            Content="Mentés"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#0284C7"
+                            BorderBrush="#38BDF8"
+                            Foreground="White"
+                            Padding="14,6"
+                            Click="SaveConfigButton_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. GLOBÁLIS BIZTONSÁGI ÉS INPUT-ZÁROLÁSI BEÁLLÍTÁSOK -->
+        <Border Grid.Row="1"
+                Background="#020617"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14,10"
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0"
+                      Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="110" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,10,0">
+                        <TextBlock x:Name="TargetWindowLabel"
+                                   Text="Célablak szűrő (üres = mindig aktív, ;-vel elválasztható)"
+                                   FontSize="11"
+                                   Foreground="#94A3B8"
+                                   Margin="0,0,0,3" />
+                        <TextBox x:Name="TargetWindowTextBox"
+                                 Background="#0F172A"
+                                 Foreground="#F8FAFC"
+                                 BorderBrush="#334155"
+                                 BorderThickness="1"
+                                 Padding="8,5"
+                                 FontSize="12"
+                                 ToolTip="Pl.: Eat the Earth;patch.gg;Chrome" />
+                    </StackPanel>
+
+                    <Button x:Name="CaptureWindowBtn"
+                            Grid.Column="1"
+                            Content="Ablak elkapása (3 mp)"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="#1E293B"
+                            BorderBrush="#334155"
+                            Foreground="#E2E8F0"
+                            Padding="10,5"
+                            Margin="0,16,10,0"
+                            VerticalAlignment="Top"
+                            Click="CaptureWindowBtn_Click" />
+
+                    <StackPanel Grid.Column="2"
+                                Margin="0,0,10,0">
+                        <TextBlock x:Name="EmergencyHotkeyLabel"
+                                   Text="Vészfék gyorsbillentyű"
+                                   FontSize="11"
+                                   Foreground="#94A3B8"
+                                   Margin="0,0,0,3" />
+                        <ComboBox x:Name="EmergencyHotkeyCombo"
+                                  Height="29"
+                                  FontSize="12" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3">
+                        <TextBlock x:Name="GlobalGapLabel"
+                                   Text="Akció közötti szünet"
+                                   FontSize="11"
+                                   Foreground="#94A3B8"
+                                   Margin="0,0,0,3" />
+                        <TextBox x:Name="GlobalGapMsTextBox"
+                                 Background="#0F172A"
+                                 Foreground="#F8FAFC"
+                                 BorderBrush="#334155"
+                                 BorderThickness="1"
+                                 Padding="8,5"
+                                 FontSize="12"
+                                 ToolTip="Ezredmásodperc (ms)" />
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel Grid.Row="1"
+                           Orientation="Horizontal"
+                           VerticalAlignment="Center">
+                    <CheckBox x:Name="BlockInputCheckBox"
+                              Content="Fizikai billentyű / egérgomb letiltása akció közben (összeakadás ellen)"
+                              Foreground="#E2E8F0"
+                              FontSize="12"
+                              Margin="0,0,18,0" />
+                    <CheckBox x:Name="BlockAllInputCheckBox"
+                              Content="Teljes bevitel zárolása akció közben"
+                              Foreground="#CBD5E1"
+                              FontSize="12"
+                              Margin="0,0,18,0" />
+                    <CheckBox x:Name="TestCountdownCheckBox"
+                              Content="3 mp visszaszámlálás tesztnél"
+                              Foreground="#CBD5E1"
+                              FontSize="12"
+                              Margin="0,0,18,0" />
+
+                    <Border Background="#0F172A"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="8,3"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <TextBlock x:Name="GuideOverlayLabel"
+                                       Text="Útmutató overlay:"
+                                       FontSize="11.5"
+                                       Foreground="#94A3B8"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,6,0" />
+                            <ComboBox x:Name="GuideThemeCombo"
+                                      Width="98"
+                                      Height="24"
+                                      FontSize="11"
+                                      Margin="0,0,6,0" />
+                            <Button x:Name="CopyGuideUrlBtn"
+                                    Content="URL másolása"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Background="#1E293B"
+                                    BorderBrush="#38BDF8"
+                                    Foreground="#38BDF8"
+                                    Padding="8,2"
+                                    FontSize="11"
+                                    Margin="0,0,5,0"
+                                    Click="CopyGuideUrlBtn_Click" />
+                            <Button x:Name="OpenGuideUrlBtn"
+                                    Content="Megnyitás"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Background="#1E293B"
+                                    BorderBrush="#334155"
+                                    Foreground="#E2E8F0"
+                                    Padding="8,2"
+                                    FontSize="11"
+                                    Click="OpenGuideUrlBtn_Click" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3. BAL: SZABÁLYLISTA | JOBB: RÉSZLETES SZERKESZTŐ -->
+        <Grid Grid.Row="2"
+              Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- BAL OSZLOP: SZABÁLYLISTA -->
+            <Border Grid.Column="0"
+                    Background="#020617"
+                    BorderBrush="#1E293B"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0"
+                               Margin="0,0,0,8">
+                        <TextBlock x:Name="RulesTitleText"
+                                   Text="Szabályok"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="AddRuleButton"
+                                Content="+ Új szabály"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="#1E293B"
+                                BorderBrush="#38BDF8"
+                                Foreground="#38BDF8"
+                                Padding="10,4"
+                                FontSize="12"
+                                HorizontalAlignment="Right"
+                                Click="AddRuleButton_Click" />
+                    </DockPanel>
+
+                    <ListBox x:Name="RulesListBox"
+                             Grid.Row="1"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="RulesListBox_SelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,6" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Card"
+                                                    Background="#0F172A"
+                                                    BorderBrush="#1E293B"
+                                                    BorderThickness="1.2"
+                                                    CornerRadius="8"
+                                                    Padding="10,8"
+                                                    Cursor="Hand">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Card" Property="BorderBrush" Value="#475569" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Card" Property="Background" Value="#111C33" />
+                                                    <Setter TargetName="Card" Property="BorderBrush" Value="#38BDF8" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <DockPanel Grid.Row="0">
+                                        <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,6,0"
+                                                  Click="RuleEnabledCheckBox_Click" />
+                                        <Border Background="#1E293B"
+                                                CornerRadius="5"
+                                                Padding="6,2"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding TriggerBadge}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="#38BDF8" />
+                                        </Border>
+                                        <Button Content="{Binding QuickTestLabel}"
+                                                DockPanel.Dock="Right"
+                                                HorizontalAlignment="Right"
+                                                Style="{StaticResource ActionButtonStyle}"
+                                                Background="#1E293B"
+                                                BorderBrush="#334155"
+                                                Foreground="#E2E8F0"
+                                                FontSize="10.5"
+                                                Padding="8,2"
+                                                Tag="{Binding}"
+                                                Click="QuickTestRuleButton_Click" />
+                                    </DockPanel>
+
+                                    <TextBlock Grid.Row="1"
+                                               Text="{Binding Name}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#F8FAFC"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,5,0,2" />
+
+                                    <TextBlock Grid.Row="2"
+                                               Text="{Binding StepsSummary}"
+                                               FontSize="11"
+                                               Foreground="#94A3B8"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- JOBB OSZLOP: SZABÁLY SZERKESZTŐ -->
+            <Border Grid.Column="2"
+                    Background="#020617"
+                    BorderBrush="#1E293B"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14">
+                <Grid x:Name="EditorContainer"
+                      IsEnabled="False">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Felső szerkesztő sor -->
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="105" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,10,0">
+                            <TextBlock x:Name="RuleNameLabel"
+                                       Text="Szabály neve"
+                                       FontSize="11"
+                                       Foreground="#94A3B8"
+                                       Margin="0,0,0,3" />
+                            <TextBox x:Name="RuleNameTextBox"
+                                     Background="#0F172A"
+                                     Foreground="#F8FAFC"
+                                     BorderBrush="#334155"
+                                     BorderThickness="1"
+                                     Padding="8,5"
+                                     FontSize="12.5"
+                                     TextChanged="EditorField_Changed" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,10,0">
+                            <TextBlock x:Name="RuleTriggerLabel"
+                                       Text="Esemény típusa"
+                                       FontSize="11"
+                                       Foreground="#94A3B8"
+                                       Margin="0,0,0,3" />
+                            <ComboBox x:Name="RuleTriggerCombo"
+                                      Height="29"
+                                      FontSize="12"
+                                      SelectionChanged="RuleTriggerCombo_SelectionChanged" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="RuleCooldownLabel"
+                                       Text="Cooldown (ms)"
+                                       FontSize="11"
+                                       Foreground="#94A3B8"
+                                       Margin="0,0,0,3" />
+                            <TextBox x:Name="RuleCooldownTextBox"
+                                     Background="#0F172A"
+                                     Foreground="#F8FAFC"
+                                     BorderBrush="#334155"
+                                     BorderThickness="1"
+                                     Padding="8,5"
+                                     FontSize="12.5"
+                                     TextChanged="EditorField_Changed" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Dinamikus esemény-paraméterek -->
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                Margin="0,0,0,10">
+                        <StackPanel x:Name="GiftRangePanel"
+                                    Orientation="Horizontal"
+                                    Visibility="Collapsed"
+                                    Margin="0,0,16,0">
+                            <StackPanel Width="90"
+                                        Margin="0,0,8,0">
+                                <TextBlock x:Name="RuleMinCoinsLabel"
+                                           Text="Min coin"
+                                           FontSize="11"
+                                           Foreground="#94A3B8"
+                                           Margin="0,0,0,3" />
+                                <TextBox x:Name="RuleMinCoinsTextBox"
+                                         Background="#0F172A"
+                                         Foreground="#F8FAFC"
+                                         BorderBrush="#334155"
+                                         BorderThickness="1"
+                                         Padding="8,5"
+                                         FontSize="12"
+                                         TextChanged="EditorField_Changed" />
+                            </StackPanel>
+                            <StackPanel Width="115"
+                                        Margin="0,0,12,0">
+                                <TextBlock x:Name="RuleMaxCoinsLabel"
+                                           Text="Max coin (0=∞)"
+                                           FontSize="11"
+                                           Foreground="#94A3B8"
+                                           Margin="0,0,0,3" />
+                                <TextBox x:Name="RuleMaxCoinsTextBox"
+                                         Background="#0F172A"
+                                         Foreground="#F8FAFC"
+                                         BorderBrush="#334155"
+                                         BorderThickness="1"
+                                         Padding="8,5"
+                                         FontSize="12"
+                                         TextChanged="EditorField_Changed" />
+                            </StackPanel>
+                            <CheckBox x:Name="RuleScaleGiftCheckBox"
+                                      Content="Ismétlés gift db szerint (max 5×)"
+                                      Foreground="#CBD5E1"
+                                      FontSize="12"
+                                      VerticalAlignment="Bottom"
+                                      Margin="0,0,0,6"
+                                      Checked="EditorCheckBox_Changed"
+                                      Unchecked="EditorCheckBox_Changed" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="LikeStepPanel"
+                                    Orientation="Horizontal"
+                                    Visibility="Collapsed"
+                                    Margin="0,0,16,0">
+                            <StackPanel Width="130">
+                                <TextBlock x:Name="RuleLikeStepLabel"
+                                           Text="Hány lájkonként?"
+                                           FontSize="11"
+                                           Foreground="#94A3B8"
+                                           Margin="0,0,0,3" />
+                                <TextBox x:Name="RuleLikeStepTextBox"
+                                         Background="#0F172A"
+                                         Foreground="#F8FAFC"
+                                         BorderBrush="#334155"
+                                         BorderThickness="1"
+                                         Padding="8,5"
+                                         FontSize="12"
+                                         TextChanged="EditorField_Changed" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <CheckBox x:Name="RuleBlockInputCheckBox"
+                                  Content="Fizikai gombok letiltása ennél a szabálynál"
+                                  Foreground="#E2E8F0"
+                                  FontSize="12"
+                                  VerticalAlignment="Bottom"
+                                  Margin="0,0,0,6"
+                                  Checked="EditorCheckBox_Changed"
+                                  Unchecked="EditorCheckBox_Changed" />
+                    </StackPanel>
+
+                    <!-- Lépések fejléc -->
+                    <DockPanel Grid.Row="2"
+                               Margin="0,2,0,6">
+                        <TextBlock x:Name="StepsHeaderText"
+                                   Text="Műveletsor (sorban hajtódik végre)"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="#E2E8F0"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="StepsTipText"
+                                   Text="Tipp: magyar kiosztáson a visszavonás az Y!"
+                                   FontSize="11"
+                                   Foreground="#64748B"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="AddStepButton"
+                                Content="+ Lépés"
+                                DockPanel.Dock="Right"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="#1E293B"
+                                BorderBrush="#334155"
+                                Foreground="#38BDF8"
+                                Padding="10,3"
+                                FontSize="12"
+                                Click="AddStepButton_Click" />
+                    </DockPanel>
+
+                    <!-- Lépések lista -->
+                    <ScrollViewer Grid.Row="3"
+                                  Style="{StaticResource DiscordScrollViewerStyle}"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="StepsPanel" />
+                    </ScrollViewer>
+
+                    <!-- Alsó gombok -->
+                    <DockPanel Grid.Row="4"
+                               Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="DuplicateRuleButton"
+                                    Content="Duplikálás"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Background="#1E293B"
+                                    BorderBrush="#334155"
+                                    Foreground="#E2E8F0"
+                                    Padding="10,5"
+                                    Margin="0,0,8,0"
+                                    Click="DuplicateRuleButton_Click" />
+                            <Button x:Name="DeleteRuleButton"
+                                    Content="Törlés"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Background="#3F1D1D"
+                                    BorderBrush="#7F1D1D"
+                                    Foreground="#FCA5A5"
+                                    Padding="10,5"
+                                    Click="DeleteRuleButton_Click" />
+                        </StackPanel>
+
+                        <Button x:Name="TestSelectedRuleButton"
+                                Content="▶ Szabály tesztelése"
+                                DockPanel.Dock="Right"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="#065F46"
+                                BorderBrush="#10B981"
+                                Foreground="White"
+                                Padding="14,5"
+                                Click="TestSelectedRuleButton_Click" />
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 4. AKTIVITÁS NAPLÓ -->
+        <Border Grid.Row="3"
+                Background="#020617"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="12,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="ActivityLogTitleText"
+                           Grid.Row="0"
+                           Text="Játékvezérlés aktivitásnapló"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           Foreground="#94A3B8"
+                           Margin="0,0,0,4" />
+                <ListBox x:Name="ActivityLogList"
+                         Grid.Row="1"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Foreground="#CBD5E1"
+                         FontSize="11.5"
+                         FontFamily="Consolas" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
+

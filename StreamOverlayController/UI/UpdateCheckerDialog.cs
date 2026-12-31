@@ -1,12 +1,4 @@
-﻿using System.Diagnostics;
-using System.Net.Http;
-using System.Reflection;
-using System.Text.Json;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Effects;
+﻿using System.Reflection;
 
 namespace StreamOverlayController.UI;
 
@@ -253,70 +245,21 @@ internal sealed class UpdateCheckerDialog : Window
         Content = outerBorder;
     }
 
-    private async Task StartUpdateAsync()
+    private Task StartUpdateAsync()
     {
-        if (!_isInstallerAsset || string.IsNullOrWhiteSpace(_downloadUrl))
-        {
-            Process.Start(new ProcessStartInfo(LatestReleasePageUrl) { UseShellExecute = true });
-            Close();
-            return;
-        }
-
-        _updateBtn.IsEnabled = false;
-        _laterBtn.IsEnabled = false;
-        _statusText.Text = AppLocalization.Get("update_downloading");
-        _statusText.Visibility = Visibility.Visible;
-        _progressBar.Visibility = Visibility.Visible;
-
         try
         {
-            string tempInstallerPath = Path.Combine(Path.GetTempPath(), $"StreamOverlayController-Update-{Guid.NewGuid():N}.exe");
-
-            using var response = await Http.GetAsync(_downloadUrl, HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
-
-            long? totalBytes = response.Content.Headers.ContentLength;
-            await using var contentStream = await response.Content.ReadAsStreamAsync();
-            await using var fileStream = new FileStream(tempInstallerPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
-
-            byte[] buffer = new byte[81920];
-            long totalRead = 0;
-            int bytesRead;
-
-            while ((bytesRead = await contentStream.ReadAsync(buffer)) > 0)
-            {
-                await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead));
-                totalRead += bytesRead;
-
-                if (totalBytes.HasValue && totalBytes.Value > 0)
-                {
-                    double pct = (double)totalRead / totalBytes.Value * 100.0;
-                    _progressBar.Value = pct;
-                    _statusText.Text = AppLocalization.Format("update_downloading_pct", (int)pct);
-                }
-            }
-
-            await fileStream.FlushAsync();
-            fileStream.Close();
-
-            _statusText.Text = AppLocalization.Get("update_installing");
-            _log?.Invoke(AppLocalization.Get("log_update_starting"));
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = tempInstallerPath,
-                Arguments = "/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS",
-                UseShellExecute = true
-            });
-
-            _requestAppExit?.Invoke();
-        }
-        catch (Exception ex)
-        {
-            _log?.Invoke(AppLocalization.Format("log_update_error", ex.Message));
             Process.Start(new ProcessStartInfo(LatestReleasePageUrl) { UseShellExecute = true });
             Close();
         }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            _log?.Invoke(AppLocalization.Format("log_update_error", ex.Message));
+            System.Windows.MessageBox.Show(this, AppLocalization.Format("log_update_error", ex.Message),
+                Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        return Task.CompletedTask;
     }
 
     public static Task CheckInBackgroundAsync(Window owner, Action<string>? log, Action requestAppExit)

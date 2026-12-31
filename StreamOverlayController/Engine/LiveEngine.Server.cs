@@ -58,20 +58,19 @@ public sealed partial class LiveEngine
     private static bool IsLoopbackName(string host) =>
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
         || host == "127.0.0.1"
-        || host.Equals("127.0.0.1.nip.io", StringComparison.OrdinalIgnoreCase)
-        || host.Equals("localtest.me", StringComparison.OrdinalIgnoreCase);
+        || host.Equals("127.0.0.1.nip.io", StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsRequestAllowed(HttpListenerRequest req)
+    private bool IsRequestAllowed(HttpListenerRequest req)
     {
-        string hostOnly = (req.UserHostName ?? "").Split(':')[0];
-        if (!IsLoopbackName(hostOnly))
+        if (req.RemoteEndPoint is not { Address: var address } || !IPAddress.IsLoopback(address))
+            return false;
+        if (req.Url is not { } target || !IsLoopbackName(target.Host) || target.Port != Port)
             return false;
 
         string? origin = req.Headers["Origin"];
-        if (string.IsNullOrEmpty(origin))
-            return true;
-
-        return Uri.TryCreate(origin, UriKind.Absolute, out var uri) && IsLoopbackName(uri.Host);
+        return string.IsNullOrEmpty(origin) || Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+            && uri.Scheme == "http" && uri.Host.Equals(target.Host, StringComparison.OrdinalIgnoreCase)
+            && uri.Port == Port;
     }
 
     private async Task HandleHttpContextAsync(HttpListenerContext ctx, CancellationToken ct)
@@ -92,6 +91,21 @@ public sealed partial class LiveEngine
                 return;
             }
 
+            if (ctx.Request.HttpMethod is not ("GET" or "HEAD"))
+            {
+                ctx.Response.StatusCode = 405;
+                ctx.Response.Close();
+                return;
+            }
+
+            bool head = ctx.Request.HttpMethod == "HEAD";
+            ctx.Response.Headers.Add("Content-Security-Policy",
+                "default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; "
+                + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                + "img-src 'self' data: https:; media-src 'self' blob: data:; "
+                + "font-src 'self' https://fonts.gstatic.com; connect-src 'self' "
+                + $"ws://localhost:{Port} ws://127.0.0.1:{Port} ws://127.0.0.1.nip.io:{Port}; "
+                + "base-uri 'none'; form-action 'none'");
             string rawPath = Uri.UnescapeDataString(ctx.Request.Url?.AbsolutePath ?? "/");
             if (rawPath.Equals("/api/modules", StringComparison.OrdinalIgnoreCase))
             {
@@ -101,7 +115,19 @@ public sealed partial class LiveEngine
                 ctx.Response.Headers.Add("Cache-Control", "no-store");
                 ctx.Response.Headers.Add("X-Content-Type-Options", "nosniff");
                 ctx.Response.ContentLength64 = modulesJson.Length;
-                await ctx.Response.OutputStream.WriteAsync(modulesJson, ct);
+                if (!head) await ctx.Response.OutputStream.WriteAsync(modulesJson, ct);
+                ctx.Response.Close();
+                return;
+            }
+            if (rawPath.Equals("/api/game-guide", StringComparison.OrdinalIgnoreCase))
+            {
+                byte[] guideJson = JsonSerializer.SerializeToUtf8Bytes(_gameActions.BuildGameGuidePayload());
+                ctx.Response.StatusCode = 200;
+                ctx.Response.ContentType = "application/json; charset=utf-8";
+                ctx.Response.Headers.Add("Cache-Control", "no-store");
+                ctx.Response.Headers.Add("X-Content-Type-Options", "nosniff");
+                ctx.Response.ContentLength64 = guideJson.Length;
+                if (!head) await ctx.Response.OutputStream.WriteAsync(guideJson, ct);
                 ctx.Response.Close();
                 return;
             }
@@ -119,18 +145,20 @@ public sealed partial class LiveEngine
                 byte[] notFound = Encoding.UTF8.GetBytes("Not found");
                 ctx.Response.ContentType = "text/plain; charset=utf-8";
                 ctx.Response.ContentLength64 = notFound.Length;
-                await ctx.Response.OutputStream.WriteAsync(notFound, ct);
+                if (!head) await ctx.Response.OutputStream.WriteAsync(notFound, ct);
                 ctx.Response.Close();
                 return;
             }
 
             byte[] bytes = await File.ReadAllBytesAsync(fullPath, ct);
+            string ext = Path.GetExtension(fullPath).ToLowerInvariant();
+            bool isStaticImage = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".gif" or ".svg";
             ctx.Response.StatusCode = 200;
             ctx.Response.ContentType = GetContentType(fullPath);
-            ctx.Response.Headers.Add("Cache-Control", "no-store");
+            ctx.Response.Headers.Add("Cache-Control", isStaticImage ? "public, max-age=3600" : "no-store");
             ctx.Response.Headers.Add("X-Content-Type-Options", "nosniff");
             ctx.Response.ContentLength64 = bytes.Length;
-            await ctx.Response.OutputStream.WriteAsync(bytes, ct);
+            if (!head) await ctx.Response.OutputStream.WriteAsync(bytes, ct);
             ctx.Response.Close();
         }
         catch
@@ -270,13 +298,16 @@ public sealed partial class LiveEngine
                 _clients.Remove(client);
             }
 
-            client.Outbox.Writer.TryComplete();
+            client.Complete();
             try { await writerTask; } catch { }
 
             try
             {
                 if (socket.State == WebSocketState.CloseReceived)
-                    await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Closed", CancellationToken.None);
+                {
+                    using var closeTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                    await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Closed", closeTimeout.Token);
+                }
             }
             catch
             {
@@ -290,27 +321,39 @@ public sealed partial class LiveEngine
     {
         try
         {
-            await foreach (byte[] bytes in client.Outbox.Reader.ReadAllAsync(ct))
+            while (await client.DrainAsync(ct) is { } batch)
             {
-                if (client.Socket.State != WebSocketState.Open)
-                    break;
+                foreach (byte[] bytes in batch)
+                {
+                    if (client.Socket.State != WebSocketState.Open)
+                        return;
 
-                await client.Socket.SendAsync(
-                    new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, ct);
+                    using var sendTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    sendTimeout.CancelAfter(TimeSpan.FromSeconds(5));
+                    await client.Socket.SendAsync(
+                        new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, sendTimeout.Token);
+                }
             }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
         }
         catch
         {
+            try { client.Socket.Abort(); } catch { }
         }
     }
 
     private void EnqueueSnapshot(OverlayClient client)
     {
-        client.Outbox.Writer.TryWrite(JsonSerializer.SerializeToUtf8Bytes(BuildStateObject()));
-        client.Outbox.Writer.TryWrite(JsonSerializer.SerializeToUtf8Bytes(BuildLeaderboardsObject()));
+        client.Enqueue(JsonSerializer.SerializeToUtf8Bytes(BuildStateObject()), "state");
+        client.Enqueue(JsonSerializer.SerializeToUtf8Bytes(BuildLeaderboardsObject()), "leaderboards");
+        client.Enqueue(JsonSerializer.SerializeToUtf8Bytes(_gameActions.BuildGameGuidePayload()), "game_guide");
     }
 
-    private void BroadcastJson(object payload)
+    private void BroadcastJson(object payload) => BroadcastJson(payload, null);
+
+    private void BroadcastJson(object payload, string? coalesceKey)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(payload);
 
@@ -322,7 +365,7 @@ public sealed partial class LiveEngine
         }
 
         foreach (var c in targets)
-            c.Outbox.Writer.TryWrite(bytes);
+            c.Enqueue(bytes, coalesceKey);
     }
 
     public Task RunBridgeAsync(
