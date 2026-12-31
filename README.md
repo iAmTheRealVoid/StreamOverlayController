@@ -140,6 +140,7 @@ StreamOverlayController/
     ├── Overlay/            # core/overlay-host.*, modules/{alert,coins,frame,likes} és game-guide.*
     ├── Styles/             # OverlayTheme.xaml
     └── Assets/             # gifts.json, gift-box.json, ikonok és hangok
+```
 
 ---
 
