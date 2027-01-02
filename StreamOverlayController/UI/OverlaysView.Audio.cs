@@ -50,11 +50,14 @@ public partial class OverlaysView
     {
         try
         {
-            Process.Start(new ProcessStartInfo
+            if (e.Uri is { IsAbsoluteUri: true } && e.Uri.Scheme == Uri.UriSchemeHttps)
             {
-                FileName = e.Uri.AbsoluteUri,
-                UseShellExecute = true
-            });
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = e.Uri.AbsoluteUri,
+                    UseShellExecute = true
+                });
+            }
         }
         catch
         {
@@ -98,6 +101,18 @@ public partial class OverlaysView
 
         try
         {
+            string ext = Path.GetExtension(pickedFile).ToLowerInvariant();
+            if (ext is not (".mp3" or ".wav" or ".ogg"))
+            {
+                LogRequested?.Invoke("[Alert] Nem támogatott hangformátum.");
+                return;
+            }
+            if (new FileInfo(pickedFile).Length > 25L * 1024 * 1024)
+            {
+                LogRequested?.Invoke("[Alert] A kiválasztott hangfájl túl nagy (max. 25 MB).");
+                return;
+            }
+
             string destDir = Path.Combine(_appDataDir, "assets");
             Directory.CreateDirectory(destDir);
             string fileName = Path.GetFileName(pickedFile);

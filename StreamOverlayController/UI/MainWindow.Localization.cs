@@ -41,12 +41,12 @@ public partial class MainWindow
         if (InspectorRotRightBtn is not null) InspectorRotRightBtn.ToolTip = AppLocalization.Get("inspector_rot_right_tip");
         if (InspectorLockBtn is not null) InspectorLockBtn.ToolTip = AppLocalization.Get("inspector_lock_tip");
         if (InspectorHideBtn is not null) InspectorHideBtn.ToolTip = AppLocalization.Get("inspector_hide_tip");
-        if (InspectorSettingsBtn is not null) InspectorSettingsBtn.Content = AppLocalization.Get("inspector_settings_btn");
+        if (InspectorSettingsBtnText is not null) InspectorSettingsBtnText.Text = AppLocalization.Get("inspector_settings_btn");
 
         if (CanvasTestLabelText is not null) CanvasTestLabelText.Text = AppLocalization.Get("canvas_test_label");
-        if (CanvasTestGiftBtn is not null) CanvasTestGiftBtn.Content = AppLocalization.Get("canvas_test_gift");
-        if (CanvasTestFollowBtn is not null) CanvasTestFollowBtn.Content = AppLocalization.Get("canvas_test_follow");
-        if (CanvasTestLikeBtn is not null) CanvasTestLikeBtn.Content = AppLocalization.Get("canvas_test_like");
+        if (CanvasTestGiftBtnText is not null) CanvasTestGiftBtnText.Text = AppLocalization.Get("canvas_test_gift");
+        if (CanvasTestFollowBtnText is not null) CanvasTestFollowBtnText.Text = AppLocalization.Get("canvas_test_follow");
+        if (CanvasTestLikeBtnText is not null) CanvasTestLikeBtnText.Text = AppLocalization.Get("canvas_test_like");
         if (CanvasResetTestBtn is not null) CanvasResetTestBtn.ToolTip = AppLocalization.Get("canvas_test_reset_tip");
 
         if (SettingsTitleText is not null) SettingsTitleText.Text = AppLocalization.Get("settings_title");
@@ -67,7 +67,17 @@ public partial class MainWindow
         if (ResetDefaultsButton is not null) ResetDefaultsButton.Content = AppLocalization.Get("settings_defaults");
         if (SettingsVersionText is not null) SettingsVersionText.Text = AppLocalization.Format("settings_version_label", UpdateCheckerDialog.CurrentVersionString);
         if (StudioWatcherSettingsLabel is not null) StudioWatcherSettingsLabel.Text = AppLocalization.Get("settings_studio_watcher_label");
-        if (TestStudioAlertButton is not null) TestStudioAlertButton.Content = AppLocalization.Get("settings_studio_alert_test_btn");
+        if (StudioAlertOutputLabel is not null) StudioAlertOutputLabel.Text = AppLocalization.Get("settings_studio_alert_output_label");
+        if (SettingsDebugModeCheckBox is not null) SettingsDebugModeCheckBox.Content = AppLocalization.Get("settings_debug_mode");
+        if (SettingsDebugModeDescText is not null) SettingsDebugModeDescText.Text = AppLocalization.Get("settings_debug_mode_desc");
+        if (OpenLogsFolderButton is not null) OpenLogsFolderButton.Content = AppLocalization.Get("settings_open_logs_btn");
+        PopulateStudioAlertOutputDevices();
+        if (TestStudioAlertBtnText is not null)
+        {
+            TestStudioAlertBtnText.Text = _studioAlertTestTimer is { IsEnabled: true }
+                ? AppLocalization.Format("settings_studio_alert_test_countdown_fmt", _studioAlertTestRemaining)
+                : AppLocalization.Get("settings_studio_alert_test_btn");
+        }
         if (CheckUpdatesButton is not null) CheckUpdatesButton.Content = AppLocalization.Get("settings_check_updates");
 
         if (ResetModalTitleText is not null) ResetModalTitleText.Text = AppLocalization.Get("reset_modal_title");

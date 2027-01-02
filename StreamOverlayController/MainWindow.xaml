@@ -767,18 +767,55 @@
                                 <DockPanel Margin="0,0,0,4">
                                     <Button x:Name="TestStudioAlertButton"
                                             DockPanel.Dock="Right"
-                                            Content="🔔 Riasztás teszt"
                                             Style="{StaticResource ActionButtonStyle}"
                                             Background="#3F1D1D"
                                             BorderBrush="#7F1D1D"
                                             Foreground="#FCA5A5"
-                                            Click="TestStudioAlert_Click" />
+                                            Click="TestStudioAlert_Click">
+                                        <TextBlock x:Name="TestStudioAlertBtnText"
+                                                   Text="Riasztás teszt"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
                                     <TextBlock x:Name="StudioWatcherSettingsLabel"
                                                Text="TikTok Studio ellenőrzés-figyelő:"
                                                Foreground="#CBD5E1"
                                                FontSize="12.5"
                                                VerticalAlignment="Center" />
                                 </DockPanel>
+                                <DockPanel Margin="0,8,0,4">
+                                    <ComboBox x:Name="StudioAlertOutputComboBox"
+                                              DockPanel.Dock="Right"
+                                              Width="230"
+                                              Height="30"
+                                              SelectionChanged="StudioAlertOutputComboBox_SelectionChanged" />
+                                    <TextBlock x:Name="StudioAlertOutputLabel"
+                                               Text="Riasztó hangkimenet:"
+                                               Foreground="#94A3B8"
+                                               FontSize="12"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                                <Separator Margin="0,18,0,14" />
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button x:Name="OpenLogsFolderButton"
+                                            DockPanel.Dock="Right"
+                                            Content="Log mappa megnyitása"
+                                            Style="{StaticResource ActionButtonStyle}"
+                                            Click="OpenLogsFolder_Click" />
+                                    <CheckBox x:Name="SettingsDebugModeCheckBox"
+                                              Content="Hibakeresési mód (Debug)"
+                                              Foreground="#E2E8F0"
+                                              VerticalAlignment="Center"
+                                              Checked="SettingsDebugModeCheckBox_Changed"
+                                              Unchecked="SettingsDebugModeCheckBox_Changed" />
+                                </DockPanel>
+                                <TextBlock x:Name="SettingsDebugModeDescText"
+                                           Text="Bekapcsolva megjeleníti a Nyers / Debug naplófület és a fontosabb háttér-hibaüzeneteket a felületen is (a fájlba mentés mindig aktív)."
+                                           Foreground="#94A3B8"
+                                           FontSize="11.5"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0" />
                                 <Separator Margin="0,18,0,14" />
 
                                 <DockPanel>
@@ -847,6 +884,7 @@
                                             Click="SelectLogTab_Click" />
                                     <Button x:Name="TabDebugLogButton"
                                             Content="Nyers / Debug (Bridge)"
+                                            Visibility="Collapsed"
                                             Style="{StaticResource ActionButtonStyle}"
                                             FontSize="12"
                                             Padding="8,5"
@@ -1046,7 +1084,7 @@
                                                       Tag="coins"
                                                       Click="AddSourceFromMenu_Click" />
                                             <MenuItem x:Name="AddSourceLikesMenuItem"
-                                                      Header="Top Lájkolók"
+                                                      Header="Top Kedvelők"
                                                       Tag="likes"
                                                       Click="AddSourceFromMenu_Click" />
                                             <MenuItem x:Name="AddSourceAlertMenuItem"
@@ -1063,7 +1101,9 @@
 
                                 <!-- ÉLŐ KÁRTYAKÖVETŐS FORRÁS LISTA -->
                                 <Grid x:Name="SourcesListHostGrid"
-                                      ClipToBounds="True">
+                                      Background="Transparent"
+                                      ClipToBounds="True"
+                                      MouseLeftButtonDown="SourcesListBackground_MouseLeftButtonDown">
                                     <ItemsControl x:Name="SourcesItemsControl">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -1090,7 +1130,7 @@
                                                                     Style="{StaticResource SourceIconBtnStyle}"
                                                                     Click="SourceRowSettings_Click">
                                                                 <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"
-                                                                      Stroke="#CBD5E1"
+                                                                      Stroke="#94A3B8"
                                                                       StrokeThickness="1.4"
                                                                       Fill="Transparent"
                                                                       Width="13"
@@ -1123,20 +1163,12 @@
                                                             </Button>
                                                         </StackPanel>
 
-                                                        <StackPanel Orientation="Horizontal"
-                                                                    VerticalAlignment="Center">
-                                                            <Image Source="{Binding ColorfulTypeIcon}"
-                                                                   Width="16"
-                                                                   Height="16"
-                                                                   Margin="0,0,8,0"
+                                                        <TextBlock Text="{Binding Title}"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{Binding TitleBrush}"
+                                                                   TextTrimming="CharacterEllipsis"
                                                                    VerticalAlignment="Center" />
-                                                            <TextBlock Text="{Binding Title}"
-                                                                       FontSize="12.5"
-                                                                       FontWeight="SemiBold"
-                                                                       Foreground="{Binding TitleBrush}"
-                                                                       TextTrimming="CharacterEllipsis"
-                                                                       VerticalAlignment="Center" />
-                                                        </StackPanel>
                                                     </DockPanel>
                                                 </Border>
                                                 <DataTemplate.Triggers>
@@ -1269,27 +1301,53 @@
                                                     Margin="0,0,8,0"
                                                     Click="InspectorRotateRight_Click" />
                                             <Button x:Name="InspectorLockBtn"
-                                                    Content="🔓"
                                                     ToolTip="Zárolás"
-                                                    Padding="6,2"
+                                                    Padding="6,3"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Margin="0,0,4,0"
-                                                    Click="InspectorToggleLock_Click" />
+                                                    Click="InspectorToggleLock_Click">
+                                                <Path x:Name="InspectorLockIconPath"
+                                                      Data="M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10A2,2 0 0,1 6,8H15V6A3,3 0 0,0 12,3A3,3 0 0,0 9,6H7A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18Z"
+                                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      Width="13"
+                                                      Height="13"
+                                                      Stretch="Uniform" />
+                                            </Button>
                                             <Button x:Name="InspectorHideBtn"
-                                                    Content="👁"
                                                     ToolTip="Elrejtés"
-                                                    Padding="6,2"
+                                                    Padding="6,3"
                                                     Style="{StaticResource ActionButtonStyle}"
                                                     Margin="0,0,6,0"
-                                                    Click="InspectorHideSelected_Click" />
+                                                    Click="InspectorHideSelected_Click">
+                                                <Path x:Name="InspectorHideIconPath"
+                                                      Data="M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"
+                                                      Fill="#F8FAFC"
+                                                      Width="14"
+                                                      Height="14"
+                                                      Stretch="Uniform" />
+                                            </Button>
                                             <Button x:Name="InspectorSettingsBtn"
-                                                    Content="⚙ Beállítások"
                                                     Padding="8,2"
                                                     Background="#1E40AF"
                                                     Foreground="#EFF6FF"
                                                     BorderBrush="#2563EB"
                                                     Style="{StaticResource ActionButtonStyle}"
-                                                    Click="OpenSelectedInGallery_Click" />
+                                                    Click="OpenSelectedInGallery_Click">
+                                                <StackPanel Orientation="Horizontal"
+                                                            VerticalAlignment="Center">
+                                                    <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"
+                                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                          Width="12.5"
+                                                          Height="12.5"
+                                                          Stretch="Uniform"
+                                                          Margin="0,0,5,0"
+                                                          VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="InspectorSettingsBtnText"
+                                                               Text="Beállítások"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
                                         </StackPanel>
                                     </Border>
 
@@ -1328,26 +1386,38 @@
                                                        VerticalAlignment="Center"
                                                        Margin="0,0,6,0" />
                                             <Button x:Name="CanvasTestGiftBtn"
-                                                    Content="🎁 Ajándék"
                                                     Padding="7,2"
                                                     FontSize="11.5"
                                                     Margin="0,0,4,0"
                                                     Style="{StaticResource ActionButtonStyle}"
-                                                    Click="CanvasTestGift_Click" />
+                                                    Click="CanvasTestGift_Click">
+                                                <TextBlock x:Name="CanvasTestGiftBtnText"
+                                                           Text="Ajándék"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                           VerticalAlignment="Center" />
+                                            </Button>
                                             <Button x:Name="CanvasTestFollowBtn"
-                                                    Content="👤 Követés"
                                                     Padding="7,2"
                                                     FontSize="11.5"
                                                     Margin="0,0,4,0"
                                                     Style="{StaticResource ActionButtonStyle}"
-                                                    Click="CanvasTestFollow_Click" />
+                                                    Click="CanvasTestFollow_Click">
+                                                <TextBlock x:Name="CanvasTestFollowBtnText"
+                                                           Text="Követés"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                           VerticalAlignment="Center" />
+                                            </Button>
                                             <Button x:Name="CanvasTestLikeBtn"
-                                                    Content="❤ Lájk"
                                                     Padding="7,2"
                                                     FontSize="11.5"
                                                     Margin="0,0,4,0"
                                                     Style="{StaticResource ActionButtonStyle}"
-                                                    Click="CanvasTestLike_Click" />
+                                                    Click="CanvasTestLike_Click">
+                                                <TextBlock x:Name="CanvasTestLikeBtnText"
+                                                           Text="Kedvelés"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                           VerticalAlignment="Center" />
+                                            </Button>
                                             <Button x:Name="CanvasResetTestBtn"
                                                     Content="↺"
                                                     ToolTip="Teszt adatok nullázása"
@@ -1425,6 +1495,13 @@
                                                            Width="360"
                                                            Height="640"
                                                            Stretch="Fill" />
+                                                    <Rectangle x:Name="FrameHiddenOutline"
+                                                               Stroke="#64748B"
+                                                               StrokeThickness="1.5"
+                                                               StrokeDashArray="4 3"
+                                                               Fill="#1294A3B8"
+                                                               IsHitTestVisible="False"
+                                                               Visibility="Collapsed" />
                                                     <Grid x:Name="FrameHandles"
                                                           Visibility="Collapsed">
                                                         <Border Uid="nw"
@@ -1487,7 +1564,7 @@
                                                     </TransformGroup>
                                                 </Border.RenderTransform>
                                                 <Grid>
-                                                    <StackPanel MinWidth="185">
+                                                    <StackPanel x:Name="DesignerCoinsContent" MinWidth="185">
                                                         <TextBlock x:Name="DesignerCoinsHeaderText"
                                                                    Text="Ajándékozók"
                                                                    Foreground="#F59E0B"
@@ -1765,6 +1842,16 @@
                                                         </DockPanel>
                                                     </StackPanel>
 
+                                                    <Rectangle x:Name="CoinsHiddenOutline"
+                                                               Stroke="#64748B"
+                                                               StrokeThickness="1.5"
+                                                               StrokeDashArray="4 3"
+                                                               Fill="#1294A3B8"
+                                                               RadiusX="6"
+                                                               RadiusY="6"
+                                                               Margin="-8,-6"
+                                                               IsHitTestVisible="False"
+                                                               Visibility="Collapsed" />
                                                     <Grid x:Name="CoinsHandles"
                                                           Visibility="Collapsed">
                                                         <Border Uid="nw"
@@ -1803,7 +1890,7 @@
                                                 </Grid>
                                             </Border>
 
-                                            <!-- TOP LÁJKOLÓK MODUL -->
+                                            <!-- TOP KEDVELŐK MODUL -->
                                             <Border x:Name="DesignerLikesBox"
                                                     Tag="likes"
                                                     Padding="8,6"
@@ -1827,9 +1914,9 @@
                                                     </TransformGroup>
                                                 </Border.RenderTransform>
                                                 <Grid>
-                                                    <StackPanel MinWidth="185">
+                                                    <StackPanel x:Name="DesignerLikesContent" MinWidth="185">
                                                         <TextBlock x:Name="DesignerLikesHeaderText"
-                                                                   Text="Lájkolók"
+                                                                   Text="Kedvelők"
                                                                    Foreground="#EF4444"
                                                                    FontWeight="Bold"
                                                                    FontSize="13"
@@ -2120,6 +2207,16 @@
                                                         </DockPanel>
                                                     </StackPanel>
 
+                                                    <Rectangle x:Name="LikesHiddenOutline"
+                                                               Stroke="#64748B"
+                                                               StrokeThickness="1.5"
+                                                               StrokeDashArray="4 3"
+                                                               Fill="#1294A3B8"
+                                                               RadiusX="6"
+                                                               RadiusY="6"
+                                                               Margin="-8,-6"
+                                                               IsHitTestVisible="False"
+                                                               Visibility="Collapsed" />
                                                     <Grid x:Name="LikesHandles"
                                                           Visibility="Collapsed">
                                                         <Border Uid="nw"
@@ -2184,7 +2281,8 @@
                                                     </TransformGroup>
                                                 </Border.RenderTransform>
                                                 <Grid>
-                                                    <StackPanel Orientation="Horizontal"
+                                                    <StackPanel x:Name="DesignerAlertContent"
+                                                                Orientation="Horizontal"
                                                                 HorizontalAlignment="Center"
                                                                 VerticalAlignment="Center">
                                                         <Image x:Name="DesignerGiftBoxImage"
@@ -2255,6 +2353,16 @@
                                                         </TextBlock>
                                                     </StackPanel>
 
+                                                    <Rectangle x:Name="AlertHiddenOutline"
+                                                               Stroke="#64748B"
+                                                               StrokeThickness="1.5"
+                                                               StrokeDashArray="4 3"
+                                                               Fill="#1294A3B8"
+                                                               RadiusX="6"
+                                                               RadiusY="6"
+                                                               Margin="-8,-6"
+                                                               IsHitTestVisible="False"
+                                                               Visibility="Collapsed" />
                                                     <Grid x:Name="AlertHandles"
                                                           Visibility="Collapsed">
                                                         <Border Uid="nw"

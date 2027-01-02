@@ -205,7 +205,7 @@
                                      Margin="0,0,0,8"
                                      KeyDown="TestChatTextBox_KeyDown" />
                             <Button x:Name="SendTestChatBtn"
-                                    Content="▶ Szöveg felolvasása (TTS)"
+                                    Content="Szöveg felolvasása (TTS)"
                                     Background="#166534"
                                     Foreground="#F0FDF4"
                                     BorderBrush="#22864B"
@@ -244,24 +244,60 @@
                                 </Grid.ColumnDefinitions>
                                 <Button x:Name="OpenBlocklistBtn"
                                         Grid.Column="0"
-                                        Content="🛡 Tiltólista &amp; Némítottak"
                                         Style="{StaticResource ActionButtonStyle}"
                                         Background="#1E293B"
                                         BorderBrush="#334155"
                                         Foreground="#F8FAFC"
                                         Padding="10,7"
                                         FontSize="11.5"
-                                        Click="OpenBlocklistBtn_Click" />
+                                        Click="OpenBlocklistBtn_Click">
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Path Data="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              StrokeThickness="1.7"
+                                              StrokeLineJoin="Round"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Width="13"
+                                              Height="13"
+                                              Stretch="Uniform"
+                                              Margin="0,0,6,0"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock x:Name="OpenBlocklistBtnText"
+                                                   Text="Tiltólista &amp; Némítottak"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                                 <Button x:Name="OpenDictionaryBtn"
                                         Grid.Column="2"
-                                        Content="📖 Kiejtési szótár"
                                         Style="{StaticResource ActionButtonStyle}"
                                         Background="#1E293B"
                                         BorderBrush="#334155"
                                         Foreground="#F8FAFC"
                                         Padding="10,7"
                                         FontSize="11.5"
-                                        Click="OpenDictionaryBtn_Click" />
+                                        Click="OpenDictionaryBtn_Click">
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Path Data="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              StrokeThickness="1.7"
+                                              StrokeLineJoin="Round"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Width="13"
+                                              Height="13"
+                                              Stretch="Uniform"
+                                              Margin="0,0,6,0"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock x:Name="OpenDictionaryBtnText"
+                                                   Text="Kiejtési szótár"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -370,14 +406,23 @@
                                             CornerRadius="7"
                                             Padding="10,7">
                                         <DockPanel>
-                                            <Button Content="🔇"
-                                                    DockPanel.Dock="Right"
+                                            <Button DockPanel.Dock="Right"
                                                     Style="{StaticResource MiniIconButtonStyle}"
                                                     ToolTip="{Binding MuteTooltip}"
                                                     Tag="{Binding}"
                                                     Margin="8,0,0,0"
                                                     VerticalAlignment="Center"
-                                                    Click="MuteFeedUserBtn_Click" />
+                                                    Click="MuteFeedUserBtn_Click">
+                                                <Path Data="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"
+                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      StrokeThickness="1.7"
+                                                      StrokeLineJoin="Round"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      Width="13"
+                                                      Height="13"
+                                                      Stretch="Uniform" />
+                                            </Button>
 
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal"

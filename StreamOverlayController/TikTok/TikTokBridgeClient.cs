@@ -14,6 +14,19 @@ public sealed class TikTokBridgeClient : IDisposable
     private string _lastRoomId = "";
     private string _lastBridgeErrorMsg = "";
     private DateTime _lastBridgeErrorAtUtc = DateTime.MinValue;
+    private string _activeApiKey = "";
+
+    private static string RedactSecret(string text, string secret)
+    {
+        if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(secret) || secret.Length < 6)
+            return text;
+
+        string clean = text.Replace(secret, "[REDACTED]", StringComparison.Ordinal);
+        string encoded = Uri.EscapeDataString(secret);
+        if (!string.Equals(encoded, secret, StringComparison.Ordinal))
+            clean = clean.Replace(encoded, "[REDACTED]", StringComparison.Ordinal);
+        return clean;
+    }
 
     public string LastRoomId => _lastRoomId;
     public DateTime LastOnlineAtUtc { get; private set; } = DateTime.MinValue;
@@ -130,6 +143,7 @@ public sealed class TikTokBridgeClient : IDisposable
         lock (_lock)
         {
             _bridgeProcess = process;
+            _activeApiKey = cleanKey;
         }
 
         try
@@ -172,7 +186,7 @@ public sealed class TikTokBridgeClient : IDisposable
                             lastErrLine = "";
                         }
 
-                        _log($"[Bridge stderr] {trimmed}");
+                        _log($"[Bridge stderr] {RedactSecret(trimmed, _activeApiKey)}");
                     }
                 }
                 catch (OperationCanceledException)
@@ -204,6 +218,7 @@ public sealed class TikTokBridgeClient : IDisposable
         }
         finally
         {
+            _activeApiKey = "";
             Stop();
             onStatusChanged("offline", AppLocalization.Get("status_connection_closed"));
         }
@@ -285,7 +300,7 @@ public sealed class TikTokBridgeClient : IDisposable
                         {
                             _lastBridgeErrorMsg = msg;
                             _lastBridgeErrorAtUtc = now;
-                            _log(AppLocalization.Format("log_bridge_error_prefix", msg));
+                            _log(AppLocalization.Format("log_bridge_error_prefix", RedactSecret(msg, _activeApiKey)));
                         }
                     }
                     break;
@@ -293,7 +308,7 @@ public sealed class TikTokBridgeClient : IDisposable
         }
         catch (Exception ex)
         {
-            _log($"[Bridge DBG] JSON parse hiba: {ex.Message} | line={line}");
+            _log($"[Bridge DBG] JSON parse hiba: {ex.Message} | line={RedactSecret(line, _activeApiKey)}");
         }
     }
 
@@ -338,6 +353,7 @@ public sealed class TikTokBridgeClient : IDisposable
         {
             proc = _bridgeProcess;
             _bridgeProcess = null;
+            _activeApiKey = "";
         }
 
         if (proc is null)

@@ -125,9 +125,21 @@
     } catch {}
   }
 
+  let activeWs = null;
+  let reconnectTimer = null;
+
   function connectWebSocket() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (activeWs && (activeWs.readyState === WebSocket.OPEN || activeWs.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${proto}//${window.location.host}/`);
+    activeWs = ws;
 
     ws.onmessage = (ev) => {
       try {
@@ -140,8 +152,19 @@
       } catch {}
     };
 
+    ws.onerror = () => {
+      try { ws.close(); } catch {}
+    };
+
     ws.onclose = () => {
-      setTimeout(connectWebSocket, 1500);
+      if (activeWs !== ws) return;
+      activeWs = null;
+      if (!reconnectTimer) {
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connectWebSocket();
+        }, 1500);
+      }
     };
   }
 

@@ -175,9 +175,9 @@ public sealed partial class LiveEngine : IDisposable
         _gameActions.RuleTriggered += ruleId => BroadcastJson(new { type = "game_guide_trigger", ruleId });
     }
 
-    public string GetGameGuideUrl(string theme = "glass")
+    public string GetGameGuideUrl(string theme = "transparent")
     {
-        string safeTheme = string.IsNullOrWhiteSpace(theme) ? "glass" : theme.Trim().ToLowerInvariant();
+        string safeTheme = string.IsNullOrWhiteSpace(theme) ? "transparent" : theme.Trim().ToLowerInvariant();
         return $"{LocalOverlayUrl}game-guide.html?theme={Uri.EscapeDataString(safeTheme)}";
     }
 

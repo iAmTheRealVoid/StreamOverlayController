@@ -15,11 +15,10 @@
 }
 
 .module-root[data-module="likes"] .theme-glass {
-  background: rgba(10, 15, 28, 0.68) !important;
+  background: rgba(10, 15, 28, 0.74) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 6px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(8px);
 }
 
 .module-root[data-module="likes"] .theme-neon {
@@ -42,6 +41,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+  contain: layout style;
 }
 
 .module-root[data-module="likes"] .lb-header {
@@ -69,6 +69,7 @@
   font-weight: 700;
   white-space: nowrap;
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+  contain: layout style;
 }
 
 .module-root[data-module="likes"] .lb-user-group {
@@ -112,8 +113,8 @@
 }
 
 @keyframes likesHeartPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.28); }
+  0%, 100% { transform: scale3d(1, 1, 1); }
+  50% { transform: scale3d(1.25, 1.25, 1); }
 }
 
 .module-root[data-module="likes"] .heart-icon {
@@ -121,6 +122,8 @@
   font-size: 12px;
   line-height: 1;
   color: #ef4444;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   will-change: transform;
   animation: likesHeartPulse 1.05s ease-in-out infinite;
 }

@@ -16,6 +16,12 @@ window.OverlayHost.register("coins", {
     this.currentLang = "hu";
     this._rowPool = [];
     this._emptyEl = null;
+    this._lastEmptyVisible = null;
+    this._lastEmptyText = "";
+    this._lastTheme = "";
+    this._lastFont = "";
+    this._lastHeaderText = "";
+    this._lastHeaderColor = "";
 
     this._onResize = () => {
       if (this.currentLayout) this.applyCoinsLayout(this.currentLayout);
@@ -79,16 +85,31 @@ window.OverlayHost.register("coins", {
 
     if (this.card) {
       if (cfg.FontFamily) {
-        this.card.style.fontFamily = `"${cfg.FontFamily}", "Segoe UI", sans-serif`;
+        const safeFont = String(cfg.FontFamily).replace(/["'\\;<>]/g, "").trim();
+        if (safeFont && safeFont !== this._lastFont) {
+          this.card.style.fontFamily = `"${safeFont}", "Segoe UI", sans-serif`;
+          this._lastFont = safeFont;
+        }
       }
-      this.card.classList.remove("theme-transparent", "theme-glass", "theme-neon", "theme-dark");
-      this.card.classList.add(`theme-${theme}`);
+      if (theme !== this._lastTheme) {
+        this.card.classList.remove("theme-transparent", "theme-glass", "theme-neon", "theme-dark");
+        this.card.classList.add(`theme-${theme}`);
+        this._lastTheme = theme;
+      }
     }
 
     const lang = this.getLang();
     if (this.header) {
-      this.header.textContent = cfg.HeaderText || lang.header;
-      this.header.style.color = cfg.ColorHex || "#F59E0B";
+      const headerText = cfg.HeaderText || lang.header;
+      const headerColor = cfg.ColorHex || "#F59E0B";
+      if (headerText !== this._lastHeaderText) {
+        this.header.textContent = headerText;
+        this._lastHeaderText = headerText;
+      }
+      if (headerColor !== this._lastHeaderColor) {
+        this.header.style.color = headerColor;
+        this._lastHeaderColor = headerColor;
+      }
     }
 
     this.render();
@@ -137,7 +158,20 @@ window.OverlayHost.register("coins", {
       row.appendChild(leftGroup);
       row.appendChild(scoreSpan);
       this.list.appendChild(row);
-      this._rowPool.push({ row, badge, userSpan, scoreSpan, valText });
+      this._rowPool.push({
+        row,
+        badge,
+        userSpan,
+        scoreSpan,
+        valText,
+        visible: false,
+        badgeClass: "",
+        neutralStyle: null,
+        userColor: "",
+        userName: "",
+        valColor: "",
+        formattedVal: ""
+      });
     }
   },
 
@@ -153,43 +187,75 @@ window.OverlayHost.register("coins", {
 
     const count = Math.min(this.lastRows.length, 5);
     if (this._emptyEl) {
-      this._emptyEl.style.display = count === 0 ? "" : "none";
-      if (count === 0) this._emptyEl.textContent = lang.noData;
+      const showEmpty = count === 0;
+      if (this._lastEmptyVisible !== showEmpty) {
+        this._emptyEl.style.display = showEmpty ? "" : "none";
+        this._lastEmptyVisible = showEmpty;
+      }
+      if (showEmpty && this._lastEmptyText !== lang.noData) {
+        this._emptyEl.textContent = lang.noData;
+        this._lastEmptyText = lang.noData;
+      }
     }
 
     for (let idx = 0; idx < 5; idx++) {
       const slot = this._rowPool[idx];
       if (idx >= count) {
-        slot.row.style.display = "none";
+        if (slot.visible !== false) {
+          slot.row.style.display = "none";
+          slot.visible = false;
+        }
         continue;
       }
 
       const r = this.lastRows[idx];
       const rank = idx + 1;
-      slot.row.style.display = "";
-
-      const applyRankStyle = usePodium && rank <= 3;
-      const badgeClass = `lb-rank-badge ${applyRankStyle ? `rank-${rank}` : "rank-neutral"}`;
-      if (slot.badge.className !== badgeClass) slot.badge.className = badgeClass;
-      if (!applyRankStyle) {
-        slot.badge.style.background = "transparent";
-        slot.badge.style.border = "none";
-        slot.badge.style.boxShadow = "none";
-        slot.badge.style.color = userColor;
-      } else {
-        slot.badge.style.background = "";
-        slot.badge.style.border = "";
-        slot.badge.style.boxShadow = "";
-        slot.badge.style.color = "";
+      if (slot.visible !== true) {
+        slot.row.style.display = "";
+        slot.visible = true;
       }
 
-      slot.userSpan.style.color = userColor;
-      const userName = r.user || lang.viewer;
-      if (slot.userSpan.textContent !== userName) slot.userSpan.textContent = userName;
+      const applyRankStyle = usePodium && rank <= 3;
+      const isNeutral = !applyRankStyle;
+      const badgeClass = `lb-rank-badge ${applyRankStyle ? `rank-${rank}` : "rank-neutral"}`;
+      if (slot.badgeClass !== badgeClass) {
+        slot.badge.className = badgeClass;
+        slot.badgeClass = badgeClass;
+      }
+      if (slot.neutralStyle !== isNeutral || (isNeutral && slot.userColor !== userColor)) {
+        if (isNeutral) {
+          slot.badge.style.background = "transparent";
+          slot.badge.style.border = "none";
+          slot.badge.style.boxShadow = "none";
+          slot.badge.style.color = userColor;
+        } else {
+          slot.badge.style.background = "";
+          slot.badge.style.border = "";
+          slot.badge.style.boxShadow = "";
+          slot.badge.style.color = "";
+        }
+        slot.neutralStyle = isNeutral;
+      }
 
-      slot.scoreSpan.style.color = valColor;
+      if (slot.userColor !== userColor) {
+        slot.userSpan.style.color = userColor;
+        slot.userColor = userColor;
+      }
+      const userName = r.user || lang.viewer;
+      if (slot.userName !== userName) {
+        slot.userSpan.textContent = userName;
+        slot.userName = userName;
+      }
+
+      if (slot.valColor !== valColor) {
+        slot.scoreSpan.style.color = valColor;
+        slot.valColor = valColor;
+      }
       const formatted = Number(r.coins || 0).toLocaleString(lang.locale);
-      if (slot.valText.textContent !== formatted) slot.valText.textContent = formatted;
+      if (slot.formattedVal !== formatted) {
+        slot.valText.textContent = formatted;
+        slot.formattedVal = formatted;
+      }
     }
   }
 });

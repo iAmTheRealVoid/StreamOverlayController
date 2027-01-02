@@ -86,6 +86,20 @@ public sealed partial class LiveEngine
 
             if (ctx.Request.IsWebSocketRequest)
             {
+                bool atCapacity;
+                lock (_broadcastLock)
+                {
+                    _clients.RemoveAll(c => c.Socket.State != WebSocketState.Open);
+                    atCapacity = _clients.Count >= MaxWebSocketClients;
+                }
+
+                if (atCapacity)
+                {
+                    ctx.Response.StatusCode = 503;
+                    ctx.Response.Close();
+                    return;
+                }
+
                 var wsContext = await ctx.AcceptWebSocketAsync(subProtocol: null);
                 await HandleWebSocketClientAsync(wsContext.WebSocket, ct);
                 return;
@@ -150,6 +164,13 @@ public sealed partial class LiveEngine
                 return;
             }
 
+            if (new FileInfo(fullPath).Length > MaxServedFileBytes)
+            {
+                ctx.Response.StatusCode = 413;
+                ctx.Response.Close();
+                return;
+            }
+
             byte[] bytes = await File.ReadAllBytesAsync(fullPath, ct);
             string ext = Path.GetExtension(fullPath).ToLowerInvariant();
             bool isStaticImage = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".gif" or ".svg";
@@ -167,6 +188,9 @@ public sealed partial class LiveEngine
         }
     }
 
+    private const long MaxServedFileBytes = 25 * 1024 * 1024;
+    private const int MaxWebSocketClients = 32;
+
     private static readonly HashSet<string> WebExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".html", ".htm", ".css", ".js", ".json",
@@ -176,12 +200,12 @@ public sealed partial class LiveEngine
 
     private static readonly HashSet<string> MediaExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp3", ".wav", ".ogg"
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp3", ".wav", ".ogg"
     };
 
     private string? ResolveServedFilePath(string relPath)
     {
-        if (string.IsNullOrWhiteSpace(relPath))
+        if (string.IsNullOrWhiteSpace(relPath) || relPath.Contains('\0') || Path.IsPathRooted(relPath))
             return null;
 
         string ext = Path.GetExtension(relPath);

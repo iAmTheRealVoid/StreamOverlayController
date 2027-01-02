@@ -24,6 +24,15 @@ public partial class GameControlView : WpfUserControl
     private static readonly SolidColorBrush DangerBtnBg = UiHelpers.CreateFrozenBrush(42, 21, 25);
     private static readonly SolidColorBrush DangerBtnBorder = UiHelpers.CreateFrozenBrush(127, 29, 29);
     private static readonly SolidColorBrush DangerBtnFg = UiHelpers.CreateFrozenBrush(252, 165, 165);
+    private static readonly SolidColorBrush DragPlaceholderBg = CreateFrozenAlphaBrush(140, 15, 23, 42);
+    private static readonly SolidColorBrush DragPlaceholderBorder = CreateFrozenAlphaBrush(130, 56, 189, 248);
+
+    private static SolidColorBrush CreateFrozenAlphaBrush(byte a, byte r, byte g, byte b)
+    {
+        var br = new SolidColorBrush(WpfColor.FromArgb(a, r, g, b));
+        br.Freeze();
+        return br;
+    }
 
     private CodeLabelOption[] _triggerOptions = [];
     private CodeLabelOption[] _stepTypeOptions = [];
@@ -37,6 +46,28 @@ public partial class GameControlView : WpfUserControl
     private bool _isLoadingUi;
     private bool _initialized;
     private bool _lastStatusActive;
+
+    private GameActionStep? _draggingStep;
+    private Border? _draggingStepBorder;
+    private WpfPoint _stepDragStartPoint;
+    private bool _isDraggingStepRow;
+
+    private void Root_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject src)
+        {
+            DependencyObject? cur = src;
+            while (cur is not null)
+            {
+                if (cur is WpfTextBoxBase or PasswordBox or WpfComboBox or System.Windows.Controls.Primitives.ButtonBase)
+                    return;
+                cur = VisualTreeHelper.GetParent(cur);
+            }
+        }
+
+        if (Keyboard.FocusedElement is WpfTextBoxBase or PasswordBox)
+            Keyboard.ClearFocus();
+    }
 
     public GameControlView()
     {
@@ -81,10 +112,10 @@ public partial class GameControlView : WpfUserControl
 
     private static CodeLabelOption[] BuildGuideThemeOptions() =>
     [
+        new("transparent", AppLocalization.Get("gc_theme_transparent")),
         new("glass", AppLocalization.Get("gc_theme_glass")),
         new("dark", AppLocalization.Get("gc_theme_dark")),
-        new("neon", AppLocalization.Get("gc_theme_neon")),
-        new("transparent", AppLocalization.Get("gc_theme_transparent"))
+        new("neon", AppLocalization.Get("gc_theme_neon"))
     ];
 
     internal void ApplyLanguage()
@@ -94,7 +125,7 @@ public partial class GameControlView : WpfUserControl
         try
         {
             string? selectedTriggerCode = (RuleTriggerCombo.SelectedItem as CodeLabelOption)?.Code ?? SelectedRule?.TriggerType;
-            string selectedGuideCode = (GuideThemeCombo.SelectedItem as CodeLabelOption)?.Code ?? "glass";
+            string selectedGuideCode = (GuideThemeCombo.SelectedItem as CodeLabelOption)?.Code ?? "transparent";
 
             _triggerOptions = BuildTriggerOptions();
             _stepTypeOptions = BuildStepTypeOptions();
@@ -113,17 +144,14 @@ public partial class GameControlView : WpfUserControl
             ResetDefaultsButton.Content = AppLocalization.Get("gc_defaults_btn");
             SaveConfigButton.Content = AppLocalization.Get("gc_save_btn");
             TargetWindowLabel.Text = AppLocalization.Get("gc_target_window_label");
-            TargetWindowTextBox.ToolTip = AppLocalization.Get("gc_target_window_tip");
-            CaptureWindowBtn.Content = AppLocalization.Get("gc_capture_btn");
+            TargetWindowCombo.ToolTip = AppLocalization.Get("gc_target_window_tip");
             EmergencyHotkeyLabel.Text = AppLocalization.Get("gc_emergency_hotkey_label");
-            GlobalGapLabel.Text = AppLocalization.Get("gc_global_gap_label");
-            GlobalGapMsTextBox.ToolTip = AppLocalization.Get("gc_global_gap_tip");
             BlockInputCheckBox.Content = AppLocalization.Get("gc_block_input");
-            BlockAllInputCheckBox.Content = AppLocalization.Get("gc_block_all_input");
+            BlockInputCheckBox.ToolTip = AppLocalization.Get("gc_block_input_tip");
             TestCountdownCheckBox.Content = AppLocalization.Get("gc_test_countdown");
+            TestCountdownCheckBox.ToolTip = AppLocalization.Get("gc_test_countdown_tip");
             GuideOverlayLabel.Text = AppLocalization.Get("gc_guide_label");
             CopyGuideUrlBtn.Content = AppLocalization.Get("gc_copy_url");
-            OpenGuideUrlBtn.Content = AppLocalization.Get("gc_open");
             RulesTitleText.Text = AppLocalization.Get("gc_rules_title");
             AddRuleButton.Content = AppLocalization.Get("gc_add_rule");
             RuleNameLabel.Text = AppLocalization.Get("gc_rule_name_label");
@@ -148,7 +176,8 @@ public partial class GameControlView : WpfUserControl
                 UpdateStatusBadge(AppLocalization.Get(enabled ? "gc_status_ready" : "gc_status_inactive"), active: false);
             }
 
-            RulesListBox.Items.Refresh();
+            foreach (var r in _rules)
+                r.NotifyUiChanged();
             if (SelectedRule is { } rule)
                 RebuildStepsUi(rule);
         }
@@ -166,10 +195,8 @@ public partial class GameControlView : WpfUserControl
             _config = cfg;
             MasterEnableCheckBox.IsChecked = cfg.Enabled;
             BlockInputCheckBox.IsChecked = cfg.BlockUserInputDuringAction;
-            BlockAllInputCheckBox.IsChecked = cfg.BlockAllInputDuringAction;
             TestCountdownCheckBox.IsChecked = cfg.TestUseCountdown;
-            TargetWindowTextBox.Text = cfg.TargetWindowFilter ?? "";
-            GlobalGapMsTextBox.Text = Math.Clamp(cfg.GlobalGapMs, 0, 2000).ToString(CultureInfo.InvariantCulture);
+            TargetWindowCombo.Text = cfg.TargetWindowFilter ?? "";
             EmergencyHotkeyCombo.SelectedItem = GameInputController.EmergencyHotkeys
                 .FirstOrDefault(k => k.Equals(cfg.EmergencyHotkey, StringComparison.OrdinalIgnoreCase)) ?? "F9";
 
@@ -192,16 +219,15 @@ public partial class GameControlView : WpfUserControl
 
     private GameControlConfig CollectConfigFromUi()
     {
-        int.TryParse(GlobalGapMsTextBox.Text, out int gapMs);
         return new GameControlConfig
         {
             Enabled = MasterEnableCheckBox.IsChecked == true,
             BlockUserInputDuringAction = BlockInputCheckBox.IsChecked == true,
-            BlockAllInputDuringAction = BlockAllInputCheckBox.IsChecked == true,
+            BlockAllInputDuringAction = true,
             TestUseCountdown = TestCountdownCheckBox.IsChecked == true,
             EmergencyHotkey = EmergencyHotkeyCombo.SelectedItem as string ?? "F9",
-            TargetWindowFilter = (TargetWindowTextBox.Text ?? "").Trim(),
-            GlobalGapMs = Math.Clamp(gapMs, 0, 2000),
+            TargetWindowFilter = (TargetWindowCombo.Text ?? "").Trim(),
+            GlobalGapMs = 120,
             Rules = _rules.Select(r => r.Clone()).ToList()
         };
     }
@@ -289,36 +315,25 @@ public partial class GameControlView : WpfUserControl
         OnServiceActivityLogged($"[{DateTime.Now:HH:mm:ss}] {AppLocalization.Get("gc_log_defaults_restored")}");
     }
 
-    private async void CaptureWindowBtn_Click(object sender, RoutedEventArgs e)
+    private void TargetWindowCombo_DropDownOpened(object? sender, EventArgs e)
     {
-        try
-        {
-            CaptureWindowBtn.IsEnabled = false;
-            for (int i = 3; i >= 1; i--)
-            {
-                CaptureWindowBtn.Content = AppLocalization.Format("gc_capture_countdown", i);
-                await Task.Delay(1000);
-            }
+        string currentText = TargetWindowCombo.Text ?? "";
+        var items = new List<string> { AppLocalization.Get("gc_target_window_any") };
+        items.AddRange(GameInputController.GetOpenWindowTitles());
+        TargetWindowCombo.ItemsSource = items;
+        TargetWindowCombo.Text = currentText;
+    }
 
-            string title = GameInputController.GetForegroundWindowTitle();
-            if (!string.IsNullOrWhiteSpace(title))
-            {
-                TargetWindowTextBox.Text = title;
-                OnServiceActivityLogged($"[{DateTime.Now:HH:mm:ss}] {AppLocalization.Format("gc_log_window_captured", title)}");
-            }
-            else
-            {
-                OnServiceActivityLogged($"[{DateTime.Now:HH:mm:ss}] {AppLocalization.Get("gc_log_window_read_fail")}");
-            }
-        }
-        catch (Exception ex)
+    private void TargetWindowCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TargetWindowCombo.SelectedItem is string selected &&
+            selected.Equals(AppLocalization.Get("gc_target_window_any"), StringComparison.Ordinal))
         {
-            OnServiceActivityLogged($"[{DateTime.Now:HH:mm:ss}] {AppLocalization.Format("gc_log_window_err", ex.Message)}");
-        }
-        finally
-        {
-            CaptureWindowBtn.Content = AppLocalization.Get("gc_capture_btn");
-            CaptureWindowBtn.IsEnabled = true;
+            Dispatcher.BeginInvoke(() =>
+            {
+                TargetWindowCombo.SelectedItem = null;
+                TargetWindowCombo.Text = "";
+            });
         }
     }
 
@@ -404,10 +419,10 @@ public partial class GameControlView : WpfUserControl
         rule.ScaleWithGiftCount = RuleScaleGiftCheckBox.IsChecked == true;
         rule.BlockUserInput = RuleBlockInputCheckBox.IsChecked == true;
 
-        RulesListBox.Items.Refresh();
+        rule.NotifyUiChanged();
     }
 
-    private void RebuildStepsUi(GameActionRule rule)
+    private void RebuildStepsUi(GameActionRule rule, int highlightIndex = -1, int moveDelta = 0)
     {
         StepsPanel.Children.Clear();
 
@@ -415,24 +430,79 @@ public partial class GameControlView : WpfUserControl
         {
             int idx = i;
             var step = rule.Steps[i];
+            bool isHighlighted = i == highlightIndex;
 
             var border = new Border
             {
-                Background = StepCardBg,
-                BorderBrush = StepCardBorder,
+                Background = isHighlighted
+                    ? new SolidColorBrush(WpfColor.FromRgb(23, 37, 84))
+                    : StepCardBg,
+                BorderBrush = isHighlighted
+                    ? new SolidColorBrush(WpfColor.FromRgb(56, 189, 248))
+                    : StepCardBorder,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(7),
                 Padding = new Thickness(8, 6, 8, 6),
-                Margin = new Thickness(0, 0, 0, 6)
+                Margin = new Thickness(0, 0, 0, 6),
+                Tag = step,
+                Cursor = WpfCursors.Hand
             };
 
+            border.PreviewMouseLeftButtonDown += StepRow_PreviewMouseLeftButtonDown;
+            border.PreviewMouseMove += StepRow_PreviewMouseMove;
+            border.PreviewMouseLeftButtonUp += StepRow_PreviewMouseLeftButtonUp;
+
+            if (isHighlighted)
+            {
+                var bgAnim = new ColorAnimation(
+                    WpfColor.FromRgb(23, 37, 84),
+                    WpfColor.FromRgb(15, 23, 42),
+                    TimeSpan.FromMilliseconds(450));
+                ((SolidColorBrush)border.Background).BeginAnimation(SolidColorBrush.ColorProperty, bgAnim);
+
+                var borderAnim = new ColorAnimation(
+                    WpfColor.FromRgb(56, 189, 248),
+                    WpfColor.FromRgb(30, 41, 59),
+                    TimeSpan.FromMilliseconds(450));
+                ((SolidColorBrush)border.BorderBrush).BeginAnimation(SolidColorBrush.ColorProperty, borderAnim);
+
+                if (moveDelta != 0)
+                {
+                    var tt = new TranslateTransform(0, moveDelta * -16);
+                    border.RenderTransform = tt;
+                    var slideAnim = new DoubleAnimation(
+                        moveDelta * -16,
+                        0,
+                        TimeSpan.FromMilliseconds(180))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                    };
+                    tt.BeginAnimation(TranslateTransform.YProperty, slideAnim);
+                }
+
+                border.Loaded += (_, _) => border.BringIntoView();
+            }
+
             var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(126) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(60) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(118) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(102) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(68) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(68) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var indexBadge = new TextBlock
+            {
+                Text = $"☰ {i + 1}",
+                Tag = "step-index",
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = StatusInactiveFg,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(2, 0, 4, 6),
+                Cursor = WpfCursors.SizeNS
+            };
 
             var typeCombo = new WpfComboBox
             {
@@ -475,7 +545,7 @@ public partial class GameControlView : WpfUserControl
                     keyCombo.IsEnabled = st.Code == "key";
                     holdBox.IsEnabled = st.Code is "key" or "left_click" or "right_click";
                     repBox.IsEnabled = st.Code != "delay";
-                    RulesListBox.Items.Refresh();
+                    rule.NotifyUiChanged();
                 }
             };
 
@@ -485,7 +555,7 @@ public partial class GameControlView : WpfUserControl
                 if (!string.Equals(step.Key, val, StringComparison.Ordinal))
                 {
                     step.Key = val;
-                    RulesListBox.Items.Refresh();
+                    rule.NotifyUiChanged();
                 }
             }
 
@@ -494,7 +564,7 @@ public partial class GameControlView : WpfUserControl
                 if (keyCombo.SelectedItem is string k)
                 {
                     step.Key = k;
-                    RulesListBox.Items.Refresh();
+                    rule.NotifyUiChanged();
                 }
             };
             keyCombo.LostFocus += (_, _) => SyncKeyValue();
@@ -505,7 +575,7 @@ public partial class GameControlView : WpfUserControl
                 if (int.TryParse(((WpfTextBox)repBox.Tag).Text, out int v))
                 {
                     step.RepeatCount = Math.Clamp(v, 1, 30);
-                    RulesListBox.Items.Refresh();
+                    rule.NotifyUiChanged();
                 }
             };
             ((WpfTextBox)holdBox.Tag).TextChanged += (_, _) =>
@@ -513,7 +583,7 @@ public partial class GameControlView : WpfUserControl
                 if (int.TryParse(((WpfTextBox)holdBox.Tag).Text, out int v))
                 {
                     step.HoldMs = Math.Clamp(v, 20, 10000);
-                    RulesListBox.Items.Refresh();
+                    rule.NotifyUiChanged();
                 }
             };
             ((WpfTextBox)delayBox.Tag).TextChanged += (_, _) =>
@@ -521,7 +591,7 @@ public partial class GameControlView : WpfUserControl
                 if (int.TryParse(((WpfTextBox)delayBox.Tag).Text, out int v))
                 {
                     step.DelayAfterMs = Math.Clamp(v, 0, 10000);
-                    RulesListBox.Items.Refresh();
+                    rule.NotifyUiChanged();
                 }
             };
 
@@ -538,8 +608,8 @@ public partial class GameControlView : WpfUserControl
             {
                 if (idx <= 0) return;
                 (rule.Steps[idx - 1], rule.Steps[idx]) = (rule.Steps[idx], rule.Steps[idx - 1]);
-                RebuildStepsUi(rule);
-                RulesListBox.Items.Refresh();
+                RebuildStepsUi(rule, highlightIndex: idx - 1, moveDelta: -1);
+                rule.NotifyUiChanged();
             };
 
             var downBtn = CreateMiniButton("↓", AppLocalization.Get("gc_step_down_tip"));
@@ -548,8 +618,8 @@ public partial class GameControlView : WpfUserControl
             {
                 if (idx >= rule.Steps.Count - 1) return;
                 (rule.Steps[idx + 1], rule.Steps[idx]) = (rule.Steps[idx], rule.Steps[idx + 1]);
-                RebuildStepsUi(rule);
-                RulesListBox.Items.Refresh();
+                RebuildStepsUi(rule, highlightIndex: idx + 1, moveDelta: +1);
+                rule.NotifyUiChanged();
             };
 
             var delBtn = CreateMiniButton("✕", AppLocalization.Get("gc_step_del_tip"), isDanger: true);
@@ -557,20 +627,22 @@ public partial class GameControlView : WpfUserControl
             {
                 rule.Steps.RemoveAt(idx);
                 RebuildStepsUi(rule);
-                RulesListBox.Items.Refresh();
+                rule.NotifyUiChanged();
             };
 
             actions.Children.Add(upBtn);
             actions.Children.Add(downBtn);
             actions.Children.Add(delBtn);
 
-            Grid.SetColumn(typeCol, 0);
-            Grid.SetColumn(keyCol, 1);
-            Grid.SetColumn(repBox, 2);
-            Grid.SetColumn(holdBox, 3);
-            Grid.SetColumn(delayBox, 4);
-            Grid.SetColumn(actions, 5);
+            Grid.SetColumn(indexBadge, 0);
+            Grid.SetColumn(typeCol, 1);
+            Grid.SetColumn(keyCol, 2);
+            Grid.SetColumn(repBox, 3);
+            Grid.SetColumn(holdBox, 4);
+            Grid.SetColumn(delayBox, 5);
+            Grid.SetColumn(actions, 6);
 
+            grid.Children.Add(indexBadge);
             grid.Children.Add(typeCol);
             grid.Children.Add(keyCol);
             grid.Children.Add(repBox);
@@ -580,6 +652,129 @@ public partial class GameControlView : WpfUserControl
 
             border.Child = grid;
             StepsPanel.Children.Add(border);
+        }
+    }
+
+    private void StepRow_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not Border border || border.Tag is not GameActionStep step)
+            return;
+
+        if (e.OriginalSource is DependencyObject src)
+        {
+            DependencyObject? cur = src;
+            while (cur is not null && cur != border)
+            {
+                if (cur is WpfTextBoxBase or PasswordBox or WpfComboBox or System.Windows.Controls.Primitives.ButtonBase)
+                    return;
+                cur = VisualTreeHelper.GetParent(cur);
+            }
+        }
+
+        if (Keyboard.FocusedElement is WpfTextBoxBase or PasswordBox)
+            Keyboard.ClearFocus();
+
+        _draggingStep = step;
+        _draggingStepBorder = border;
+        _stepDragStartPoint = e.GetPosition(StepsListHostGrid);
+        _isDraggingStepRow = false;
+    }
+
+    private void StepRow_PreviewMouseMove(object sender, WpfMouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed ||
+            _draggingStep is null ||
+            _draggingStepBorder is null ||
+            SelectedRule is not { } rule)
+            return;
+
+        var pos = e.GetPosition(StepsListHostGrid);
+        if (!_isDraggingStepRow)
+        {
+            if (Math.Abs(pos.Y - _stepDragStartPoint.Y) < 6)
+                return;
+
+            _isDraggingStepRow = true;
+            _draggingStepBorder.Background = DragPlaceholderBg;
+            _draggingStepBorder.BorderBrush = DragPlaceholderBorder;
+            if (_draggingStepBorder.Child is UIElement child)
+                child.Visibility = Visibility.Hidden;
+
+            int startIdx = rule.Steps.IndexOf(_draggingStep);
+            FloatingStepGhostText.Text = $"{startIdx + 1}. {_draggingStep.DisplaySummary}";
+            FloatingStepGhost.Width = Math.Max(200, StepsListHostGrid.ActualWidth - 4);
+            FloatingStepGhost.Visibility = Visibility.Visible;
+            _draggingStepBorder.CaptureMouse();
+        }
+
+        double ghostH = Math.Max(34, _draggingStepBorder.ActualHeight);
+        Canvas.SetLeft(FloatingStepGhost, 2);
+        Canvas.SetTop(FloatingStepGhost, Math.Clamp(pos.Y - (ghostH / 2.0), 0, Math.Max(0, StepsListHostGrid.ActualHeight - ghostH)));
+
+        int currentIdx = rule.Steps.IndexOf(_draggingStep);
+        if (currentIdx < 0)
+            return;
+
+        int targetIdx = 0;
+        for (int i = 0; i < StepsPanel.Children.Count; i++)
+        {
+            if (StepsPanel.Children[i] is not Border rowBorder)
+                continue;
+            double midY = rowBorder.TranslatePoint(new WpfPoint(0, rowBorder.ActualHeight / 2.0), StepsListHostGrid).Y;
+            if (pos.Y > midY)
+                targetIdx = i;
+        }
+        targetIdx = Math.Clamp(targetIdx, 0, Math.Max(0, rule.Steps.Count - 1));
+
+        if (targetIdx != currentIdx)
+        {
+            var movedStep = rule.Steps[currentIdx];
+            rule.Steps.RemoveAt(currentIdx);
+            rule.Steps.Insert(targetIdx, movedStep);
+
+            var movedEl = StepsPanel.Children[currentIdx];
+            StepsPanel.Children.RemoveAt(currentIdx);
+            StepsPanel.Children.Insert(targetIdx, movedEl);
+
+            for (int i = 0; i < StepsPanel.Children.Count; i++)
+            {
+                if (StepsPanel.Children[i] is Border rowBorder && rowBorder.Child is Grid rowGrid)
+                {
+                    foreach (UIElement el in rowGrid.Children)
+                    {
+                        if (el is TextBlock tb && Equals(tb.Tag, "step-index"))
+                        {
+                            tb.Text = $"☰ {i + 1}";
+                            break;
+                        }
+                    }
+                }
+            }
+
+            FloatingStepGhostText.Text = $"{targetIdx + 1}. {_draggingStep.DisplaySummary}";
+            rule.NotifyUiChanged();
+        }
+    }
+
+    private void StepRow_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_draggingStepBorder is { IsMouseCaptured: true } captured)
+            captured.ReleaseMouseCapture();
+
+        FloatingStepGhost.Visibility = Visibility.Collapsed;
+
+        bool wasDragging = _isDraggingStepRow;
+        var dragged = _draggingStep;
+
+        _draggingStep = null;
+        _draggingStepBorder = null;
+        _isDraggingStepRow = false;
+
+        if (wasDragging && dragged is not null && SelectedRule is { } rule)
+        {
+            int finalIdx = rule.Steps.IndexOf(dragged);
+            RebuildStepsUi(rule, highlightIndex: finalIdx);
+            rule.NotifyUiChanged();
         }
     }
 
@@ -667,8 +862,8 @@ public partial class GameControlView : WpfUserControl
             return;
 
         rule.Steps.Add(new GameActionStep { ActionType = "key", Key = "Y", HoldMs = 70, RepeatCount = 1, DelayAfterMs = 100 });
-        RebuildStepsUi(rule);
-        RulesListBox.Items.Refresh();
+        RebuildStepsUi(rule, highlightIndex: rule.Steps.Count - 1);
+        rule.NotifyUiChanged();
     }
 
     private void DuplicateRuleButton_Click(object sender, RoutedEventArgs e)
@@ -694,15 +889,6 @@ public partial class GameControlView : WpfUserControl
             RulesListBox.SelectedIndex = Math.Clamp(idx, 0, _rules.Count - 1);
     }
 
-    private void QuickTestRuleButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_service is null || sender is not FrameworkElement { Tag: GameActionRule rule })
-            return;
-
-        int countdown = TestCountdownCheckBox.IsChecked == true ? 3 : 0;
-        _service.TriggerTestRule(rule, countdown);
-    }
-
     private void TestSelectedRuleButton_Click(object sender, RoutedEventArgs e)
     {
         if (_service is null || SelectedRule is not { } rule)
@@ -714,7 +900,7 @@ public partial class GameControlView : WpfUserControl
 
     private string BuildCurrentGuideUrl()
     {
-        string theme = (GuideThemeCombo.SelectedItem as CodeLabelOption)?.Code ?? "glass";
+        string theme = (GuideThemeCombo.SelectedItem as CodeLabelOption)?.Code ?? "transparent";
         return _guideUrlProvider?.Invoke(theme) ?? $"http://127.0.0.1.nip.io:8787/game-guide.html?theme={theme}";
     }
 
@@ -735,19 +921,6 @@ public partial class GameControlView : WpfUserControl
         finally
         {
             CopyGuideUrlBtn.Content = AppLocalization.Get("gc_copy_url");
-        }
-    }
-
-    private void OpenGuideUrlBtn_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            string url = BuildCurrentGuideUrl();
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            OnServiceActivityLogged($"[{DateTime.Now:HH:mm:ss}] {AppLocalization.Format("gc_log_browser_err", ex.Message)}");
         }
     }
 }

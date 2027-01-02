@@ -67,6 +67,16 @@ const IGNORED_DECODED_METHODS = new Set([
     'WebcastPollMessage'
 ]);
 
+function redactSecrets(text) {
+    let out = String(text ?? '');
+    if (signApiKey && signApiKey.length >= 6) {
+        out = out.split(signApiKey).join('[REDACTED]');
+        const encoded = encodeURIComponent(signApiKey);
+        if (encoded !== signApiKey) out = out.split(encoded).join('[REDACTED]');
+    }
+    return out;
+}
+
 function safeJson(data, maxLen = 1500) {
     try {
         const s = JSON.stringify(data, (_, v) => {
@@ -74,9 +84,10 @@ function safeJson(data, maxLen = 1500) {
             if (v instanceof Uint8Array || Buffer.isBuffer(v)) return `<bytes:${v.length}>`;
             return v;
         });
-        return s && s.length > maxLen ? s.slice(0, maxLen) + '...<truncated>' : (s || '');
+        const clean = redactSecrets(s || '');
+        return clean.length > maxLen ? clean.slice(0, maxLen) + '...<truncated>' : clean;
     } catch (e) {
-        return String(e?.message || e);
+        return redactSecrets(e?.message || e);
     }
 }
 
@@ -141,11 +152,14 @@ function dbg(tag, data) {
         const payload = typeof data === 'string'
             ? data
             : JSON.stringify(data, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-        process.stderr.write(`[debug:${tag}] ${String(payload).slice(0, 1200)}\n`);
+        process.stderr.write(`[debug:${tag}] ${redactSecrets(payload).slice(0, 1200)}\n`);
     } catch {}
 }
 
 function emit(payload) {
+    if (payload?.type === 'error' && typeof payload.message === 'string') {
+        payload = { ...payload, message: redactSecrets(payload.message) };
+    }
     process.stdout.write(JSON.stringify(payload) + '\n');
 }
 
@@ -264,6 +278,34 @@ function handleGift(data) {
     pendingStreaks.set(key, timer);
 }
 
+const CHAT_DEDUP_TTL_MS = 10 * 60 * 1000;
+const CHAT_DEDUP_MAX = 600;
+const seenChatKeys = new Map();
+
+function isDuplicateChat(data, uniqueId, text) {
+    const rawMsgId = String(data?.common?.msgId ?? data?.msgId ?? '').trim();
+    const createTime = String(data?.common?.createTime ?? data?.createTime ?? '').trim();
+    const keys = [];
+    if (rawMsgId) keys.push(`id:${rawMsgId}`);
+    if (createTime) keys.push(`ct:${uniqueId}:${createTime}:${text}`);
+    if (keys.length === 0) return false;
+
+    const now = Date.now();
+    if (seenChatKeys.size > CHAT_DEDUP_MAX) {
+        for (const [k, ts] of seenChatKeys) {
+            if (now - ts >= CHAT_DEDUP_TTL_MS) seenChatKeys.delete(k);
+        }
+    }
+
+    for (const k of keys) {
+        const prev = seenChatKeys.get(k);
+        if (prev !== undefined && now - prev < CHAT_DEDUP_TTL_MS) return true;
+    }
+
+    for (const k of keys) seenChatKeys.set(k, now);
+    return false;
+}
+
 function createClient(hooks) {
     let streamEndedByHost = false;
     let confirmedOnline = false;
@@ -281,7 +323,8 @@ function createClient(hooks) {
     conn.on(WebcastEvent.CHAT, (data) => {
         const { user, uniqueId } = extractUser(data);
         const text = (data?.content ?? data?.comment ?? '').toString().trim();
-        if (text) emit({ type: 'chat', user, userId: uniqueId, text });
+        if (!text || isDuplicateChat(data, uniqueId, text)) return;
+        emit({ type: 'chat', user, userId: uniqueId, text });
     });
 
     conn.on(WebcastEvent.GIFT, handleGift);

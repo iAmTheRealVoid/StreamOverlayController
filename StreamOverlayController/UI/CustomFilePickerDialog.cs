@@ -5,10 +5,22 @@ internal sealed class CustomFilePickerDialog : Window
     private sealed class FileEntryItem
     {
         public string FullPath { get; set; } = "";
-        public string IconGlyph { get; set; } = "";
+        public Geometry IconData { get; set; } = FileIconGeom;
+        public WpfBrush IconStroke { get; set; } = FileIconBrush;
         public string DisplayName { get; set; } = "";
         public bool IsDirectory { get; set; }
     }
+
+    private static readonly Geometry UpIconGeom = Geometry.Parse("M12 19V5M5 12l7-7 7 7");
+    private static readonly Geometry DesktopIconGeom = Geometry.Parse("M2 3h20v14H2zM8 21h8M12 17v4");
+    private static readonly Geometry DownloadsIconGeom = Geometry.Parse("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3");
+    private static readonly Geometry DocsIconGeom = Geometry.Parse("M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8");
+    private static readonly Geometry PicturesIconGeom = Geometry.Parse("M3 3h18v18H3zM8.5 8.5a1.5 1.5 0 1 0 0 .01M21 15l-5-5L5 21");
+    private static readonly Geometry MusicIconGeom = Geometry.Parse("M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z");
+    private static readonly Geometry FolderIconGeom = Geometry.Parse("M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z");
+    private static readonly Geometry FileIconGeom = Geometry.Parse("M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6");
+    private static readonly WpfBrush FolderIconBrush = UiHelpers.CreateFrozenBrush(203, 213, 225);
+    private static readonly WpfBrush FileIconBrush = UiHelpers.CreateFrozenBrush(148, 163, 184);
 
     private readonly string[] _allowedExtensions;
     private readonly WpfComboBox _driveCombo;
@@ -78,7 +90,28 @@ internal sealed class CustomFilePickerDialog : Window
 
         // Navigációs sáv
         var navPanel = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var upBtn = CreateRoundedButton(AppLocalization.Get("picker_up"), "#1E293B", "#334155", 8);
+        var upContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        upContent.Children.Add(new WpfPath
+        {
+            Data = UpIconGeom,
+            Stroke = UiHelpers.CreateFrozenBrush(248, 250, 252),
+            StrokeThickness = 1.7,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            Width = 12,
+            Height = 12,
+            Stretch = Stretch.Uniform,
+            Margin = new Thickness(0, 0, 5, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        upContent.Children.Add(new TextBlock
+        {
+            Text = AppLocalization.Get("picker_up"),
+            Foreground = UiHelpers.CreateFrozenBrush(248, 250, 252),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        var upBtn = CreateRoundedButton(upContent, "#1E293B", "#334155", 8);
         upBtn.Margin = new Thickness(0, 0, 6, 0);
         upBtn.Click += (_, _) =>
         {
@@ -115,11 +148,11 @@ internal sealed class CustomFilePickerDialog : Window
         midGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var placesStack = new StackPanel();
-        AddQuickPlace(placesStack, "🖥", AppLocalization.Get("picker_desktop"), Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
-        AddQuickPlace(placesStack, "⬇", AppLocalization.Get("picker_downloads"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
-        AddQuickPlace(placesStack, "📄", AppLocalization.Get("picker_documents"), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        AddQuickPlace(placesStack, "🖼", AppLocalization.Get("picker_pictures"), Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
-        AddQuickPlace(placesStack, "🎵", AppLocalization.Get("picker_music"), Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
+        AddQuickPlace(placesStack, DesktopIconGeom, AppLocalization.Get("picker_desktop"), Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
+        AddQuickPlace(placesStack, DownloadsIconGeom, AppLocalization.Get("picker_downloads"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+        AddQuickPlace(placesStack, DocsIconGeom, AppLocalization.Get("picker_documents"), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        AddQuickPlace(placesStack, PicturesIconGeom, AppLocalization.Get("picker_pictures"), Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+        AddQuickPlace(placesStack, MusicIconGeom, AppLocalization.Get("picker_music"), Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
 
         var placesBorder = new Border
         {
@@ -160,10 +193,18 @@ internal sealed class CustomFilePickerDialog : Window
         iconBox.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 6, 0));
         iconBox.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
-        var iconFactory = new FrameworkElementFactory(typeof(TextBlock));
-        iconFactory.SetBinding(TextBlock.TextProperty, new WpfBinding(nameof(FileEntryItem.IconGlyph)));
-        iconFactory.SetValue(TextBlock.FontSizeProperty, 13.0);
+        var iconFactory = new FrameworkElementFactory(typeof(WpfPath));
+        iconFactory.SetBinding(WpfPath.DataProperty, new WpfBinding(nameof(FileEntryItem.IconData)));
+        iconFactory.SetBinding(WpfPath.StrokeProperty, new WpfBinding(nameof(FileEntryItem.IconStroke)));
+        iconFactory.SetValue(WpfPath.StrokeThicknessProperty, 1.6);
+        iconFactory.SetValue(WpfPath.StrokeLineJoinProperty, PenLineJoin.Round);
+        iconFactory.SetValue(WpfPath.StrokeStartLineCapProperty, PenLineCap.Round);
+        iconFactory.SetValue(WpfPath.StrokeEndLineCapProperty, PenLineCap.Round);
+        iconFactory.SetValue(FrameworkElement.WidthProperty, 14.0);
+        iconFactory.SetValue(FrameworkElement.HeightProperty, 14.0);
+        iconFactory.SetValue(WpfPath.StretchProperty, Stretch.Uniform);
         iconFactory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        iconFactory.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         iconBox.AppendChild(iconFactory);
 
         var nameFactory = new FrameworkElementFactory(typeof(TextBlock));
@@ -248,19 +289,26 @@ internal sealed class CustomFilePickerDialog : Window
         return dlg.ShowDialog() == true ? dlg.SelectedFilePath : null;
     }
 
-    private void AddQuickPlace(StackPanel host, string glyph, string label, string targetPath)
+    private void AddQuickPlace(StackPanel host, Geometry iconData, string label, string targetPath)
     {
         if (!Directory.Exists(targetPath))
             return;
 
         var contentGrid = new Grid();
-        contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
+        contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
         contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var glyphBlock = new TextBlock
+        var glyphBlock = new WpfPath
         {
-            Text = glyph,
-            FontSize = 13,
+            Data = iconData,
+            Stroke = FileIconBrush,
+            StrokeThickness = 1.6,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            Width = 13.5,
+            Height = 13.5,
+            Stretch = Stretch.Uniform,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -309,7 +357,8 @@ internal sealed class CustomFilePickerDialog : Window
                 items.Add(new FileEntryItem
                 {
                     FullPath = sub,
-                    IconGlyph = "📁",
+                    IconData = FolderIconGeom,
+                    IconStroke = FolderIconBrush,
                     DisplayName = di.Name,
                     IsDirectory = true
                 });
@@ -325,7 +374,8 @@ internal sealed class CustomFilePickerDialog : Window
                 items.Add(new FileEntryItem
                 {
                     FullPath = file,
-                    IconGlyph = "📄",
+                    IconData = FileIconGeom,
+                    IconStroke = FileIconBrush,
                     DisplayName = fi.Name,
                     IsDirectory = false
                 });

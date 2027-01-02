@@ -37,7 +37,12 @@ window.OverlayHost.register("alert", {
     this.currentLayout = null;
     this.currentLang = "hu";
     this.alertTimer = null;
+    this.alertCleanupTimer = null;
+    this.lottiePlayTimer = null;
     this.activeLottie = null;
+    this._lottieRequestSeq = 0;
+    this._giftBoxJsonText = null;
+    this._giftBoxFetchPromise = null;
 
     this.ttsQueue = [];
     this.ttsPlaying = false;
@@ -125,15 +130,37 @@ window.OverlayHost.register("alert", {
 
     if (this.card) {
       if (cfg.FontFamily) {
-        this.card.style.fontFamily = `"${cfg.FontFamily}", "Segoe UI", sans-serif`;
+        const safeFont = String(cfg.FontFamily).replace(/["'\\;<>]/g, "").trim();
+        if (safeFont) this.card.style.fontFamily = `"${safeFont}", "Segoe UI", sans-serif`;
       }
       this.card.classList.remove("theme-transparent", "theme-glass", "theme-neon", "theme-dark");
       this.card.classList.add(`theme-${theme}`);
     }
   },
 
+  releaseAudio(audio) {
+    if (!audio) return;
+    try {
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    } catch {}
+  },
+
   clearAlertMedia() {
+    this._lottieRequestSeq++;
+    if (this.lottiePlayTimer) {
+      clearTimeout(this.lottiePlayTimer);
+      this.lottiePlayTimer = null;
+    }
+    if (this.alertCleanupTimer) {
+      clearTimeout(this.alertCleanupTimer);
+      this.alertCleanupTimer = null;
+    }
     if (this.activeLottie) {
+      try { this.activeLottie.stop(); } catch {}
       try { this.activeLottie.destroy(); } catch {}
       this.activeLottie = null;
     }
@@ -144,11 +171,16 @@ window.OverlayHost.register("alert", {
     if (this.alertMainImg) {
       this.alertMainImg.style.display = "none";
       this.alertMainImg.classList.remove("avatar-round");
+      this.alertMainImg.removeAttribute("src");
     }
   },
 
+  isSafeMediaUrl(url) {
+    return typeof url === "string" && (/^\/(?!\/)/.test(url) || /^https:\/\//i.test(url));
+  },
+
   showStaticAlertIcon(src, isRound = false) {
-    if (!this.alertMainImg) return;
+    if (!this.alertMainImg || !this.isSafeMediaUrl(src)) return;
     if (this.alertLottieBox) {
       this.alertLottieBox.innerHTML = "";
       this.alertLottieBox.style.display = "none";
@@ -158,20 +190,46 @@ window.OverlayHost.register("alert", {
     this.alertMainImg.style.display = "block";
   },
 
+  loadGiftBoxAnimData() {
+    if (this._giftBoxJsonText !== null) {
+      return Promise.resolve(JSON.parse(this._giftBoxJsonText));
+    }
+    if (!this._giftBoxFetchPromise) {
+      this._giftBoxFetchPromise = fetch("/gift-box.json", { cache: "no-cache" })
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(text => {
+          this._giftBoxJsonText = text;
+          return text;
+        })
+        .catch(err => {
+          this._giftBoxFetchPromise = null;
+          throw err;
+        });
+    }
+    return this._giftBoxFetchPromise.then(text => JSON.parse(text));
+  },
+
   showGiftBoxLottie() {
     if (typeof lottie === "undefined" || !this.alertLottieBox) {
       this.showStaticAlertIcon("/gift-box.png", false);
       return;
     }
 
+    const reqSeq = ++this._lottieRequestSeq;
     this.alertLottieBox.style.display = "block";
-    fetch("/gift-box.json", { cache: "no-cache" })
-      .then(res => {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
+    this.loadGiftBoxAnimData()
       .then(animData => {
-        if (!this.alertLottieBox || this.alertLottieBox.style.display === "none") return;
+        if (reqSeq !== this._lottieRequestSeq || !this.alertLottieBox || this.alertLottieBox.style.display === "none") {
+          return;
+        }
+        if (this.activeLottie) {
+          try { this.activeLottie.stop(); } catch {}
+          try { this.activeLottie.destroy(); } catch {}
+          this.activeLottie = null;
+        }
         this.activeLottie = lottie.loadAnimation({
           container: this.alertLottieBox,
           renderer: "svg",
@@ -181,21 +239,37 @@ window.OverlayHost.register("alert", {
         });
         this.activeLottie.setSpeed(1.0);
         this.activeLottie.goToAndStop(0, true);
-        setTimeout(() => {
-          if (this.activeLottie) this.activeLottie.play();
+        if (this.lottiePlayTimer) clearTimeout(this.lottiePlayTimer);
+        this.lottiePlayTimer = setTimeout(() => {
+          this.lottiePlayTimer = null;
+          if (reqSeq === this._lottieRequestSeq && this.activeLottie) {
+            this.activeLottie.play();
+          }
         }, 250);
       })
       .catch(() => {
-        this.showStaticAlertIcon("/gift-box.png", false);
+        if (reqSeq === this._lottieRequestSeq) {
+          this.showStaticAlertIcon("/gift-box.png", false);
+        }
       });
   },
 
   playSound(url, volume = 0.85) {
-    if (!url) return;
+    if (!this.isSafeMediaUrl(url)) return;
     try {
       const audio = new Audio(url);
       audio.volume = Math.max(0, Math.min(1, Number(volume)));
-      audio.play().catch(() => {});
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(guard);
+        this.releaseAudio(audio);
+      };
+      const guard = setTimeout(done, 30000);
+      audio.onended = done;
+      audio.onerror = done;
+      audio.play().catch(done);
     } catch {}
   },
 
@@ -212,6 +286,9 @@ window.OverlayHost.register("alert", {
     const user = payload.user || lang.viewer;
     const vol = typeof this.currentLayout?.AlertVolume === "number" ? this.currentLayout.AlertVolume : 0.85;
 
+    clearTimeout(this.alertTimer);
+    clearTimeout(this.alertCleanupTimer);
+    this.alertCleanupTimer = null;
     this.clearAlertMedia();
     this.alertTextRow.innerHTML = "";
     this.alertTextRow.style.color = bodyColor;
@@ -265,6 +342,11 @@ window.OverlayHost.register("alert", {
     clearTimeout(this.alertTimer);
     this.alertTimer = setTimeout(() => {
       this.card.classList.remove("alert-visible");
+      clearTimeout(this.alertCleanupTimer);
+      this.alertCleanupTimer = setTimeout(() => {
+        this.alertCleanupTimer = null;
+        this.clearAlertMedia();
+      }, 350);
     }, 4500);
   },
 
@@ -283,7 +365,7 @@ window.OverlayHost.register("alert", {
         s.textContent = part.slice(6, -2);
         this.alertTextRow.appendChild(s);
       } else if (part === "[[GIFTICON]]") {
-        if (giftImgUrl) {
+        if (this.isSafeMediaUrl(giftImgUrl)) {
           const img = document.createElement("img");
           img.className = "alert-gift-inline";
           img.src = giftImgUrl;
@@ -318,6 +400,7 @@ window.OverlayHost.register("alert", {
       if (finished) return;
       finished = true;
       clearTimeout(guard);
+      this.releaseAudio(audio);
       if (this.currentTtsAudio === audio) this.currentTtsAudio = null;
       this.ttsPlaying = false;
       this.pumpTts();

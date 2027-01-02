@@ -63,92 +63,13 @@ internal sealed class SourceLayerViewModel
 
     public Visibility NormalContentVisibility => IsDragPlaceholder ? Visibility.Hidden : Visibility.Visible;
 
-    public DrawingImage ColorfulTypeIcon => Key switch
-    {
-        "coins" => BuildGiftIcon(),
-        "likes" => BuildHeartIcon(),
-        "frame" => BuildFrameIcon(),
-        _ => BuildBellIcon()
-    };
-
-    private static DrawingImage BuildGiftIcon()
-    {
-        var group = new DrawingGroup();
-        group.Children.Add(new GeometryDrawing(
-            new SolidColorBrush(System.Windows.Media.Color.FromRgb(245, 158, 11)), null,
-            Geometry.Parse("M3,9 H21 V21 A2,2 0 0,1 19,23 H5 A2,2 0 0,1 3,21 Z")));
-        group.Children.Add(new GeometryDrawing(
-            new SolidColorBrush(System.Windows.Media.Color.FromRgb(251, 191, 36)), null,
-            Geometry.Parse("M2,6 H22 V10 H2 Z")));
-        group.Children.Add(new GeometryDrawing(
-            new SolidColorBrush(System.Windows.Media.Color.FromRgb(239, 68, 68)), null,
-            Geometry.Parse("M10.5,6 H13.5 V23 H10.5 Z M12,6 C9,6 6,4 7.5,2 C9,0.5 11.5,3 12,6 Z M12,6 C15,6 18,4 16.5,2 C15,0.5 12.5,3 12,6 Z")));
-        var img = new DrawingImage(group);
-        img.Freeze();
-        return img;
-    }
-
-    private static DrawingImage BuildHeartIcon()
-    {
-        var group = new DrawingGroup();
-        var grad = new LinearGradientBrush(
-            System.Windows.Media.Color.FromRgb(251, 113, 133),
-            System.Windows.Media.Color.FromRgb(225, 29, 72),
-            45);
-        group.Children.Add(new GeometryDrawing(
-            grad, null,
-            Geometry.Parse("M12,21.35 L10.55,20.03 C5.4,15.36 2,12.27 2,8.5 C2,5.41 4.42,3 7.5,3 C9.24,3 10.91,3.81 12,5.08 C13.09,3.81 14.76,3 16.5,3 C19.58,3 22,5.41 22,8.5 C22,12.27 18.6,15.36 13.45,20.03 Z")));
-        var img = new DrawingImage(group);
-        img.Freeze();
-        return img;
-    }
-
-    private static DrawingImage BuildFrameIcon()
-    {
-        var group = new DrawingGroup();
-        var grad = new LinearGradientBrush(
-            System.Windows.Media.Color.FromRgb(192, 132, 252),
-            System.Windows.Media.Color.FromRgb(126, 34, 206),
-            45);
-        group.Children.Add(new GeometryDrawing(
-            grad, null,
-            Geometry.Parse("M3,5 A2,2 0 0,1 5,3 H19 A2,2 0 0,1 21,5 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 Z")));
-        group.Children.Add(new GeometryDrawing(
-            new SolidColorBrush(System.Windows.Media.Color.FromRgb(244, 114, 182)), null,
-            Geometry.Parse("M5,18 L9.5,12.5 L13,16.5 L16,13 L19,18 Z")));
-        group.Children.Add(new GeometryDrawing(
-            new SolidColorBrush(System.Windows.Media.Color.FromRgb(253, 224, 71)), null,
-            new EllipseGeometry(new System.Windows.Point(8.5, 8.2), 1.8, 1.8)));
-        var img = new DrawingImage(group);
-        img.Freeze();
-        return img;
-    }
-
-    private static DrawingImage BuildBellIcon()
-    {
-        var group = new DrawingGroup();
-        var grad = new LinearGradientBrush(
-            System.Windows.Media.Color.FromRgb(56, 189, 248),
-            System.Windows.Media.Color.FromRgb(2, 132, 199),
-            90);
-        group.Children.Add(new GeometryDrawing(
-            grad, null,
-            Geometry.Parse("M18,16 V11 C18,7.93 16.36,5.36 13.5,4.68 V4 A1.5,1.5 0 0,0 12,2.5 A1.5,1.5 0 0,0 10.5,4 V4.68 C7.63,5.36 6,7.92 6,11 V16 L4,18 V19 H20 V18 Z")));
-        group.Children.Add(new GeometryDrawing(
-            new SolidColorBrush(System.Windows.Media.Color.FromRgb(250, 204, 21)), null,
-            Geometry.Parse("M10,20 H14 A2,2 0 0,1 10,20 Z")));
-        var img = new DrawingImage(group);
-        img.Freeze();
-        return img;
-    }
-
     public Geometry EyeGeometry => IsVisible
         ? Geometry.Parse("M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z")
         : Geometry.Parse("M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5Z");
 
     public System.Windows.Media.Brush EyeStroke => new SolidColorBrush(
         IsVisible
-            ? System.Windows.Media.Color.FromRgb(56, 189, 248)
+            ? System.Windows.Media.Color.FromRgb(148, 163, 184)
             : System.Windows.Media.Color.FromRgb(239, 68, 68));
 
     public Geometry LockGeometry => IsLocked
@@ -160,7 +81,7 @@ internal sealed class SourceLayerViewModel
             ? System.Windows.Media.Color.FromRgb(245, 158, 11)
             : System.Windows.Media.Color.FromRgb(148, 163, 184));
 
-    public Visibility HoverControlsVisibility => IsLocked ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HoverControlsVisibility => (IsLocked || !IsVisible) ? Visibility.Visible : Visibility.Collapsed;
 
     public System.Windows.Media.Brush RowBackground => IsDragPlaceholder
         ? new SolidColorBrush(System.Windows.Media.Color.FromArgb(140, 15, 23, 42))
@@ -196,6 +117,8 @@ internal sealed class AppSettings
     public double TtsRate { get; set; } = 1.0;
     public int TtsPitchHz { get; set; } = 0;
     public int TtsVolumePercent { get; set; } = 90;
+    public string StudioAlertOutputDevice { get; set; } = "";
+    public bool DebugMode { get; set; } = false;
     public List<ChatCommandItem> ChatCommands { get; set; } =
     [
         new() { Trigger = "!dc", ResponseText = "Csatlakozz a Discord szerverünkhöz!", CooldownSeconds = 15 },
@@ -211,6 +134,7 @@ internal sealed class BoxLayoutItem
     public double Rotation { get; set; } = 0.0;
     public int ZIndex { get; set; } = 10;
     public bool Visible { get; set; } = true;
+    public bool Hidden { get; set; } = false;
     public bool Locked { get; set; } = false;
     public string HeaderText { get; set; } = "";
     public string FontFamily { get; set; } = "Montserrat";
@@ -233,6 +157,7 @@ internal sealed class BoxLayoutItem
         Rotation = Rotation,
         ZIndex = ZIndex,
         Visible = Visible,
+        Hidden = Hidden,
         Locked = Locked,
         HeaderText = HeaderText,
         FontFamily = FontFamily,

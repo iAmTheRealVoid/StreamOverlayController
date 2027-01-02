@@ -197,6 +197,57 @@ internal sealed class GameInputController : IDisposable
         }
     }
 
+    private static readonly HashSet<string> IgnoredShellWindowTitles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Program Manager",
+        "Windows Input Experience",
+        "Default IME",
+        "MSCTFIME UI"
+    };
+
+    public static List<string> GetOpenWindowTitles()
+    {
+        var titles = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        uint selfPid = (uint)Environment.ProcessId;
+
+        try
+        {
+            EnumWindows((hwnd, _) =>
+            {
+                if (!IsWindowVisible(hwnd))
+                    return true;
+
+                int len = GetWindowTextLength(hwnd);
+                if (len <= 0)
+                    return true;
+
+                GetWindowThreadProcessId(hwnd, out uint pid);
+                if (pid == selfPid)
+                    return true;
+
+                var sb = new StringBuilder(len + 1);
+                if (GetWindowText(hwnd, sb, sb.Capacity) <= 0)
+                    return true;
+
+                string title = sb.ToString().Trim();
+                if (string.IsNullOrWhiteSpace(title) || IgnoredShellWindowTitles.Contains(title))
+                    return true;
+
+                if (seen.Add(title))
+                    titles.Add(title);
+
+                return true;
+            }, IntPtr.Zero);
+        }
+        catch
+        {
+        }
+
+        titles.Sort(StringComparer.OrdinalIgnoreCase);
+        return titles;
+    }
+
     public bool IsForegroundMatching(string? filter)
     {
         if (string.IsNullOrWhiteSpace(filter))
@@ -743,6 +794,16 @@ internal sealed class GameInputController : IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);

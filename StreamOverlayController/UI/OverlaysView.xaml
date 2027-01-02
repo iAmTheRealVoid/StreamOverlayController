@@ -60,14 +60,31 @@
                                                Foreground="#F59E0B"
                                                VerticalAlignment="Center" />
                                     <Button x:Name="CardCoinsUrlBtn"
-                                            Content="🔗 URL"
                                             Tag="coins"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
                                             FontSize="11"
                                             Style="{StaticResource ActionButtonStyle}"
                                             ToolTip="Különálló modul URL másolása"
-                                            Click="CopyModuleUrl_Click" />
+                                            Click="CopyModuleUrl_Click">
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <Path Data="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Width="11.5"
+                                                  Height="11.5"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,5,0"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="URL"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </DockPanel>
                                 <TextBlock x:Name="CardCoinsDesc"
                                            Text="Élő ranglista a legtöbb érmét küldő nézőkről, pörgő érme ikonnal és dobogós kiemeléssel."
@@ -103,14 +120,31 @@
                                                Foreground="#EF4444"
                                                VerticalAlignment="Center" />
                                     <Button x:Name="CardLikesUrlBtn"
-                                            Content="🔗 URL"
                                             Tag="likes"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
                                             FontSize="11"
                                             Style="{StaticResource ActionButtonStyle}"
                                             ToolTip="Különálló modul URL másolása"
-                                            Click="CopyModuleUrl_Click" />
+                                            Click="CopyModuleUrl_Click">
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <Path Data="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Width="11.5"
+                                                  Height="11.5"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,5,0"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="URL"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </DockPanel>
                                 <TextBlock x:Name="CardLikesDesc"
                                            Text="Valós idejű kedvelés-ranglista pulzáló szív ikonnal, dobogós kiemeléssel és testreszabható betűtípussal."
@@ -146,17 +180,34 @@
                                                Foreground="#38BDF8"
                                                VerticalAlignment="Center" />
                                     <Button x:Name="CardAlertUrlBtn"
-                                            Content="🔗 URL"
                                             Tag="alert"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
                                             FontSize="11"
                                             Style="{StaticResource ActionButtonStyle}"
                                             ToolTip="Különálló modul URL másolása"
-                                            Click="CopyModuleUrl_Click" />
+                                            Click="CopyModuleUrl_Click">
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <Path Data="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Width="11.5"
+                                                  Height="11.5"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,5,0"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="URL"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </DockPanel>
                                 <TextBlock x:Name="CardAlertDesc"
-                                           Text="Követés, ajándék és lájk-mérföldkő felugró értesítés külön követés és ajándék hanggal."
+                                           Text="Követés, ajándék és kedvelés-mérföldkő felugró értesítés külön követés és ajándék hanggal."
                                            FontSize="12"
                                            Foreground="#CBD5E1"
                                            TextWrapping="Wrap"
@@ -189,14 +240,31 @@
                                                Foreground="#A855F7"
                                                VerticalAlignment="Center" />
                                     <Button x:Name="CardFrameUrlBtn"
-                                            Content="🔗 URL"
                                             Tag="frame"
                                             HorizontalAlignment="Right"
                                             Padding="7,3"
                                             FontSize="11"
                                             Style="{StaticResource ActionButtonStyle}"
                                             ToolTip="Különálló modul URL másolása"
-                                            Click="CopyModuleUrl_Click" />
+                                            Click="CopyModuleUrl_Click">
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <Path Data="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Width="11.5"
+                                                  Height="11.5"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,5,0"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="URL"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </DockPanel>
                                 <TextBlock x:Name="CardFrameDesc"
                                            Text="Teljes képernyős PNG/GIF/WEBP keret vagy saját logó elhelyezése a vászon bármely rétegén."
@@ -623,7 +691,7 @@
                                      TextChanged="AlertTemplate_TextChanged" />
 
                             <TextBlock x:Name="AlertTplLikeLabel"
-                                       Text="Alert szöveg sablon (Lájk mérföldkő):"
+                                       Text="Alert szöveg sablon (Kedvelés mérföldkő):"
                                        FontSize="12"
                                        Foreground="#CBD5E1"
                                        Margin="0,0,0,3" />
@@ -713,57 +781,30 @@
                                         FontSize="11.5"
                                         Style="{StaticResource ActionButtonStyle}"
                                         Click="TestGiftOverlay_Click">
-                                    <StackPanel Orientation="Horizontal"
-                                                HorizontalAlignment="Center">
-                                        <Path Data="M20,6H17.82C17.93,5.69 18,5.35 18,5A3,3 0 0,0 15,2C13.95,2 13.04,2.54 12.5,3.35L12,4.02L11.5,3.34C10.96,2.54 10.05,2 9,2A3,3 0 0,0 6,5C6,5.35 6.07,5.69 6.18,6H4C2.89,6 2,6.89 2,8V11C2,11.55 2.45,12 3,12H4V20C4,21.11 4.89,22 6,22H18C19.11,22 20,21.11 20,20V12H21C21.55,12 22,11.55 22,11V8C22,6.89 21.11,6 20,6M15,4A1,1 0 0,1 16,5A1,1 0 0,1 15,6C14.45,6 14,5.55 14,5A1,1 0 0,1 15,4M9,4A1,1 0 0,1 10,5A1,1 0 0,1 9,6C8.45,6 8,5.55 8,5A1,1 0 0,1 9,4M11,20H6V12H11V20M18,20H13V12H18V20M20,10H4V8H20V10Z"
-                                              Fill="#F59E0B"
-                                              Width="13"
-                                              Height="13"
-                                              Stretch="Uniform"
-                                              Margin="0,0,5,0"
-                                              VerticalAlignment="Center" />
-                                        <TextBlock x:Name="AlertTestGiftBtnText"
-                                                   Text="Ajándék"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Name="AlertTestGiftBtnText"
+                                               Text="Ajándék"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
                                 </Button>
                                 <Button Margin="2,0"
                                         Padding="4,6"
                                         FontSize="11.5"
                                         Style="{StaticResource ActionButtonStyle}"
                                         Click="TestFollowOverlay_Click">
-                                    <StackPanel Orientation="Horizontal"
-                                                HorizontalAlignment="Center">
-                                        <Path Data="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z"
-                                              Fill="#38BDF8"
-                                              Width="14"
-                                              Height="14"
-                                              Stretch="Uniform"
-                                              Margin="0,0,5,0"
-                                              VerticalAlignment="Center" />
-                                        <TextBlock x:Name="AlertTestFollowBtnText"
-                                                   Text="Követés"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Name="AlertTestFollowBtnText"
+                                               Text="Követés"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
                                 </Button>
                                 <Button Margin="3,0,0,0"
                                         Padding="4,6"
                                         FontSize="11.5"
                                         Style="{StaticResource ActionButtonStyle}"
                                         Click="TestLikeOverlay_Click">
-                                    <StackPanel Orientation="Horizontal"
-                                                HorizontalAlignment="Center">
-                                        <Path Data="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"
-                                              Fill="#F43F5E"
-                                              Width="13"
-                                              Height="13"
-                                              Stretch="Uniform"
-                                              Margin="0,0,5,0"
-                                              VerticalAlignment="Center" />
-                                        <TextBlock x:Name="AlertTestLikeBtnText"
-                                                   Text="Lájk"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Name="AlertTestLikeBtnText"
+                                               Text="Kedvelés"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
                                 </Button>
                             </UniformGrid>
 
@@ -905,7 +946,7 @@
                                 </DockPanel>
                             </Border>
 
-                            <!-- 3. HANGKÁRTYA: LÁJK MÉRFÖLDKŐ ALERT HANG -->
+                            <!-- 3. HANGKÁRTYA: KEDVELÉS MÉRFÖLDKŐ ALERT HANG -->
                             <Border Background="#0F172A"
                                     BorderBrush="#334155"
                                     BorderThickness="1"
@@ -920,7 +961,7 @@
                                                 Height="30"
                                                 Margin="0,0,4,0"
                                                 Tag="like"
-                                                ToolTip="Lájk mérföldkő hang kiválasztása"
+                                                ToolTip="Kedvelés mérföldkő hang kiválasztása"
                                                 Style="{StaticResource SourceIconBtnStyle}"
                                                 Click="OpenAudioPickerModal_Click">
                                             <Path Data="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"
@@ -932,7 +973,7 @@
                                         <Button Width="30"
                                                 Height="30"
                                                 Tag="like"
-                                                ToolTip="Lájk mérföldkő hang visszaállítása"
+                                                ToolTip="Kedvelés mérföldkő hang visszaállítása"
                                                 Style="{StaticResource SourceIconBtnStyle}"
                                                 Click="InspectorResetAlertSound_Click">
                                             <Path Data="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"
@@ -961,7 +1002,7 @@
 
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock x:Name="LikeSoundTitleLabel"
-                                                   Text="Lájk mérföldkő alert hang"
+                                                   Text="Kedvelés mérföldkő alert hang"
                                                    Foreground="#94A3B8"
                                                    FontSize="11.5" />
                                         <TextBlock x:Name="ActiveLikeSoundNameText"

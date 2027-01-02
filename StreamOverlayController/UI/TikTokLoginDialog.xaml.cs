@@ -26,6 +26,9 @@ public partial class TikTokLoginDialog : Window
         {
             var env = await CoreWebView2Environment.CreateAsync(userDataFolder: _userDataFolder);
             await Browser.EnsureCoreWebView2Async(env);
+            Browser.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            Browser.CoreWebView2.Settings.AreDefaultScriptDialogsEnabled = false;
+            Browser.CoreWebView2.Settings.AreHostObjectsAllowed = false;
 
             Browser.CoreWebView2.NavigationCompleted += CoreWebView2_NavigationCompleted;
             Browser.Source = new Uri("https://www.tiktok.com/login");
@@ -56,16 +59,18 @@ public partial class TikTokLoginDialog : Window
 
             string url = Browser.Source?.ToString() ?? "";
             var m = Regex.Match(url, @"tiktok\.com/@([A-Za-z0-9._-]+)", RegexOptions.IgnoreCase);
+            string candidateUsername;
             if (m.Success)
             {
-                Username = m.Groups[1].Value;
+                candidateUsername = m.Groups[1].Value;
             }
             else
             {
                 string raw = await Browser.CoreWebView2.ExecuteScriptAsync(
                     "(() => { try { return window.__UNIVERSAL_DATA_FOR_REHYDRATION__?.['__DEFAULT_SCOPE__']?.['webapp.app-context']?.user?.uniqueId || ''; } catch { return ''; } })()");
-                Username = raw?.Trim().Trim('"') ?? "";
+                candidateUsername = raw?.Trim().Trim('"') ?? "";
             }
+            Username = Regex.IsMatch(candidateUsername, @"^[A-Za-z0-9._-]+$") ? candidateUsername : "";
 
             _completed = true;
             DialogResult = true;

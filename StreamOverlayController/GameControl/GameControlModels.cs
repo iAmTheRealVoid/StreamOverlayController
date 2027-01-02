@@ -4,7 +4,7 @@ public sealed class GameControlConfig
 {
     public bool Enabled { get; set; }
     public bool BlockUserInputDuringAction { get; set; } = true;
-    public bool BlockAllInputDuringAction { get; set; }
+    public bool BlockAllInputDuringAction { get; set; } = true;
     public string EmergencyHotkey { get; set; } = "F9";
     public string TargetWindowFilter { get; set; } = "";
     public bool TestUseCountdown { get; set; } = true;
@@ -15,7 +15,7 @@ public sealed class GameControlConfig
     {
         Enabled = false,
         BlockUserInputDuringAction = true,
-        BlockAllInputDuringAction = false,
+        BlockAllInputDuringAction = true,
         EmergencyHotkey = "F9",
         TargetWindowFilter = "",
         TestUseCountdown = true,
@@ -26,7 +26,7 @@ public sealed class GameControlConfig
             {
                 Id = "like-500",
                 Enabled = true,
-                Name = "Lájk mérföldkő – Ugrás + Guggolás",
+                Name = "Kedvelés mérföldkő – Ugrás + Guggolás",
                 TriggerType = "like_milestone",
                 LikeStep = 500,
                 CooldownMs = 3000,
@@ -121,8 +121,18 @@ public sealed class GameControlConfig
     };
 }
 
-public sealed class GameActionRule
+public sealed class GameActionRule : INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public void NotifyUiChanged()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TriggerBadge)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StepsSummary)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
+    }
+
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public bool Enabled { get; set; } = true;
     public string Name { get; set; } = "Új szabály";
@@ -244,6 +254,8 @@ public static class GameControlStorage
                         r.Steps ??= [];
                     if (string.IsNullOrWhiteSpace(cfg.EmergencyHotkey))
                         cfg.EmergencyHotkey = "F9";
+                    cfg.BlockAllInputDuringAction = true;
+                    cfg.GlobalGapMs = 120;
                     // Biztonságos alapállapot: indításkor mindig kikapcsolva (ne fusson Win32 hook feleslegesen)
                     cfg.Enabled = false;
                     return cfg;

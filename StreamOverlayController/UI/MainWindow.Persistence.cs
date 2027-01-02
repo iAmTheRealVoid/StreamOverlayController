@@ -63,6 +63,14 @@ public partial class MainWindow
         if (SettingsStartMinimizedCheckBox is not null)
             SettingsStartMinimizedCheckBox.IsChecked = settings.StartMinimized;
 
+        _studioAlertOutputDevice = settings.StudioAlertOutputDevice ?? "";
+        PopulateStudioAlertOutputDevices();
+
+        _debugMode = settings.DebugMode;
+        if (SettingsDebugModeCheckBox is not null)
+            SettingsDebugModeCheckBox.IsChecked = settings.DebugMode;
+        ApplyDebugModeUi();
+
         string giftSoundName = UiHelpers.FormatSoundDisplayName(_customAlertSoundUrl);
         string followSoundName = UiHelpers.FormatSoundDisplayName(_customFollowSoundUrl);
 
@@ -96,7 +104,9 @@ public partial class MainWindow
             StartMinimized = SettingsStartMinimizedCheckBox?.IsChecked ?? false,
             TtsRate = TtsViewControl.TtsRate,
             TtsPitchHz = TtsViewControl.TtsPitchHz,
-            TtsVolumePercent = TtsViewControl.TtsVolumePercent
+            TtsVolumePercent = TtsViewControl.TtsVolumePercent,
+            StudioAlertOutputDevice = _studioAlertOutputDevice,
+            DebugMode = _debugMode
         };
     }
 
@@ -223,7 +233,15 @@ public partial class MainWindow
         if (frame is not null) target["frame"] = frame.Clone();
     }
 
-    private DesignerLayoutData BuildDesignerLayoutData()
+    private static BoxLayoutItem CloneForOutput(BoxLayoutItem item, bool forOverlayOutput)
+    {
+        var copy = item.Clone();
+        if (forOverlayOutput && copy.Hidden)
+            copy.Visible = false;
+        return copy;
+    }
+
+    private DesignerLayoutData BuildDesignerLayoutData(bool forOverlayOutput = false)
     {
         SaveCurrentActiveIntoCurrentProfile();
 
@@ -261,24 +279,24 @@ public partial class MainWindow
             GiftAlertTemplate = _giftAlertTemplate,
             FollowAlertTemplate = _followAlertTemplate,
             LikeAlertTemplate = _likeAlertTemplate,
-            ActiveCoins = coins.Clone(),
-            ActiveLikes = likes.Clone(),
-            ActiveAlert = alert.Clone(),
-            ActiveFrame = frame.Clone(),
-            LandscapeCoins = GetBoxOrDefault(_landscapeBoxes, "coins").Clone(),
-            LandscapeLikes = GetBoxOrDefault(_landscapeBoxes, "likes").Clone(),
-            LandscapeAlert = GetBoxOrDefault(_landscapeBoxes, "alert").Clone(),
-            LandscapeFrame = GetBoxOrDefault(_landscapeBoxes, "frame").Clone(),
-            PortraitCoins = GetBoxOrDefault(_portraitBoxes, "coins").Clone(),
-            PortraitLikes = GetBoxOrDefault(_portraitBoxes, "likes").Clone(),
-            PortraitAlert = GetBoxOrDefault(_portraitBoxes, "alert").Clone(),
-            PortraitFrame = GetBoxOrDefault(_portraitBoxes, "frame").Clone()
+            ActiveCoins = CloneForOutput(coins, forOverlayOutput),
+            ActiveLikes = CloneForOutput(likes, forOverlayOutput),
+            ActiveAlert = CloneForOutput(alert, forOverlayOutput),
+            ActiveFrame = CloneForOutput(frame, forOverlayOutput),
+            LandscapeCoins = CloneForOutput(GetBoxOrDefault(_landscapeBoxes, "coins"), forOverlayOutput),
+            LandscapeLikes = CloneForOutput(GetBoxOrDefault(_landscapeBoxes, "likes"), forOverlayOutput),
+            LandscapeAlert = CloneForOutput(GetBoxOrDefault(_landscapeBoxes, "alert"), forOverlayOutput),
+            LandscapeFrame = CloneForOutput(GetBoxOrDefault(_landscapeBoxes, "frame"), forOverlayOutput),
+            PortraitCoins = CloneForOutput(GetBoxOrDefault(_portraitBoxes, "coins"), forOverlayOutput),
+            PortraitLikes = CloneForOutput(GetBoxOrDefault(_portraitBoxes, "likes"), forOverlayOutput),
+            PortraitAlert = CloneForOutput(GetBoxOrDefault(_portraitBoxes, "alert"), forOverlayOutput),
+            PortraitFrame = CloneForOutput(GetBoxOrDefault(_portraitBoxes, "frame"), forOverlayOutput)
         };
     }
 
     private string BuildLayoutJsonPayload()
     {
-        return JsonSerializer.Serialize(BuildDesignerLayoutData(), UiHelpers.JsonReadOptions);
+        return JsonSerializer.Serialize(BuildDesignerLayoutData(forOverlayOutput: true), UiHelpers.JsonReadOptions);
     }
 
     private void SaveLayout()

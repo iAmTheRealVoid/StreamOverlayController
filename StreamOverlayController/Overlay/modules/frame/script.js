@@ -4,6 +4,7 @@ window.OverlayHost.register("frame", {
     this.ctx = ctx;
     this.img = rootElement.querySelector("#custom-frame-img");
     this.lastLayout = null;
+    this._lastFrameUrl = null;
 
     this._onResize = () => {
       if (this.lastLayout) this.applyFrameLayout(this.lastLayout);
@@ -53,10 +54,15 @@ window.OverlayHost.register("frame", {
     this.root.style.zIndex = String(z);
 
     if (this.img) {
-      if (layout.CustomFrameUrl) {
-        this.img.src = layout.CustomFrameUrl;
-      } else {
-        this.img.removeAttribute("src");
+      const nextUrl = layout.CustomFrameUrl || "";
+      if (nextUrl !== this._lastFrameUrl) {
+        this._lastFrameUrl = nextUrl;
+        const isSafe = /^\/(?!\/)/.test(nextUrl) || /^https:\/\//i.test(nextUrl);
+        if (nextUrl && isSafe) {
+          this.img.src = nextUrl;
+        } else {
+          this.img.removeAttribute("src");
+        }
       }
     }
   }

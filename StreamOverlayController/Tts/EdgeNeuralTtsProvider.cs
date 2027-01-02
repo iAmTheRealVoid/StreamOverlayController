@@ -79,7 +79,11 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
         CancellationToken cancellationToken)
     {
         string cleanVoice = string.IsNullOrWhiteSpace(voiceName) ? "hu-HU-TamasNeural" : voiceName.Trim();
+        if (!Regex.IsMatch(cleanVoice, @"^[A-Za-z0-9-]+$"))
+            cleanVoice = "hu-HU-TamasNeural";
         string lang = ExtractLocale(cleanVoice);
+        string safeVoice = EscapeXml(cleanVoice);
+        string safeLang = EscapeXml(lang);
         string ratePercent = FormatRatePercent(rate);
         string pitchAttr = FormatPitchHz(pitchHz);
         string escapedText = EscapeXml(text.Trim())
@@ -121,8 +125,8 @@ public sealed class EdgeNeuralTtsProvider : ITtsProvider
         await SendTextAsync(ws, configMessage, cancellationToken);
 
         string ssml =
-            $"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{lang}'>" +
-            $"<voice name='{cleanVoice}'>" +
+            $"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{safeLang}'>" +
+            $"<voice name='{safeVoice}'>" +
             $"<prosody pitch='{pitchAttr}' rate='{ratePercent}' volume='+0%'>{escapedText}</prosody>" +
             "</voice></speak>";
 

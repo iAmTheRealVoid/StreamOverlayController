@@ -29,6 +29,11 @@ public partial class MainWindow : Window
     private readonly LiveEngine _engine;
     private readonly TikTokStudioWatcher _studioWatcher;
     private StudioAlertWindow? _studioAlertWindow;
+    private DispatcherTimer? _studioAlertTestTimer;
+    private int _studioAlertTestRemaining;
+    private string _studioAlertOutputDevice = "";
+    private bool _debugMode;
+    private bool _suppressStudioOutputSelection;
     private DateTime _lastVerificationAlertUtc = DateTime.MinValue;
     private readonly object _verificationAlertLock = new();
     private readonly string _appDataDir;
@@ -70,7 +75,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, BoxLayoutItem> _portraitBoxes = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, BoxLayoutItem> _activeBoxes = new(StringComparer.OrdinalIgnoreCase);
 
-    private string _selectedBoxKey = "coins";
+    private string _selectedBoxKey = "";
     private bool _isPortraitMode = true;
     private string _customFrameUrl = "";
     private string _customAlertSoundUrl = "";
@@ -101,13 +106,29 @@ public partial class MainWindow : Window
 
         _engine = new LiveEngine(AppendLog);
         _engine.BridgeSystemEventReceived += (eventName, dataJson) =>
+        {
             WriteLogToDisk("bridge_events", $"[{DateTime.Now:HH:mm:ss}] [{eventName}] {dataJson}");
+            if (_debugMode)
+            {
+                string preview = dataJson.Length > 180 ? dataJson[..180] + "..." : dataJson;
+                AppendDebugOnlyUiLog($"[Debug:Sys] {eventName}: {preview}");
+            }
+        };
         _engine.TtsMessageFiltered += line =>
+        {
             WriteLogToDisk("tts_filter", $"[{DateTime.Now:HH:mm:ss}] {line}");
+            if (_debugMode)
+                AppendDebugOnlyUiLog($"[Debug:TTS] {line}");
+        };
         _engine.AccessControlAlertDetected += HandleVerificationDetected;
 
         _studioWatcher = new TikTokStudioWatcher(
-            onRawMatch: (cat, line) => WriteLogToDisk("studio_watcher", $"[{DateTime.Now:HH:mm:ss}] [{cat}] {line}"));
+            onRawMatch: (cat, line) =>
+            {
+                WriteLogToDisk("studio_watcher", $"[{DateTime.Now:HH:mm:ss}] [{cat}] {line}");
+                if (_debugMode)
+                    AppendDebugOnlyUiLog($"[Debug:Studio] [{cat}] {line}");
+            });
         _studioWatcher.VerificationDetected += HandleVerificationDetected;
         _studioWatcher.RoomSuspendedDetected += line =>
             AppendLog(AppLocalization.Format("studio_alert_log_suspended", line));
@@ -199,6 +220,8 @@ public partial class MainWindow : Window
                 return;
 
             box.Visible = !box.Visible;
+            if (box.Visible)
+                box.Hidden = false;
             ApplyBoxLayoutToCanvas(key);
             RefreshSourcesList();
             OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
@@ -358,6 +381,15 @@ public partial class MainWindow : Window
 
         try
         {
+            _studioAlertTestTimer?.Stop();
+            _studioAlertTestTimer = null;
+        }
+        catch
+        {
+        }
+
+        try
+        {
             _studioAlertWindow?.Close();
             _studioAlertWindow = null;
         }
@@ -395,7 +427,7 @@ public partial class MainWindow : Window
                 return;
 
             _studioAlertWindow ??= new StudioAlertWindow();
-            _studioAlertWindow.ShowAlert(sourceLabel);
+            _studioAlertWindow.ShowAlert(sourceLabel, _studioAlertOutputDevice);
         });
     }
 
@@ -425,6 +457,59 @@ public partial class MainWindow : Window
         _cardThemeOptions.Add(new CardThemeOption { Id = "glass", Name = "Üveg (Glass)" });
         _cardThemeOptions.Add(new CardThemeOption { Id = "neon", Name = "Neon" });
         _cardThemeOptions.Add(new CardThemeOption { Id = "dark", Name = "Sötét kártya" });
+
+        PopulateStudioAlertOutputDevices();
+    }
+
+    private void PopulateStudioAlertOutputDevices()
+    {
+        if (StudioAlertOutputComboBox is null)
+            return;
+
+        _suppressStudioOutputSelection = true;
+        try
+        {
+            string selected = _studioAlertOutputDevice ?? "";
+            StudioAlertOutputComboBox.Items.Clear();
+
+            var defaultItem = new ComboBoxItem
+            {
+                Content = AppLocalization.Get("settings_studio_alert_output_default"),
+                Tag = ""
+            };
+            StudioAlertOutputComboBox.Items.Add(defaultItem);
+
+            ComboBoxItem? match = defaultItem;
+            foreach (string dev in StudioAlertWindow.GetAvailableOutputDevices())
+            {
+                var item = new ComboBoxItem
+                {
+                    Content = dev,
+                    Tag = dev
+                };
+                StudioAlertOutputComboBox.Items.Add(item);
+                if (!string.IsNullOrEmpty(selected) &&
+                    dev.Equals(selected, StringComparison.OrdinalIgnoreCase))
+                {
+                    match = item;
+                }
+            }
+
+            StudioAlertOutputComboBox.SelectedItem = match;
+        }
+        finally
+        {
+            _suppressStudioOutputSelection = false;
+        }
+    }
+
+    private void StudioAlertOutputComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressStudioOutputSelection)
+            return;
+
+        _studioAlertOutputDevice = (StudioAlertOutputComboBox?.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
+        SaveSettings();
     }
 
     private void UpdateOverlayUrlText()
@@ -723,6 +808,35 @@ public partial class MainWindow : Window
         UpdateLiveStatusIndicator(_currentLiveState, "");
         SaveSettings();
     }
+
+    private void SettingsDebugModeCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializingUi)
+            return;
+
+        _debugMode = SettingsDebugModeCheckBox?.IsChecked == true;
+        ApplyDebugModeUi();
+        SaveSettings();
+        AppendLog(AppLocalization.Format(
+            "log_debug_mode_toggled",
+            AppLocalization.Get(_debugMode ? "settings_debug_on" : "settings_debug_off")));
+    }
+
+    private void OpenLogsFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(_logsDir);
+            string explorerPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            var psi = new ProcessStartInfo(explorerPath) { UseShellExecute = false };
+            psi.ArgumentList.Add(_logsDir);
+            Process.Start(psi);
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[Beállítások] Log mappa megnyitási hiba: {ex.Message}");
+        }
+    }
     private void UpdateTikTokAuthUi(bool isLoggedIn)
     {
         if (TikTokAuthStatusText is not null)
@@ -885,8 +999,41 @@ public partial class MainWindow : Window
 
     private void TestStudioAlert_Click(object sender, RoutedEventArgs e)
     {
-        _studioAlertWindow ??= new StudioAlertWindow();
-        _studioAlertWindow.ShowAlert(AppLocalization.Get("studio_alert_test_source"));
+        if (_studioAlertTestTimer is { IsEnabled: true })
+        {
+            _studioAlertTestTimer.Stop();
+            _studioAlertTestRemaining = 0;
+            if (TestStudioAlertBtnText is not null)
+                TestStudioAlertBtnText.Text = AppLocalization.Get("settings_studio_alert_test_btn");
+            return;
+        }
+
+        _studioAlertTestRemaining = 7;
+        if (TestStudioAlertBtnText is not null)
+            TestStudioAlertBtnText.Text = AppLocalization.Format("settings_studio_alert_test_countdown_fmt", _studioAlertTestRemaining);
+
+        _studioAlertTestTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _studioAlertTestTimer.Tick -= StudioAlertTestTimer_Tick;
+        _studioAlertTestTimer.Tick += StudioAlertTestTimer_Tick;
+        _studioAlertTestTimer.Start();
+    }
+
+    private void StudioAlertTestTimer_Tick(object? sender, EventArgs e)
+    {
+        _studioAlertTestRemaining--;
+        if (_studioAlertTestRemaining <= 0)
+        {
+            _studioAlertTestTimer?.Stop();
+            if (TestStudioAlertBtnText is not null)
+                TestStudioAlertBtnText.Text = AppLocalization.Get("settings_studio_alert_test_btn");
+
+            _studioAlertWindow ??= new StudioAlertWindow();
+            _studioAlertWindow.ShowAlert(AppLocalization.Get("studio_alert_test_source"), _studioAlertOutputDevice);
+            return;
+        }
+
+        if (TestStudioAlertBtnText is not null)
+            TestStudioAlertBtnText.Text = AppLocalization.Format("settings_studio_alert_test_countdown_fmt", _studioAlertTestRemaining);
     }
 
     private void ApplyTtsSettingsFromUi()

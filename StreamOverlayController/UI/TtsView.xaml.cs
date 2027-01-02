@@ -135,8 +135,8 @@ public partial class TtsView : WpfUserControl
             DrawerTtsTestTextBox.Text = AppLocalization.Get("test_tts_message");
             SendTestChatBtn.Content = AppLocalization.Get("tts_test_btn");
             ShieldCardTitleText.Text = AppLocalization.Get("tts_card_shield_title");
-            OpenBlocklistBtn.Content = AppLocalization.Get("tts_btn_blocklist");
-            OpenDictionaryBtn.Content = AppLocalization.Get("tts_btn_dictionary");
+            OpenBlocklistBtnText.Text = AppLocalization.Get("tts_btn_blocklist");
+            OpenDictionaryBtnText.Text = AppLocalization.Get("tts_btn_dictionary");
             FeedTitleText.Text = AppLocalization.Get("tts_feed_title");
             FilterAllBtn.Content = AppLocalization.Get("tts_feed_filter_all");
             FilterSpokenBtn.Content = AppLocalization.Get("tts_feed_filter_spoken");

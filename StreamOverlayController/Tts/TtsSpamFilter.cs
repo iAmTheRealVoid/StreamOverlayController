@@ -31,6 +31,9 @@ internal sealed class TtsSpamFilter
     private static readonly Regex SyllableFloodRegex =
         new(@"([a-z]{2,12})\1{3,}", RegexOptions.Compiled);
 
+    private static readonly Regex BenignFilterExceptionsRegex =
+        new(@"\bfasza(?:n|s|ul|sag|saga|sagu|bb|bban)?\b", RegexOptions.Compiled);
+
     private readonly string _appDataConfigPath;
     private readonly string _defaultConfigPath;
     private readonly object _configLock = new();
@@ -566,6 +569,10 @@ internal sealed class TtsSpamFilter
         if (spaced.Length == 0)
             return false;
 
+        spaced = Regex.Replace(BenignFilterExceptionsRegex.Replace(spaced, " "), @"\s+", " ").Trim();
+        if (spaced.Length == 0)
+            return false;
+
         string compact = spaced.Replace(" ", "");
         string squeezedSpaced = CollapseRepeatsAggressive(spaced);
         string squeezedCompact = squeezedSpaced.Replace(" ", "");
@@ -634,7 +641,9 @@ internal sealed class TtsSpamFilter
                (c >= '\uFE70' && c <= '\uFEFF') || // Arabic Presentation Forms-B
                (c >= '\u0400' && c <= '\u04FF') || // Cyrillic
                (c >= '\u0900' && c <= '\u097F') || // Devanagari
-               (c >= '\u0E00' && c <= '\u0E7F');   // Thai
+               (c >= '\u0E00' && c <= '\u0E7F') || // Thai
+               (c >= '\u1000' && c <= '\u109F') || // Myanmar
+               (c >= '\u1200' && c <= '\u137F');   // Ethiopic
     }
 
     private static bool IsWordFlood(string cleanedMessage)

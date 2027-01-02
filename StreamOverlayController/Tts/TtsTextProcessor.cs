@@ -296,7 +296,12 @@ internal static class TtsTextProcessor
             return "";
 
         // Díszített Unicode betűtípusok (pl. 𝓐𝓷𝓷𝓾𝓼𝓴𝓪) visszaalakítása sima betűkké
-        string normalized = input.Normalize(NormalizationForm.FormKC);
+        // A ™ / ® / © jeleket még FormKC előtt töröljük, különben CPM™ -> CPMTM lesz
+        string preCleaned = input
+            .Replace('™', ' ')
+            .Replace('®', ' ')
+            .Replace('©', ' ');
+        string normalized = preCleaned.Normalize(NormalizationForm.FormKC);
 
         var sb = new StringBuilder(normalized.Length);
         foreach (char c in normalized)
@@ -397,7 +402,31 @@ internal static class TtsTextProcessor
             return fallback;
         }
 
-        return result;
+        result = ApplyDictionaryToText(result).Trim();
+        return string.IsNullOrEmpty(result) ? fallback : result;
+    }
+
+    private static string ApplyDictionaryToText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return text;
+
+        var dict = GetDictionary();
+        string s = text;
+        foreach (var (pattern, replacement) in dict.MultiWordRules)
+        {
+            s = pattern.Replace(s, replacement);
+        }
+
+        if (dict.SingleWords.Count > 0)
+        {
+            s = Regex.Replace(s, @"\b[\p{L}\p{N}]+\b", match =>
+                dict.SingleWords.TryGetValue(match.Value, out var replacement)
+                    ? replacement
+                    : match.Value);
+        }
+
+        return s;
     }
 
     private static string TryCleanSingleName(string? raw)
@@ -582,28 +611,32 @@ internal static class TtsTextProcessor
             s = Regex.Replace(s, @"(?<!\.)\bnm\b", "nem", RegexOptions.IgnoreCase);
         }
 
-        // 5. Külső szótár alapú cserék (tts-dictionary.json, élő újratöltéssel)
-        var dict = GetDictionary();
-        foreach (var (pattern, replacement) in dict.MultiWordRules)
+        // 4d. Elnyújtott betűismétlés csökkentése max. 2-re a szótárcsere ELŐTT (pl. xdddd -> xdd -> ikszdé)
+        s = Regex.Replace(s, @"(\p{L})\1{2,}", "$1$1");
+
+        // 4e. Magyar szám + mértékegység / rövidítés kibontása
+        if (AppLocalization.CurrentLanguage.Equals("hu", StringComparison.OrdinalIgnoreCase))
         {
-            s = pattern.Replace(s, replacement);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+(?:[.,]\d+)?)\s*k\b",
+                m => $"{m.Groups[1].Value.Replace('.', ',')} ezer", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*gb\b", "$1 gigabájt", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*mb\b", "$1 megabájt", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*tb\b", "$1 terabájt", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*fps\b", "$1 efpées", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*hz\b", "$1 herc", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*km\b", "$1 kilométer", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*cm\b", "$1 centiméter", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*kg\b", "$1 kiló", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"(?<!\p{L})(\d+)\s*ft\b", "$1 forint", RegexOptions.IgnoreCase);
         }
 
-        if (dict.SingleWords.Count > 0)
-        {
-            s = Regex.Replace(s, @"\b[\p{L}\p{N}]+\b", match =>
-                dict.SingleWords.TryGetValue(match.Value, out var replacement)
-                    ? replacement
-                    : match.Value);
-        }
+        // 5. Külső szótár alapú cserék (tts-dictionary.json, élő újratöltéssel)
+        s = ApplyDictionaryToText(s);
 
         // 6. Ismétlődő írásjelek összevonása max. 1-re
         s = Regex.Replace(s, @"([!?.,;:])\1+", "$1");
 
-        // 7. Elnyújtott betűismétlés csökkentése max. 2-re
-        s = Regex.Replace(s, @"(\p{L})\1{2,}", "$1$1");
-
-        // 8. Felesleges szóközök összevonása
+        // 7. Felesleges szóközök összevonása
         s = Regex.Replace(s, @"\s+", " ").Trim();
 
         // 9. Ha nem maradt betű vagy szám, ne olvassa fel

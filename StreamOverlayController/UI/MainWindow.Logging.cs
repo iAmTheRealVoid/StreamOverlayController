@@ -83,7 +83,8 @@ public partial class MainWindow
             tagFg = WpfColor.FromRgb(192, 132, 252);
             badgeBg = WpfColor.FromArgb(45, 168, 85, 247);
         }
-        else if (tag.Contains("Lájk", StringComparison.OrdinalIgnoreCase) ||
+        else if (tag.Contains("Kedvelés", StringComparison.OrdinalIgnoreCase) ||
+                 tag.Contains("Lájk", StringComparison.OrdinalIgnoreCase) ||
                  tag.Contains("Like", StringComparison.OrdinalIgnoreCase))
         {
             tagFg = WpfColor.FromRgb(248, 113, 113);
@@ -100,6 +101,12 @@ public partial class MainWindow
         {
             tagFg = WpfColor.FromRgb(252, 165, 165);
             badgeBg = WpfColor.FromArgb(55, 220, 38, 38);
+        }
+        else if (tag.StartsWith("Debug", StringComparison.OrdinalIgnoreCase) && IsImportantDebugError(body))
+        {
+            tagFg = WpfColor.FromRgb(252, 165, 165);
+            badgeBg = WpfColor.FromArgb(55, 220, 38, 38);
+            msgFg = WpfColor.FromRgb(254, 202, 202);
         }
         else
         {
@@ -118,6 +125,67 @@ public partial class MainWindow
         };
     }
 
+    private void ApplyDebugModeUi()
+    {
+        if (TabDebugLogButton is not null)
+            TabDebugLogButton.Visibility = _debugMode ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!_debugMode && _activeLogCategory == "debug")
+            SelectLogCategory("connection");
+    }
+
+    private static bool IsImportantDebugError(string message)
+    {
+        if (string.IsNullOrEmpty(message))
+            return false;
+
+        return message.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("hiba", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("exception", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("timeout", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("timed out", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("rate limit", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("429", StringComparison.Ordinal) ||
+               message.Contains("403", StringComparison.Ordinal) ||
+               message.Contains("401", StringComparison.Ordinal) ||
+               message.Contains("econn", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("enotfound", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("unhandled", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("fatal", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("crash", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void AppendDebugOnlyUiLog(string message)
+    {
+        if (!_debugMode || string.IsNullOrWhiteSpace(message))
+            return;
+
+        string trimmed = message.Trim();
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(() => AppendDebugOnlyUiLog(trimmed));
+            return;
+        }
+
+        if (!_debugMode)
+            return;
+
+        var entry = CreateStyledLogEntry(trimmed);
+        AddBoundedLog(_debugLogEntries, entry);
+        if (IsImportantDebugError(trimmed))
+        {
+            AddBoundedLog(_connectionLogEntries, entry);
+            AddBoundedLog(_liveFeedEntries, entry);
+            LiveFeedScrollViewer?.ScrollToEnd();
+            CategoryLogScrollViewer?.ScrollToEnd();
+        }
+        else if (_activeLogCategory == "debug")
+        {
+            CategoryLogScrollViewer?.ScrollToEnd();
+        }
+    }
+
     private void AppendLogOnUi(string rawMessage, string timestamped, bool isDebug)
     {
         var entry = CreateStyledLogEntry(rawMessage);
@@ -125,6 +193,17 @@ public partial class MainWindow
         if (isDebug)
         {
             AddBoundedLog(_debugLogEntries, entry);
+            if (_debugMode && IsImportantDebugError(rawMessage))
+            {
+                AddBoundedLog(_connectionLogEntries, entry);
+                AddBoundedLog(_liveFeedEntries, entry);
+                LiveFeedScrollViewer?.ScrollToEnd();
+                CategoryLogScrollViewer?.ScrollToEnd();
+            }
+            else if (_activeLogCategory == "debug")
+            {
+                CategoryLogScrollViewer?.ScrollToEnd();
+            }
             return;
         }
 
@@ -151,6 +230,8 @@ public partial class MainWindow
                  rawMessage.Contains("[Geschenk]", StringComparison.OrdinalIgnoreCase) ||
                  rawMessage.Contains("[Követés]", StringComparison.OrdinalIgnoreCase) ||
                  rawMessage.Contains("[Follow]", StringComparison.OrdinalIgnoreCase) ||
+                 rawMessage.Contains("[Kedvelés", StringComparison.OrdinalIgnoreCase) ||
+                 rawMessage.Contains("[Teszt Kedvelés", StringComparison.OrdinalIgnoreCase) ||
                  rawMessage.Contains("[Lájk", StringComparison.OrdinalIgnoreCase) ||
                  rawMessage.Contains("[Teszt Lájk", StringComparison.OrdinalIgnoreCase) ||
                  rawMessage.Contains("[Like", StringComparison.OrdinalIgnoreCase) ||

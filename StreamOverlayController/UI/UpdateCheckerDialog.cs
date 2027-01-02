@@ -21,10 +21,7 @@ internal sealed class UpdateCheckerDialog : Window
         Timeout = TimeSpan.FromSeconds(10)
     };
 
-    private readonly string _downloadUrl;
-    private readonly bool _isInstallerAsset;
     private readonly Action<string>? _log;
-    private readonly Action? _requestAppExit;
 
     private readonly WpfButton _updateBtn;
     private readonly WpfButton _laterBtn;
@@ -40,15 +37,9 @@ internal sealed class UpdateCheckerDialog : Window
     private UpdateCheckerDialog(
         string newVersionTag,
         string releaseNotes,
-        string downloadUrl,
-        bool isInstallerAsset,
-        Action<string>? log,
-        Action? requestAppExit)
+        Action<string>? log)
     {
-        _downloadUrl = downloadUrl;
-        _isInstallerAsset = isInstallerAsset;
         _log = log;
-        _requestAppExit = requestAppExit;
 
         Title = AppLocalization.Get("update_title");
         Width = 470;
@@ -285,30 +276,12 @@ internal sealed class UpdateCheckerDialog : Window
             if (!IsNewerVersion(tagName, CurrentVersionString))
                 return false;
 
-            string installerUrl = "";
-            if (root.TryGetProperty("assets", out var assetsProp) && assetsProp.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var asset in assetsProp.EnumerateArray())
-                {
-                    string name = asset.TryGetProperty("name", out var nameProp) ? (nameProp.GetString() ?? "") : "";
-                    string url = asset.TryGetProperty("browser_download_url", out var urlProp) ? (urlProp.GetString() ?? "") : "";
-                    if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(url))
-                    {
-                        installerUrl = url;
-                        break;
-                    }
-                }
-            }
-
-            bool hasExe = !string.IsNullOrWhiteSpace(installerUrl);
-            string targetUrl = hasExe ? installerUrl : LatestReleasePageUrl;
-
             await owner.Dispatcher.InvokeAsync(() =>
             {
                 if (!owner.IsLoaded)
                     return;
 
-                var dialog = new UpdateCheckerDialog(tagName, body, targetUrl, hasExe, log, requestAppExit);
+                var dialog = new UpdateCheckerDialog(tagName, body, log);
                 if (owner.IsVisible)
                     dialog.Owner = owner;
                 dialog.ShowDialog();

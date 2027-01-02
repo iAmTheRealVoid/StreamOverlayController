@@ -17,6 +17,24 @@ public sealed partial class LiveEngine
     private string DisplayNameFor(string key) =>
         _userDisplayNames.TryGetValue(key, out var n) ? n : key;
 
+    private static string SanitizeMediaUrl(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return "";
+
+        string s = raw.Trim();
+        if (s.StartsWith('/') && !s.StartsWith("//", StringComparison.Ordinal) &&
+            !s.Contains('\\') && !s.Any(char.IsControl))
+        {
+            return s;
+        }
+
+        if (Uri.TryCreate(s, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+            return uri.AbsoluteUri;
+
+        return "";
+    }
+
     public void RegisterGift(string username, string giftName, int repeatCount, int coinsPerGift, string giftImageUrl = "", string userId = "", bool isTest = false, bool silent = false)
     {
         string cleanUser = string.IsNullOrWhiteSpace(username) ? AppLocalization.Get("viewer_fallback") : username.Trim();
@@ -57,7 +75,7 @@ public sealed partial class LiveEngine
 
         if (shouldAlert)
         {
-            string resolvedGiftImg = AssetCatalog.ResolveGiftWebUrl(cleanGift, giftImageUrl);
+            string resolvedGiftImg = SanitizeMediaUrl(AssetCatalog.ResolveGiftWebUrl(cleanGift, giftImageUrl));
             if (string.IsNullOrWhiteSpace(resolvedGiftImg))
                 resolvedGiftImg = "/coin.png";
             BroadcastJson(new
@@ -117,11 +135,11 @@ public sealed partial class LiveEngine
         string resolvedIconUrl = "";
         if (_useFollowerAvatar && !string.IsNullOrWhiteSpace(avatarUrl))
         {
-            resolvedIconUrl = avatarUrl.Trim();
+            resolvedIconUrl = SanitizeMediaUrl(avatarUrl);
         }
         else if (!string.IsNullOrEmpty(_customFollowIconUrl))
         {
-            resolvedIconUrl = _customFollowIconUrl;
+            resolvedIconUrl = SanitizeMediaUrl(_customFollowIconUrl);
         }
 
         BroadcastJson(new
@@ -141,10 +159,12 @@ public sealed partial class LiveEngine
         string userKey = ResolveUserKey(cleanUser, userId);
         int reportedDelta = Math.Max(1, likeCount);
 
+        int effectiveDelta = reportedDelta;
+        long milestoneReached = 0;
         long currentTotalLikes;
         lock (_stateLock)
         {
-            int effectiveDelta = reportedDelta;
+            bool isInitialJump = _totalLikes == 0 && totalLikeCountFromEvent > _nextLikeMilestone;
 
             if (totalLikeCountFromEvent > 0)
             {
@@ -172,8 +192,26 @@ public sealed partial class LiveEngine
 
             while (_totalLikes >= _nextLikeMilestone)
             {
+                if (!isInitialJump)
+                    milestoneReached = _nextLikeMilestone;
                 _nextLikeMilestone += 500;
             }
+        }
+
+        if (milestoneReached > 0 && !silent)
+        {
+            string likeSound = GetCustomLikeSoundUrl();
+            _log(AppLocalization.Format("log_like_milestone", milestoneReached.ToString("N0"), cleanUser));
+            BroadcastJson(new
+            {
+                type = "alert",
+                alertType = "like_milestone",
+                user = cleanUser,
+                likeCount = effectiveDelta,
+                totalLikes = milestoneReached,
+                soundUrl = likeSound
+            });
+            PlayAlertSoundLocallyIfNoClient(likeSound);
         }
 
         if (!silent)

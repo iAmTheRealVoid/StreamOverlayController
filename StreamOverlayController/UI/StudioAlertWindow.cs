@@ -7,6 +7,7 @@ namespace StreamOverlayController.UI;
 public sealed class StudioAlertWindow : Window
 {
     private const int DefaultCountdownSeconds = 300; // ~5 perces időablak
+    private const int RepeatChimeIntervalSeconds = 30;
 
     private static readonly SolidColorBrush BgBrush = UiHelpers.CreateFrozenBrush(127, 29, 29, 245);
     private static readonly SolidColorBrush BorderBrushFrozen = UiHelpers.CreateFrozenBrush(248, 113, 113);
@@ -21,12 +22,14 @@ public sealed class StudioAlertWindow : Window
     private readonly WpfButton _okBtn;
     private readonly DispatcherTimer _timer;
     private DateTime _deadlineUtc;
+    private DateTime _lastChimeUtc;
+    private string _outputDeviceName = "";
 
     public StudioAlertWindow()
     {
         Title = AppLocalization.Get("studio_alert_window_title");
         ShowActivated = false;
-        Width = 460;
+        Width = 492;
         SizeToContent = SizeToContent.Height;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -44,12 +47,13 @@ public sealed class StudioAlertWindow : Window
             BorderThickness = new Thickness(2.5),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(18, 14, 18, 14),
+            Margin = new Thickness(16),
             Effect = new DropShadowEffect
             {
                 Color = Colors.Black,
-                BlurRadius = 24,
-                ShadowDepth = 4,
-                Opacity = 0.75
+                BlurRadius = 16,
+                ShadowDepth = 3,
+                Opacity = 0.65
             }
         };
 
@@ -59,6 +63,25 @@ public sealed class StudioAlertWindow : Window
         topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+        var titleRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        titleRow.Children.Add(new WpfPath
+        {
+            Data = Geometry.Parse("M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"),
+            Stroke = WpfBrushes.White,
+            StrokeThickness = 2.0,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            Width = 18,
+            Height = 18,
+            Stretch = Stretch.Uniform,
+            Margin = new Thickness(0, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        });
         _titleText = new TextBlock
         {
             Text = AppLocalization.Get("studio_alert_heading"),
@@ -67,8 +90,9 @@ public sealed class StudioAlertWindow : Window
             Foreground = WpfBrushes.White,
             VerticalAlignment = VerticalAlignment.Center
         };
-        Grid.SetColumn(_titleText, 0);
-        topRow.Children.Add(_titleText);
+        titleRow.Children.Add(_titleText);
+        Grid.SetColumn(titleRow, 0);
+        topRow.Children.Add(titleRow);
 
         _countdownText = new TextBlock
         {
@@ -108,6 +132,7 @@ public sealed class StudioAlertWindow : Window
             Cursor = WpfCursors.Hand,
             Focusable = false
         };
+        UiHelpers.ApplyRoundedButtonTemplate(_okBtn, 8);
         _okBtn.Click += (_, _) => HideAlert();
         root.Children.Add(_okBtn);
 
@@ -120,12 +145,14 @@ public sealed class StudioAlertWindow : Window
         Loaded += (_, _) => PositionTopCenter();
     }
 
-    public void ShowAlert(string sourceLabel, int countdownSeconds = DefaultCountdownSeconds)
+    public void ShowAlert(string sourceLabel, string? outputDeviceName = null, int countdownSeconds = DefaultCountdownSeconds)
     {
         Title = AppLocalization.Get("studio_alert_window_title");
         _titleText.Text = AppLocalization.Get("studio_alert_heading");
         _okBtn.Content = AppLocalization.Get("studio_alert_ok_btn");
+        _outputDeviceName = outputDeviceName ?? "";
         _deadlineUtc = DateTime.UtcNow.AddSeconds(Math.Max(10, countdownSeconds));
+        _lastChimeUtc = DateTime.UtcNow;
         _detailText.Text = AppLocalization.Format("studio_alert_detail_fmt", sourceLabel, DateTime.Now.ToString("HH:mm:ss"));
 
         UpdateCountdown();
@@ -134,11 +161,12 @@ public sealed class StudioAlertWindow : Window
         if (!IsVisible)
             Show();
 
-        Topmost = false;
-        Topmost = true;
+        PositionTopCenter();
+        EnsureTopmostNoActivate();
         _timer.Start();
 
-        _ = Task.Run(PlayUrgentChimeSafe);
+        string deviceSnapshot = _outputDeviceName;
+        _ = Task.Run(() => PlayUrgentChimeSafe(deviceSnapshot));
     }
 
     public void HideAlert()
@@ -150,7 +178,8 @@ public sealed class StudioAlertWindow : Window
 
     private void UpdateCountdown()
     {
-        TimeSpan remaining = _deadlineUtc - DateTime.UtcNow;
+        DateTime now = DateTime.UtcNow;
+        TimeSpan remaining = _deadlineUtc - now;
         if (remaining <= TimeSpan.Zero)
         {
             HideAlert();
@@ -158,13 +187,92 @@ public sealed class StudioAlertWindow : Window
         }
 
         _countdownText.Text = $"{(int)remaining.TotalMinutes:00}:{remaining.Seconds:00}";
+        EnsureTopmostNoActivate();
+
+        if ((now - _lastChimeUtc).TotalSeconds >= RepeatChimeIntervalSeconds)
+        {
+            _lastChimeUtc = now;
+            string deviceSnapshot = _outputDeviceName;
+            _ = Task.Run(() => PlayUrgentChimeSafe(deviceSnapshot));
+        }
+    }
+
+    private void EnsureTopmostNoActivate()
+    {
+        IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero)
+            return;
+
+        const uint SWP_NOSIZE = 0x0001;
+        const uint SWP_NOMOVE = 0x0002;
+        const uint SWP_NOACTIVATE = 0x0010;
+        const uint SWP_SHOWWINDOW = 0x0040;
+        _ = SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    }
+
+    private static System.Windows.Forms.Screen? FindTargetScreen()
+    {
+        try
+        {
+            foreach (var proc in Process.GetProcesses())
+            {
+                try
+                {
+                    if (proc.ProcessName.StartsWith("TikTok LIVE Studio", StringComparison.OrdinalIgnoreCase) &&
+                        proc.MainWindowHandle != IntPtr.Zero)
+                    {
+                        return System.Windows.Forms.Screen.FromHandle(proc.MainWindowHandle);
+                    }
+                }
+                catch
+                {
+                }
+                finally
+                {
+                    proc.Dispose();
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return System.Windows.Forms.Screen.PrimaryScreen;
     }
 
     private void PositionTopCenter()
     {
-        var area = SystemParameters.WorkArea;
-        Left = area.Left + (area.Width - Width) / 2.0;
-        Top = area.Top + 28;
+        var screen = FindTargetScreen();
+        if (screen is null)
+        {
+            var area = SystemParameters.WorkArea;
+            Left = area.Left + (area.Width - Width) / 2.0;
+            Top = area.Top + 12;
+            return;
+        }
+
+        var workPx = screen.WorkingArea;
+        double scaleX = 1.0;
+        double scaleY = 1.0;
+        var source = PresentationSource.FromVisual(this);
+        if (source?.CompositionTarget is { } target)
+        {
+            scaleX = target.TransformFromDevice.M11;
+            scaleY = target.TransformFromDevice.M22;
+        }
+        else
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            if (dpi.DpiScaleX > 0) scaleX = 1.0 / dpi.DpiScaleX;
+            if (dpi.DpiScaleY > 0) scaleY = 1.0 / dpi.DpiScaleY;
+        }
+
+        double workLeft = workPx.Left * scaleX;
+        double workTop = workPx.Top * scaleY;
+        double workWidth = workPx.Width * scaleX;
+
+        Left = workLeft + (workWidth - Width) / 2.0;
+        Top = workTop + 12;
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -189,7 +297,56 @@ public sealed class StudioAlertWindow : Window
         }
     }
 
-    private static void PlayUrgentChimeSafe()
+    public static List<string> GetAvailableOutputDevices()
+    {
+        var result = new List<string>();
+        try
+        {
+            int count = WaveOut.DeviceCount;
+            for (int i = 0; i < count; i++)
+            {
+                string name = (WaveOut.GetCapabilities(i).ProductName ?? "").Trim();
+                if (name.Length > 0 && !result.Any(x => x.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                    result.Add(name);
+            }
+        }
+        catch
+        {
+        }
+        return result;
+    }
+
+    private static int ResolveWaveOutDeviceNumber(string? deviceName)
+    {
+        if (string.IsNullOrWhiteSpace(deviceName))
+            return -1;
+
+        try
+        {
+            string target = deviceName.Trim();
+            int count = WaveOut.DeviceCount;
+            for (int i = 0; i < count; i++)
+            {
+                string name = (WaveOut.GetCapabilities(i).ProductName ?? "").Trim();
+                if (name.Equals(target, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                string name = (WaveOut.GetCapabilities(i).ProductName ?? "").Trim();
+                if (name.StartsWith(target, StringComparison.OrdinalIgnoreCase) ||
+                    target.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+        }
+        catch
+        {
+        }
+
+        return -1;
+    }
+
+    private static void PlayUrgentChimeSafe(string? outputDeviceName)
     {
         try
         {
@@ -222,7 +379,11 @@ public sealed class StudioAlertWindow : Window
 
             using var ms = new MemoryStream(pcm);
             using var raw = new RawSourceWaveStream(ms, new WaveFormat(sampleRate, 16, 1));
-            using var waveOut = new WaveOutEvent { Volume = 0.75f };
+            using var waveOut = new WaveOutEvent
+            {
+                DeviceNumber = ResolveWaveOutDeviceNumber(outputDeviceName),
+                Volume = 0.75f
+            };
             using var done = new ManualResetEventSlim(false);
             waveOut.PlaybackStopped += (_, _) => done.Set();
             waveOut.Init(raw);
@@ -240,4 +401,7 @@ public sealed class StudioAlertWindow : Window
 
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 }

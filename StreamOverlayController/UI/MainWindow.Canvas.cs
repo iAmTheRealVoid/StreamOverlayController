@@ -371,6 +371,24 @@ public partial class MainWindow
             ApplyBoxLayoutToCanvas(key);
     }
 
+    private UIElement? GetDesignerContentElement(string key) => key.ToLowerInvariant() switch
+    {
+        "coins" => DesignerCoinsContent,
+        "likes" => DesignerLikesContent,
+        "alert" => DesignerAlertContent,
+        "frame" => DesignerFrameImage,
+        _ => null
+    };
+
+    private UIElement? GetHiddenOutlineElement(string key) => key.ToLowerInvariant() switch
+    {
+        "coins" => CoinsHiddenOutline,
+        "likes" => LikesHiddenOutline,
+        "alert" => AlertHiddenOutline,
+        "frame" => FrameHiddenOutline,
+        _ => null
+    };
+
     private void ApplyBoxLayoutToCanvas(string key)
     {
         if (!_activeBoxes.TryGetValue(key, out var item))
@@ -384,6 +402,14 @@ public partial class MainWindow
         Canvas.SetTop(border, item.Top);
         WpfPanel.SetZIndex(border, item.ZIndex);
         border.Visibility = item.Visible ? Visibility.Visible : Visibility.Collapsed;
+
+        var contentEl = GetDesignerContentElement(key);
+        if (contentEl is not null)
+            contentEl.Visibility = item.Hidden ? Visibility.Hidden : Visibility.Visible;
+
+        var hiddenOutline = GetHiddenOutlineElement(key);
+        if (hiddenOutline is not null)
+            hiddenOutline.Visibility = item.Hidden ? Visibility.Visible : Visibility.Collapsed;
 
         double s = Math.Clamp(item.Scale, 0.25, 3.0);
         if (key == "coins" && CoinsScaleTransform is not null && CoinsRotateTransform is not null)
@@ -411,14 +437,25 @@ public partial class MainWindow
             FrameRotateTransform.Angle = item.Rotation;
         }
 
-        if (key != "frame")
-            OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
-
         bool isSelected = key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase);
-        if (isSelected)
+        if (item.Hidden)
         {
-            border.BorderBrush = new SolidColorBrush(WpfColor.FromRgb(56, 189, 248));
+            border.Background = new SolidColorBrush(WpfColor.FromArgb(18, 148, 163, 184));
+            border.BorderBrush = isSelected
+                ? new SolidColorBrush(WpfColor.FromRgb(56, 189, 248))
+                : WpfBrushes.Transparent;
             border.BorderThickness = new Thickness(1.5);
+        }
+        else
+        {
+            if (key != "frame")
+                OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
+
+            if (isSelected)
+            {
+                border.BorderBrush = new SolidColorBrush(WpfColor.FromRgb(56, 189, 248));
+                border.BorderThickness = new Thickness(1.5);
+            }
         }
 
         var handles = GetHandlesGrid(key);
@@ -516,26 +553,39 @@ public partial class MainWindow
         FloatingInspectorBar.Visibility = Visibility.Visible;
         if (InspectorSelectedNameText is not null)
             InspectorSelectedNameText.Text = GetLayerTitle(_selectedBoxKey);
-        if (InspectorLockBtn is not null)
-            InspectorLockBtn.Content = box.Locked ? "🔒" : "🔓";
+        if (InspectorLockIconPath is not null)
+        {
+            InspectorLockIconPath.Data = Geometry.Parse(box.Locked
+                ? "M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"
+                : "M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10A2,2 0 0,1 6,8H15V6A3,3 0 0,0 12,3A3,3 0 0,0 9,6H7A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18Z");
+        }
+        if (InspectorHideIconPath is not null)
+        {
+            InspectorHideIconPath.Data = Geometry.Parse(box.Hidden
+                ? "M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5Z"
+                : "M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z");
+            InspectorHideIconPath.Fill = box.Hidden
+                ? new SolidColorBrush(WpfColor.FromRgb(239, 68, 68))
+                : new SolidColorBrush(WpfColor.FromRgb(248, 250, 252));
+        }
+    }
+
+    private void ClearDesignerSelection()
+    {
+        _selectedBoxKey = "";
+        ApplyAllBoxLayoutsToCanvas();
+        RefreshSourcesList();
+        UpdateFloatingInspectorBar();
     }
 
     private void DesignerBackground_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (FloatingInspectorBar is not null)
-            FloatingInspectorBar.Visibility = Visibility.Collapsed;
+        ClearDesignerSelection();
+    }
 
-        foreach (var key in new[] { "coins", "likes", "alert", "frame" })
-        {
-            if (_activeBoxes.TryGetValue(key, out var item) && key != "frame")
-            {
-                var border = GetDesignerBorder(key);
-                if (border is not null)
-                    OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
-            }
-            var handles = GetHandlesGrid(key);
-            if (handles is not null) handles.Visibility = Visibility.Collapsed;
-        }
+    private void SourcesListBackground_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        ClearDesignerSelection();
     }
 
     private void DesignerBox_MouseEnter(object sender, WpfMouseEventArgs e)
@@ -548,10 +598,22 @@ public partial class MainWindow
     {
         if (sender is Border border && border.Tag is string key && !key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase))
         {
-            if (_activeBoxes.TryGetValue(key, out var item) && key != "frame")
-                OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
-            else
-                border.BorderBrush = WpfBrushes.Transparent;
+            if (_activeBoxes.TryGetValue(key, out var item))
+            {
+                if (item.Hidden)
+                {
+                    border.Background = new SolidColorBrush(WpfColor.FromArgb(18, 148, 163, 184));
+                    border.BorderBrush = WpfBrushes.Transparent;
+                }
+                else if (key != "frame")
+                {
+                    OverlaysView.ApplyCardThemeToBorder(border, item.CardTheme);
+                }
+                else
+                {
+                    border.BorderBrush = WpfBrushes.Transparent;
+                }
+            }
         }
     }
 
@@ -944,10 +1006,9 @@ public partial class MainWindow
         if (!_activeBoxes.TryGetValue(_selectedBoxKey, out var box))
             return;
 
-        box.Visible = false;
+        box.Hidden = !box.Hidden;
         ApplyBoxLayoutToCanvas(_selectedBoxKey);
         RefreshSourcesList();
-        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         UpdateFloatingInspectorBar();
         SaveCurrentActiveIntoCurrentProfile();
         NotifyLayoutChanged();
@@ -956,6 +1017,8 @@ public partial class MainWindow
 
     private void OpenSelectedInGallery_Click(object sender, RoutedEventArgs e)
     {
+        if (string.IsNullOrEmpty(_selectedBoxKey))
+            return;
         SetActiveMainPanel("overlays");
         OverlaysViewControl.OpenDrawerForModule(_selectedBoxKey);
     }
@@ -963,11 +1026,20 @@ public partial class MainWindow
     private void ResetDesignerLayout_Click(object sender, RoutedEventArgs e)
     {
         foreach (var box in _activeBoxes.Values)
+        {
             box.Visible = false;
+            box.Hidden = false;
+        }
         foreach (var box in _landscapeBoxes.Values)
+        {
             box.Visible = false;
+            box.Hidden = false;
+        }
         foreach (var box in _portraitBoxes.Values)
+        {
             box.Visible = false;
+            box.Hidden = false;
+        }
 
         ApplyAllBoxLayoutsToCanvas();
         RefreshSourcesList();
@@ -1000,6 +1072,18 @@ public partial class MainWindow
 
         try
         {
+            string ext = Path.GetExtension(pickedFile).ToLowerInvariant();
+            if (ext is not (".png" or ".jpg" or ".jpeg" or ".gif" or ".webp"))
+            {
+                AppendLog("[Keret hiba] Nem támogatott képformátum.");
+                return;
+            }
+            if (new FileInfo(pickedFile).Length > 25L * 1024 * 1024)
+            {
+                AppendLog("[Keret hiba] A kiválasztott fájl túl nagy (max. 25 MB).");
+                return;
+            }
+
             string destDir = Path.Combine(_appDataDir, "assets");
             Directory.CreateDirectory(destDir);
             string destFile = Path.Combine(destDir, Path.GetFileName(pickedFile));
@@ -1042,10 +1126,18 @@ public partial class MainWindow
         if (string.IsNullOrWhiteSpace(_customFrameUrl))
             return;
 
-        string fileName = Path.GetFileName(_customFrameUrl.Trim('/'));
-        string path = Path.Combine(_appDataDir, "assets", fileName);
-        if (File.Exists(path))
-            ApplyFrameImageFromPath(path);
+        string decoded = Uri.UnescapeDataString(_customFrameUrl.Trim('/'));
+        string fileName = Path.GetFileName(decoded);
+        if (string.IsNullOrWhiteSpace(fileName))
+            return;
+
+        string assetsRoot = Path.GetFullPath(Path.Combine(_appDataDir, "assets"));
+        if (!assetsRoot.EndsWith(Path.DirectorySeparatorChar))
+            assetsRoot += Path.DirectorySeparatorChar;
+
+        string fullPath = Path.GetFullPath(Path.Combine(assetsRoot, fileName));
+        if (fullPath.StartsWith(assetsRoot, StringComparison.OrdinalIgnoreCase) && File.Exists(fullPath))
+            ApplyFrameImageFromPath(fullPath);
     }
 
     private void ApplyFrameImageFromPath(string filePath)
@@ -1082,7 +1174,7 @@ public partial class MainWindow
                 Key = kv.Key,
                 Title = GetLayerTitle(kv.Key),
                 ZIndex = kv.Value.ZIndex,
-                IsVisible = kv.Value.Visible,
+                IsVisible = !kv.Value.Hidden,
                 IsLocked = kv.Value.Locked,
                 IsSelected = kv.Key.Equals(_selectedBoxKey, StringComparison.OrdinalIgnoreCase),
                 IsDragPlaceholder = false
@@ -1124,6 +1216,7 @@ public partial class MainWindow
             return;
 
         box.Visible = true;
+        box.Hidden = false;
         SelectDesignerBox(key);
         OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         SaveCurrentActiveIntoCurrentProfile();
@@ -1135,6 +1228,18 @@ public partial class MainWindow
     {
         if (SourcesListHostGrid is null || sender is not Border border || border.Tag is not string key)
             return;
+
+        // Ha a sorban lévő gombra (beállítások, szem, lakat) kattintott a felhasználó, ne építsük újra a listát kattintás előtt
+        if (e.OriginalSource is DependencyObject src)
+        {
+            DependencyObject? cur = src;
+            while (cur is not null && cur != border)
+            {
+                if (cur is System.Windows.Controls.Primitives.ButtonBase)
+                    return;
+                cur = VisualTreeHelper.GetParent(cur);
+            }
+        }
 
         SelectDesignerBox(key);
         _draggingSourceKey = key;
@@ -1245,10 +1350,9 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        box.Visible = !box.Visible;
+        box.Hidden = !box.Hidden;
         ApplyBoxLayoutToCanvas(key);
         RefreshSourcesList();
-        OverlaysViewControl.RefreshModuleCardButtons(_customFrameUrl);
         UpdateFloatingInspectorBar();
         SaveCurrentActiveIntoCurrentProfile();
         NotifyLayoutChanged();
