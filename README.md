@@ -5,7 +5,7 @@
 **Moduláris TikTok Live overlay vezérlő és Neural TTS felolvasó Windowsra, saját vizuális vászon szerkesztővel és helyi WebSocket böngészőforrással.**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat&logo=windows&logoColor=white)
-![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat&logo=dotnet&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat)
 ![Release](https://img.shields.io/badge/Verzió-v1.0.6-22C55E?style=flat)
 ![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=flat)
 
@@ -76,8 +76,7 @@ Ha külön-külön szeretnéd elhelyezni a modulokat:
 
 ## Játékvezérlés és Anti-Cheat figyelmeztetés
 
-> **Figyelmeztetés**
->
+> [!WARNING]
 > **Ne használd a Játékvezérlés funkciót online multiplayer, kernel anti-cheattel védett játékokban** (pl. Rainbow Six Siege, Warzone, Valorant, Fortnite, CS2, Apex Legends, Tarkov, PUBG). A külső `SendInput` bemenetek és az alacsony szintű input-hookok makrózásnak látszhatnak, ami tiltással járhat. Ez a modul csak single-player, offline, böngészős vagy party játékokhoz való.
 
 * **Alapértelmezés szerint kikapcsolva indul** (`Enabled = false`): ilyenkor egyetlen Win32 billentyűzet- vagy egér-hook sem fut.
