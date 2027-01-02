@@ -4,10 +4,10 @@
 
 **Moduláris TikTok Live overlay vezérlő és Neural TTS felolvasó Windowsra, saját vizuális vászon szerkesztővel és helyi WebSocket böngészőforrással.**
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
-![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Release](https://img.shields.io/badge/Verzió-v1.0.6-22C55E?style=for-the-badge)
-![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat&logo=windows&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat&logo=dotnet&logoColor=white)
+![Release](https://img.shields.io/badge/Verzió-v1.0.6-22C55E?style=flat)
+![License](https://img.shields.io/badge/Licenc-MIT-F59E0B?style=flat)
 
 </div>
 
@@ -76,7 +76,8 @@ Ha külön-külön szeretnéd elhelyezni a modulokat:
 
 ## Játékvezérlés és Anti-Cheat figyelmeztetés
 
-> [!WARNING]
+> **Figyelmeztetés**
+>
 > **Ne használd a Játékvezérlés funkciót online multiplayer, kernel anti-cheattel védett játékokban** (pl. Rainbow Six Siege, Warzone, Valorant, Fortnite, CS2, Apex Legends, Tarkov, PUBG). A külső `SendInput` bemenetek és az alacsony szintű input-hookok makrózásnak látszhatnak, ami tiltással járhat. Ez a modul csak single-player, offline, böngészős vagy party játékokhoz való.
 
 * **Alapértelmezés szerint kikapcsolva indul** (`Enabled = false`): ilyenkor egyetlen Win32 billentyűzet- vagy egér-hook sem fut.
@@ -143,4 +144,4 @@ Ingyenes, nyílt forráskódú hobbi projekt. Hibajelentés és ötlet jöhet az
 
 Ha hasznos volt és meghívnál egy kávéra:
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Támogatás-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamtherealvoid)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Támogatás-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/iamtherealvoid)
